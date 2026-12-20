@@ -11,6 +11,11 @@ on:
 permissions:
   contents: write
 
+# 新しい push が来たら、古いビルドは止める
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
