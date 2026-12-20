@@ -1,0 +1,2 @@
+chibi-runtime 0.2.0, chibi-tts, chibi-yomi — Copyright simulacra-inc, Apache License 2.0 (runtime/LICENSE).
+https://github.com/simulacra-inc/chibi-tts

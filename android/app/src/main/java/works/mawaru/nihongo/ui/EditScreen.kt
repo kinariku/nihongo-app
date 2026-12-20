@@ -27,7 +27,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,6 +38,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import works.mawaru.nihongo.audio.ChibiVoice
 import works.mawaru.nihongo.audio.Recorder
 import works.mawaru.nihongo.audio.rememberPlayer
 import works.mawaru.nihongo.audio.rememberRecorder
@@ -58,7 +62,7 @@ private val SCENES = listOf("あいさつ", "相づち", "ごはん", "お店", 
 /** カードを作る・直す（作る側。日本語の画面） */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun EditScreen(app: AppState, cardId: String?, onDone: () -> Unit) {
+fun EditScreen(app: AppState, voice: ChibiVoice, cardId: String?, onDone: () -> Unit) {
     val original = remember(cardId) { cardId?.let { app.card(it) } }
     val id = remember(cardId) { original?.id ?: app.newCardId() }
 
@@ -76,6 +80,17 @@ fun EditScreen(app: AppState, cardId: String?, onDone: () -> Unit) {
     var memo by remember { mutableStateOf(original?.memo ?: "") }
     var tags by remember { mutableStateOf(original?.tags ?: emptyList()) }
     var highsOverride by remember { mutableStateOf<List<Boolean>?>(null) }
+    // 自動の声（chibi-tts）。ttsVoice が空でなければ、いまの声は自動で作ったもの
+    var ttsVoice by remember { mutableStateOf(original?.ttsVoice ?: "") }
+    var voiceName by remember { mutableStateOf(original?.ttsVoice?.ifBlank { null } ?: app.store.voice) }
+    var dialogAuto by remember { mutableStateOf(original?.dialogAAudioFile?.endsWith(".wav") == true) }
+    // chibi-yomi の読み（漢字の読みとアクセント）
+    var yomi by remember { mutableStateOf<ChibiVoice.Reading?>(null) }
+    var yomiKana by remember { mutableStateOf<String?>(null) }
+    var yomiHighs by remember { mutableStateOf<List<Boolean>?>(null) }
+    var generating by remember { mutableStateOf(false) }
+    var voiceFailed by remember { mutableStateOf(false) }
+    var regen by remember { mutableIntStateOf(0) }
     var showMore by remember { mutableStateOf(original?.let { it.hasDialog || it.memo.isNotBlank() || it.tags.isNotEmpty() } ?: false) }
     var confirmDiscard by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
@@ -83,7 +98,8 @@ fun EditScreen(app: AppState, cardId: String?, onDone: () -> Unit) {
     val morae = remember(kana) { Kana.morae(kana) }
     // PT：保存してあるもの → 下書き の順。拍が変わったら下書きに戻る
     val savedHighs = remember(morae) { original?.pt?.let { Kana.highsFromPt(morae, it) } }
-    val highs = highsOverride?.takeIf { it.size == morae.size } ?: savedHighs ?: Kana.draftHighs(morae)
+    val highs = highsOverride?.takeIf { it.size == morae.size } ?: savedHighs
+        ?: yomiHighs?.takeIf { it.size == morae.size && kana == yomiKana } ?: Kana.draftHighs(morae)
     val pt = Kana.pt(morae, highs)
     val romaji = Kana.romaji(kana)
     val isDraft = highsOverride == null && savedHighs == null
@@ -93,11 +109,72 @@ fun EditScreen(app: AppState, cardId: String?, onDone: () -> Unit) {
     val dialogRecorder = rememberRecorder()
     val mic = rememberMicPermission()
 
+    // フレーズを打ち終わったら、chibi-yomi で読みとアクセントを出す（ひらがなと PT の下書きになる）
+    LaunchedEffect(phrase) {
+        if (phrase.isBlank()) return@LaunchedEffect
+        if (original != null && phrase == original.phrase) return@LaunchedEffect
+        delay(500)
+        val r = voice.read(phrase) ?: return@LaunchedEffect
+        val (k, h) = Kana.fromAccentReading(r.tokens)
+        yomi = r
+        yomiKana = k
+        yomiHighs = h
+        if (!kanaTouched) {
+            kana = k
+            highsOverride = null
+        }
+    }
+
+    // いま話させる読み：chibi-yomi の読みのままならそれを、直したなら ひらがな＋PT から作る
+    fun speechReading(): ChibiVoice.Reading? = when {
+        yomi != null && kana == yomiKana && highs == yomiHighs -> yomi
+        morae.isNotEmpty() -> ChibiVoice.Reading(Kana.toAccentReading(morae, highs), emptyList())
+        else -> null
+    }
+
+    // 録音がないか、いまの声が自動のものなら、読み・PT・声が変わるたびに作り直す
+    val ttsKey = "$phrase|$kana|$pt|$voiceName|$regen"
+    val firstKey = remember { if (original?.ttsVoice?.isNotBlank() == true) ttsKey else null }
+    LaunchedEffect(ttsKey) {
+        if (phrase.isBlank() || recorder.recording) return@LaunchedEffect
+        if (audioFile != null && ttsVoice.isBlank()) return@LaunchedEffect
+        if (ttsKey == firstKey) return@LaunchedEffect
+        delay(700)
+        generating = true
+        val f = app.newAudioFile("wav")
+        val ms = voice.speak(phrase, speechReading(), voiceName, f)
+        generating = false
+        if (ms != null && f.exists()) {
+            audioFile = f.name
+            audioKey = null
+            audioMs = ms
+            ttsVoice = voiceName
+            voiceFailed = false
+        } else {
+            voiceFailed = true
+        }
+    }
+
+    // ミニ会話の A は、もう1つの声で自動に
+    val otherVoice = voice.voices.firstOrNull { it != voiceName } ?: voiceName
+    LaunchedEffect(dialogA, otherVoice) {
+        if (dialogA.isBlank() || dialogRecorder.recording) return@LaunchedEffect
+        if (dialogFile != null && !dialogAuto) return@LaunchedEffect
+        if (original != null && dialogA == original.dialogA && dialogFile != null) return@LaunchedEffect
+        delay(900)
+        val f = app.newAudioFile("wav")
+        if (voice.speak(dialogA, null, otherVoice, f) != null && f.exists()) {
+            dialogFile = f.name
+            dialogKey = null
+            dialogAuto = true
+        }
+    }
+
     val changed = original == null && (phrase.isNotBlank() || meaning.isNotBlank() || audioFile != null) ||
         original != null && (phrase != original.phrase || meaning != original.meaning || kana != original.kana ||
             audioFile != original.audioFile || dialogA != original.dialogA || dialogFile != original.dialogAAudioFile ||
             memo != original.memo || tags != original.tags || pt != original.pt)
-    val canSave = phrase.isNotBlank() && meaning.isNotBlank() && audioFile != null && !recorder.recording
+    val canSave = phrase.isNotBlank() && meaning.isNotBlank() && audioFile != null && !recorder.recording && !generating
 
     fun leave() {
         if (changed) confirmDiscard = true else onDone()
@@ -116,6 +193,7 @@ fun EditScreen(app: AppState, cardId: String?, onDone: () -> Unit) {
                 audioFile = audioFile,
                 audioKey = audioKey,
                 audioMs = audioMs,
+                ttsVoice = ttsVoice,
                 dialogA = dialogA.trim(),
                 dialogAAudioFile = if (dialogA.isBlank()) null else dialogFile,
                 dialogAAudioKey = if (dialogA.isBlank()) null else dialogKey,
@@ -199,7 +277,7 @@ fun EditScreen(app: AppState, cardId: String?, onDone: () -> Unit) {
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "高い拍をタップで切りかえ。上の段が高い音です。",
+                        "高い拍をタップで切りかえ。上の段が高い音です。読みとアクセントは自動の下書きです。",
                         style = MaterialTheme.typography.bodySmall,
                         color = AppColors.SubText,
                     )
@@ -212,9 +290,31 @@ fun EditScreen(app: AppState, cardId: String?, onDone: () -> Unit) {
             }
 
             WhiteCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    FieldLabel("声", Modifier.weight(1f))
+                    if (ttsVoice.isNotBlank() || audioFile == null) {
+                        voice.voices.forEach { v ->
+                            Spacer(Modifier.width(6.dp))
+                            ChoiceChip(v.replaceFirstChar { it.uppercase() }, selected = v == voiceName) {
+                                voiceName = v
+                                app.store.voice = v
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
                 RecordRow(
-                    title = if (audioFile == null) "押して録音" else "${formatSeconds(audioMs)}秒",
-                    hint = if (audioFile == null) "その場で吹き込んで、そのまま保存" else "もう一度押すと録り直し",
+                    title = when {
+                        generating -> "自動で声を作っています…"
+                        audioFile == null -> if (phrase.isBlank()) "日本語を入れると、声を自動で作ります" else "押して録音"
+                        ttsVoice.isNotBlank() -> "自動の声 · ${formatSeconds(audioMs)}秒"
+                        else -> "録音 · ${formatSeconds(audioMs)}秒"
+                    },
+                    hint = when {
+                        ttsVoice.isNotBlank() -> "PT を直すと声も作り直します。マイクで自分の声に替えられます"
+                        audioFile == null -> if (voiceFailed) "自動の声が作れませんでした。マイクで録音できます" else "マイクを押すと自分の声で録れます"
+                        else -> "もう一度押すと録り直し"
+                    },
                     recorder = recorder,
                     hasAudio = audioFile != null,
                     onPlay = { player.play(app.audioFile(audioFile)) },
@@ -227,6 +327,7 @@ fun EditScreen(app: AppState, cardId: String?, onDone: () -> Unit) {
                                 audioFile = f.name
                                 audioKey = null
                                 audioMs = ms
+                                ttsVoice = ""
                             }
                         } else {
                             player.stop()
@@ -234,6 +335,13 @@ fun EditScreen(app: AppState, cardId: String?, onDone: () -> Unit) {
                         }
                     },
                 )
+                if (audioFile != null && ttsVoice.isBlank() && phrase.isNotBlank()) {
+                    MawaruButton("自動の声に戻す", onClick = {
+                        audioFile = null
+                        ttsVoice = voiceName
+                        regen++
+                    }, kind = ButtonKind.Plain, size = ButtonSize.Small)
+                }
                 if (mic.denied) {
                     Spacer(Modifier.height(8.dp))
                     Text("マイクの許可がないと録音できません。設定から許可してください。", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
@@ -264,8 +372,12 @@ fun EditScreen(app: AppState, cardId: String?, onDone: () -> Unit) {
                     if (dialogA.isNotBlank()) {
                         Spacer(Modifier.height(12.dp))
                         RecordRow(
-                            title = if (dialogFile == null) "Aの声も録る" else "Aの声 · 録音ずみ",
-                            hint = if (dialogFile == null) "なくても大丈夫" else "もう一度押すと録り直し",
+                            title = when {
+                                dialogFile == null -> "Aの声を自動で作っています…"
+                                dialogAuto -> "Aの声 · 自動（${otherVoice.replaceFirstChar { it.uppercase() }}）"
+                                else -> "Aの声 · 録音"
+                            },
+                            hint = if (dialogAuto || dialogFile == null) "マイクで録音にも替えられます" else "もう一度押すと録り直し",
                             recorder = dialogRecorder,
                             hasAudio = dialogFile != null,
                             small = true,
@@ -278,6 +390,7 @@ fun EditScreen(app: AppState, cardId: String?, onDone: () -> Unit) {
                                     if (ms > 300 && f != null && f.exists()) {
                                         dialogFile = f.name
                                         dialogKey = null
+                                        dialogAuto = false
                                     }
                                 } else {
                                     player.stop()
@@ -321,8 +434,8 @@ fun EditScreen(app: AppState, cardId: String?, onDone: () -> Unit) {
                 enabled = canSave,
                 modifier = Modifier.fillMaxWidth(),
             )
-            if (!canSave && phrase.isNotBlank() && meaning.isNotBlank() && audioFile == null) {
-                Text("録音すると保存できます", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText, modifier = Modifier.align(Alignment.CenterHorizontally))
+            if (!canSave && phrase.isNotBlank() && meaning.isNotBlank() && audioFile == null && !generating) {
+                Text("声ができると保存できます", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText, modifier = Modifier.align(Alignment.CenterHorizontally))
             }
             Spacer(Modifier.navigationBarsPadding().height(16.dp))
         }

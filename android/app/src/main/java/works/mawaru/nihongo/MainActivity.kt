@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -15,6 +16,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import kotlinx.coroutines.launch
+import works.mawaru.nihongo.audio.ChibiVoice
 import works.mawaru.nihongo.data.AppState
 import works.mawaru.nihongo.ui.AppTheme
 import works.mawaru.nihongo.ui.BoxScreen
@@ -31,6 +33,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             val app = remember { AppState(applicationContext) }
+            // 声の自動づくり（chibi-tts）。作る人の端末だけ、先に読み込んでおく
+            val voice = remember { ChibiVoice(this@MainActivity) }
+            DisposableEffect(voice) { onDispose { voice.destroy() } }
+            LaunchedEffect(app.isCreator) { if (app.isCreator) voice.warm() }
             val scope = rememberCoroutineScope()
             LaunchedEffect(Unit) { app.sync() }
             AppTheme {
@@ -72,7 +78,7 @@ class MainActivity : ComponentActivity() {
                             popEnterTransition = { EnterTransition.None },
                             popExitTransition = { T.sheetExit },
                         ) { entry ->
-                            EditScreen(app = app, cardId = entry.arguments?.getString("id"), onDone = {
+                            EditScreen(app = app, voice = voice, cardId = entry.arguments?.getString("id"), onDone = {
                                 nav.popBackStack()
                                 scope.launch { app.sync() }
                             })

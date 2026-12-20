@@ -76,7 +76,7 @@ class Remote(private val base: String, private val appKey: String) {
         val c = open("/api/audio/$cardId/$slot", "PUT", creatorKey)
         try {
             c.doOutput = true
-            c.setRequestProperty("Content-Type", "audio/mp4")
+            c.setRequestProperty("Content-Type", if (file.extension == "wav") "audio/wav" else "audio/mp4")
             c.setFixedLengthStreamingMode(file.length())
             c.outputStream.use { out -> file.inputStream().use { it.copyTo(out) } }
             return JSONObject(c.readBody()).getString("key")

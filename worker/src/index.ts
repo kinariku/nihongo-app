@@ -37,7 +37,7 @@ const isCreator = (req: Request, env: Env) =>
 
 const ID = /^[A-Za-z0-9-]{8,64}$/;
 const SLOT = /^(phrase|dialog-a)$/;
-const FILE = /^(phrase|dialog-a)-\d+\.m4a$/;
+const FILE = /^(phrase|dialog-a)-\d+\.(m4a|wav)$/;
 
 // 表を作る（初回だけ。2回目からは何もしない）
 let ready: Promise<unknown> | null = null;
@@ -71,6 +71,7 @@ function cleanCard(id: string, body: Record<string, unknown>) {
 		romaji: str("romaji", 300),
 		audioKey: key("audioKey"),
 		audioMs: Number(body.audioMs) || 0,
+		ttsVoice: str("ttsVoice", 40),
 		dialogA: str("dialogA", 300),
 		dialogAAudioKey: key("dialogAAudioKey"),
 		memo: str("memo", 1000),
@@ -136,8 +137,10 @@ export default {
 			if (!ID.test(cardId)) return fail(400, "id");
 			const size = Number(req.headers.get("content-length") ?? 0);
 			if (!req.body || size > 5 * 1024 * 1024) return fail(413, "audio too large");
-			const key = `${cardId}/${slot}-${Date.now()}.m4a`;
-			await env.AUDIO.put(key, req.body, { httpMetadata: { contentType: "audio/mp4" } });
+			// 録音は m4a、自動の声（chibi-tts）は wav
+			const wav = (req.headers.get("content-type") ?? "").includes("wav");
+			const key = `${cardId}/${slot}-${Date.now()}.${wav ? "wav" : "m4a"}`;
+			await env.AUDIO.put(key, req.body, { httpMetadata: { contentType: wav ? "audio/wav" : "audio/mp4" } });
 			// 同じ枠の古い声は消す
 			const old = await env.AUDIO.list({ prefix: `${cardId}/${slot}-` });
 			const stale = old.objects.map((o) => o.key).filter((k) => k !== key);
@@ -152,7 +155,7 @@ export default {
 			const obj = await env.AUDIO.get(`${cardId}/${file}`);
 			if (!obj) return fail(404, "audio");
 			return new Response(obj.body, {
-				headers: { "content-type": "audio/mp4", "cache-control": "private, max-age=31536000, immutable" },
+				headers: { "content-type": file.endsWith(".wav") ? "audio/wav" : "audio/mp4", "cache-control": "private, max-age=31536000, immutable" },
 			});
 		}
 

@@ -3,9 +3,9 @@ name: Android APK
 on:
   push:
     branches: [main]
-    paths: ["android/**", "mawaru-ui-kit", ".github/workflows/android.yml"]
+    paths: ["android/**", "mawaru-ui-kit", "scripts/**", ".github/workflows/android.yml"]
   pull_request:
-    paths: ["android/**", "mawaru-ui-kit", ".github/workflows/android.yml"]
+    paths: ["android/**", "mawaru-ui-kit", "scripts/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 permissions:
@@ -30,6 +30,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Fetch chibi-tts models
+        working-directory: .
+        run: bash scripts/fetch-chibi-models.sh
       - uses: gradle/actions/setup-gradle@v4
       - name: Build debug APK
         env:

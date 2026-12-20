@@ -47,8 +47,8 @@ class LocalStore(private val context: Context) {
         }
     }
 
-    /** 新しい録音のファイル（名前だけ決める） */
-    fun newAudioFile(): File = File(audioDir, "${UUID.randomUUID()}.m4a")
+    /** 新しい録音のファイル（名前だけ決める）。自動の声は wav */
+    fun newAudioFile(ext: String = "m4a"): File = File(audioDir, "${UUID.randomUUID()}.$ext")
 
     fun audio(name: String?): File? = name?.let { File(audioDir, it) }?.takeIf { it.exists() && it.length() > 0 }
 
@@ -62,6 +62,11 @@ class LocalStore(private val context: Context) {
     var creatorKey: String
         get() = prefs.getString("creatorKey", "") ?: ""
         set(v) = prefs.edit().putString("creatorKey", v.trim()).apply()
+
+    /** 自動の声でいつも使う声 */
+    var voice: String
+        get() = prefs.getString("voice", "mio") ?: "mio"
+        set(v) = prefs.edit().putString("voice", v).apply()
 
     var lastSync: Long
         get() = prefs.getLong("lastSync", 0)

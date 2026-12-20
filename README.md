@@ -19,6 +19,12 @@ worker/          サーバー（Cloudflare Worker・D1・R2。cf CLI で動か�
 
 ログインはなし。色は「主な画面」の決まり（グレーの地に白いカードだけ、メインはコーラル、正解はミント、まちがいに赤は使わない）。文字は全部まわるサンズ（まる）。
 
+## 声の自動づくり（chibi-tts）
+日本語を入れると、[chibi-yomi](https://huggingface.co/simulacra-inc/chibi-yomi) が漢字の読みとアクセントを出し（ひらがなと PT の下書きになる）、[chibi-tts](https://github.com/simulacra-inc/chibi-tts) がその読みで声を作る。どちらも simulacra-inc の Apache-2.0。端末の中だけで動く（WebView の WebAssembly、`android/app/src/main/assets/chibi/`）。
+- PT を直すと、直した高さで声を作り直す。マイクで録れば自分の声に替わる
+- 声は Mio と Yamato。ミニ会話の A はもう一方の声
+- モデル（約10MB）はリポジトリに入れず、ビルドのときに `scripts/fetch-chibi-models.sh` が Hugging Face から取って APK に入れる（版と SHA-256 を固定）。入っていなければアプリが最初の1回だけ取りに行く
+
 ## データの置き場所
 - サーバーの設定がない APK：カードも声も**その端末の中だけ**（ひとりで試す用）
 - サーバーあり：作る人の端末 → Worker → 学ぶ人の端末。端末にもコピーを持つので、すぐ鳴って電波がなくても使える

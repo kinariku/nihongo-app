@@ -118,6 +118,67 @@ object Kana {
 
     fun romaji(kana: String): String = romajiOf(morae(kana)).joinToString("").replace(Regex(" +"), " ").trim()
 
+
+    /** 拍の数（chibi-yomi の読みの1句ぶん。小さいャュョ等は前とまとめる） */
+    private fun moraCount(kana: String): Int = morae(kana).count { !it.space }
+
+    /** ひらがなをカタカナに */
+    fun toKatakana(s: String): String = buildString {
+        for (ch in s) append(if (ch in 'ぁ'..'ゖ') (ch.code + 0x60).toChar() else ch)
+    }
+
+    /**
+     * chibi-yomi の読み（ヘンコウヲ/プ'ッシュシマシタ。' の後で下がる、/ と _ は句の区切り）から、
+     * ひらがな（句の間は空白）と拍ごとの高さを作る。東京の型：' が1拍目なら 高低低…、
+     * それ以外は 低高…高（' まで）低…、' がなければ 低高高…（平板）
+     */
+    fun fromAccentReading(tokens: String): Pair<String, List<Boolean>> {
+        val phrases = tokens.split('/', '_').map { it.trim() }.filter { it.isNotEmpty() }
+        val kanaParts = mutableListOf<String>()
+        val highs = mutableListOf<Boolean>()
+        for ((pi, phrase) in phrases.withIndex()) {
+            val mark = phrase.indexOf('\'')
+            val plain = phrase.replace("'", "")
+            val nucleus = if (mark < 0) 0 else moraCount(phrase.substring(0, mark))
+            val hira = toHiragana(plain)
+            val n = moraCount(hira)
+            if (pi > 0) highs += false // 句の間の空白
+            for (i in 0 until n) {
+                highs += when {
+                    nucleus == 1 -> i == 0
+                    i == 0 -> n == 1 && nucleus == 0
+                    nucleus == 0 -> true
+                    else -> i < nucleus
+                }
+            }
+            kanaParts += hira
+        }
+        val kana = kanaParts.joinToString(" ")
+        val size = morae(kana).size
+        // 拍の数え方がずれたときは、下書きの型にそろえる
+        return if (highs.size == size) kana to highs else kana to draftHighs(morae(kana))
+    }
+
+    /** 拍と高さから chibi-tts に渡す読み（カタカナ、' の後で下がる、/ は句の区切り） */
+    fun toAccentReading(morae: List<Mora>, highs: List<Boolean>): String {
+        val phrases = mutableListOf<MutableList<Int>>(mutableListOf())
+        morae.forEachIndexed { i, m -> if (m.space) phrases += mutableListOf<Int>() else phrases.last() += i }
+        return phrases.filter { it.isNotEmpty() }.joinToString("/") { idx ->
+            val h = idx.map { highs.getOrElse(it) { false } }
+            // 下がる位置：1拍目だけ高い → 1、低→高…高→低 → 最後の高い拍、下がらない → 平板
+            val nucleus = when {
+                h.size > 1 && h[0] && !h[1] -> 1
+                else -> (1 until h.size).firstOrNull { h[it - 1] && !h[it] } ?: if (h.size == 1 && h[0]) 1 else 0
+            }
+            buildString {
+                idx.forEachIndexed { k, i ->
+                    append(toKatakana(morae[i].text))
+                    if (k + 1 == nucleus) append('\'')
+                }
+            }
+        }
+    }
+
     /** PT の下書きの高さ：語ごとに1拍目は低く、2拍目から高い（1拍だけの語は高い） */
     fun draftHighs(morae: List<Mora>): List<Boolean> {
         val highs = MutableList(morae.size) { false }

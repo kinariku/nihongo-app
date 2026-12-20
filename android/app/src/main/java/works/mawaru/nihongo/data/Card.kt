@@ -18,6 +18,8 @@ data class Card(
     val audioFile: String? = null,
     val audioKey: String? = null,
     val audioMs: Long = 0,
+    /** 自動の声（chibi-tts）で作ったときの声の名前。録音なら空 */
+    val ttsVoice: String = "",
     val dialogA: String = "",
     val dialogAAudioFile: String? = null,
     val dialogAAudioKey: String? = null,
@@ -41,6 +43,7 @@ data class Card(
         put("romaji", romaji)
         put("audioKey", audioKey ?: JSONObject.NULL)
         put("audioMs", audioMs)
+        put("ttsVoice", ttsVoice)
         put("dialogA", dialogA)
         put("dialogAAudioKey", dialogAAudioKey ?: JSONObject.NULL)
         put("memo", memo)
@@ -67,6 +70,7 @@ data class Card(
             audioFile = o.optStringOrNull("audioFile"),
             audioKey = o.optStringOrNull("audioKey"),
             audioMs = o.optLong("audioMs"),
+            ttsVoice = o.optString("ttsVoice"),
             dialogA = o.optString("dialogA"),
             dialogAAudioFile = o.optStringOrNull("dialogAAudioFile"),
             dialogAAudioKey = o.optStringOrNull("dialogAAudioKey"),

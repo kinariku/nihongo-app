@@ -52,7 +52,7 @@ class AppState(context: Context) {
     fun isNew(card: Card): Boolean = (progress[card.id]?.practiced ?: 0) == 0
 
     fun audioFile(name: String?): File? = store.audio(name)
-    fun newAudioFile(): File = store.newAudioFile()
+    fun newAudioFile(ext: String = "m4a"): File = store.newAudioFile(ext)
 
     private fun persistCards(next: List<Card>) {
         cards = next
@@ -199,7 +199,7 @@ class AppState(context: Context) {
         if (key == null) return localName
         val local = store.audio(localName)
         if (local != null && key == oldKey) return localName
-        val file = store.newAudioFile()
+        val file = store.newAudioFile(key.substringAfterLast('.', "m4a"))
         return runCatching { r.downloadAudio(key, file); file.name }.getOrDefault(localName)
     }
 }
