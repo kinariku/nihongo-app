@@ -29,7 +29,7 @@ import works.mawaru.uikit.containers.MawaruFrame
 import works.mawaru.uikit.theme.MawaruIcons
 import works.mawaru.uikit.theme.Mw
 import works.mawaru.uikit.ui.BarIcon
-import works.mawaru.uikit.ui.BarTitle
+import works.mawaru.uikit.containers.BarTitle
 
 /** カードを開いたところ。開くとすぐ声が鳴る */
 @Composable

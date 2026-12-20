@@ -1,7 +1,7 @@
 package works.mawaru.nihongo.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -51,7 +51,7 @@ import works.mawaru.uikit.containers.MawaruTextField
 import works.mawaru.uikit.theme.MawaruIcons
 import works.mawaru.uikit.theme.Mw
 import works.mawaru.uikit.ui.BarIcon
-import works.mawaru.uikit.ui.BarTitle
+import works.mawaru.uikit.containers.BarTitle
 
 private val SCENES = listOf("あいさつ", "相づち", "ごはん", "お店", "気持ち", "おねがい", "家で", "外で")
 

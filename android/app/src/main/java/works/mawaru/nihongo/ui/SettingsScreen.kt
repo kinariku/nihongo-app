@@ -29,7 +29,7 @@ import works.mawaru.uikit.containers.MawaruTextField
 import works.mawaru.uikit.theme.MawaruIcons
 import works.mawaru.uikit.theme.Mw
 import works.mawaru.uikit.ui.BarIcon
-import works.mawaru.uikit.ui.BarTitle
+import works.mawaru.uikit.containers.BarTitle
 import java.text.DateFormat
 import java.util.Date
 
