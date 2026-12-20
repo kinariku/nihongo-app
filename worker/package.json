@@ -1,0 +1,16 @@
+{
+  "name": "my100-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "deploy": "cf deploy --secrets-file secrets.json"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.0",
+    "@cloudflare/workers-types": "^4.20251201.0",
+    "cf": "^1.2.0",
+    "typescript": "^5.9.0",
+    "vite": "^8.4.4"
+  }
+}

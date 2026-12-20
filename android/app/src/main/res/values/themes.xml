@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 起動直後に見える窓の地。キットの frame と同じ色 -->
+    <style name="Theme.Nihongo" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F0F0F0</item>
+    </style>
+</resources>

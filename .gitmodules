@@ -1,0 +1,3 @@
+[submodule "mawaru-ui-kit"]
+	path = mawaru-ui-kit
+	url = https://github.com/mawaruworks/mawaru-ui-kit
