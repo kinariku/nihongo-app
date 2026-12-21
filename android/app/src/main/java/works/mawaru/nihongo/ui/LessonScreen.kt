@@ -6,6 +6,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -40,7 +42,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -54,6 +59,7 @@ import works.mawaru.nihongo.audio.rememberRecorder
 import works.mawaru.nihongo.data.AppState
 import works.mawaru.nihongo.data.Card
 import works.mawaru.nihongo.data.Check
+import works.mawaru.nihongo.data.VowelMap
 import works.mawaru.nihongo.data.JpLine
 import works.mawaru.nihongo.data.Kana
 import works.mawaru.nihongo.data.LessonBook
@@ -411,6 +417,35 @@ private fun CardView(step: LessonStep.Card, app: AppState, audio: LessonAudio, p
     WhiteCard {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (step.body.isNotBlank()) Text(step.body, style = MaterialTheme.typography.bodyLarge, color = Mw.colors.ink)
+            step.vowelMap?.let { VowelMapView(it, audio, player) }
+            step.compare.forEach { row ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SayButton(row.jp, audio, player, size = 36.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.width(44.dp)) {
+                        Text(row.jp, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
+                        Text(row.r, style = MaterialTheme.typography.labelSmall, color = AppColors.SubText)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            buildAnnotatedString {
+                                withStyle(SpanStyle(color = AppColors.MintDark, fontWeight = FontWeight.Bold)) { append("like  ") }
+                                append(row.like)
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Mw.colors.ink,
+                        )
+                        Text(
+                            buildAnnotatedString {
+                                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("not  ") }
+                                append(row.unlike)
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = AppColors.SubText,
+                        )
+                    }
+                }
+            }
             if (hasDiff) {
                 DiffLine("EN", step.english, AppColors.Inside, AppColors.SubText)
                 DiffLine("JP", step.japanese, AppColors.Peach, AppColors.CoralDark)
@@ -428,6 +463,50 @@ private fun CardView(step: LessonStep.Card, app: AppState, audio: LessonAudio, p
             }
             step.say?.let { SayBlock(it, app, audio, player) }
             step.check?.let { CheckBlock(it, audio, player, onAnswered) }
+        }
+    }
+}
+
+/**
+ * 母音の地図：横は舌の前→後ろ、縦は高い→低い。英語の母音（灰色の単語）と日本語の5つ（コーラルの丸、押すと鳴る）
+ */
+@Composable
+private fun VowelMapView(map: VowelMap, audio: LessonAudio, player: Player) {
+    val scope = rememberCoroutineScope()
+    BoxWithConstraints(
+        Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(16.dp)).background(AppColors.Inside),
+    ) {
+        val w = maxWidth
+        val h = maxHeight
+        val pad = 22.dp
+        fun px(x: Float) = pad + (w - pad * 2) * x
+        fun py(y: Float) = pad + (h - pad * 2) * y
+        Text("tongue high", style = MaterialTheme.typography.labelSmall, color = AppColors.SubText, modifier = Modifier.align(Alignment.TopCenter).padding(top = 4.dp))
+        Text("tongue low", style = MaterialTheme.typography.labelSmall, color = AppColors.SubText, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp))
+        Text("front", style = MaterialTheme.typography.labelSmall, color = AppColors.SubText, modifier = Modifier.align(Alignment.CenterStart).padding(start = 4.dp))
+        Text("back", style = MaterialTheme.typography.labelSmall, color = AppColors.SubText, modifier = Modifier.align(Alignment.CenterEnd).padding(end = 4.dp))
+        map.english.forEach { p ->
+            Text(
+                p.label + if (p.slide) " ↗" else "",
+                style = MaterialTheme.typography.labelSmall,
+                color = Color(0xFF8A8A8A),
+                modifier = Modifier.offset(x = px(p.x) - 18.dp, y = py(p.y) - 8.dp),
+            )
+        }
+        map.japanese.forEach { p ->
+            Column(
+                Modifier
+                    .offset(x = px(p.x) - 21.dp, y = py(p.y) - 21.dp)
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .background(AppColors.Coral)
+                    .clickable(onClickLabel = "Play") { scope.launch { audio.get(p.label)?.let { player.play(it) } } },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(p.label, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
+                Text(p.sub, style = MaterialTheme.typography.labelSmall, color = Mw.colors.ink)
+            }
         }
     }
 }

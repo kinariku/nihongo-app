@@ -65,6 +65,10 @@ sealed interface LessonStep {
         val japanese: String,
         val check: Check?,
         val say: String?,
+        /** 母音の地図（英語の母音と日本語の5つを舌の位置で並べる） */
+        val vowelMap: VowelMap? = null,
+        /** 近い英語・わなの英語を1行ずつ */
+        val compare: List<CompareRow> = emptyList(),
     ) : LessonStep
 
     /** 先に声を作っておく文 */
@@ -79,6 +83,13 @@ sealed interface LessonStep {
         is Card -> show.map { it.jp } + listOfNotNull(check?.play, say) + check?.choices?.map { it.jp }?.filter { it.isNotBlank() }.orEmpty()
     }
 }
+
+/** 地図の点。x は前→後ろ、y は高い→低い（0〜1）。slide は英語の滑る母音（day・go） */
+data class VPoint(val label: String, val sub: String, val x: Float, val y: Float, val slide: Boolean = false)
+
+data class VowelMap(val english: List<VPoint>, val japanese: List<VPoint>)
+
+data class CompareRow(val jp: String, val r: String, val like: String, val unlike: String)
 
 /** カードの中の1問 */
 data class Check(val prompt: String, val play: String?, val choices: List<JpLine>, val answer: Int, val explain: String)
@@ -134,6 +145,18 @@ private fun stepFrom(o: JSONObject): LessonStep? = when (o.optString("type")) {
                 )
             },
             say = o.optString("say").takeIf { it.isNotBlank() },
+            vowelMap = o.optJSONObject("vmap")?.let { m ->
+                fun pts(key: String, label: String, sub: String) = m.optJSONArray(key)?.let { a ->
+                    List(a.length()) { i ->
+                        val p = a.getJSONObject(i)
+                        VPoint(p.optString(label), p.optString(sub), p.optDouble("x").toFloat(), p.optDouble("y").toFloat(), p.optBoolean("slide", false))
+                    }
+                } ?: emptyList()
+                VowelMap(pts("en", "w", "_"), pts("jp", "k", "r"))
+            },
+            compare = o.optJSONArray("compare")?.let { a ->
+                List(a.length()) { i -> a.getJSONObject(i).let { CompareRow(it.optString("jp"), it.optString("r"), it.optString("like"), it.optString("unlike")) } }
+            } ?: emptyList(),
         )
     }
     else -> null

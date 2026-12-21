@@ -105,51 +105,223 @@
  "lessons": [
   {
    "id": "v-five",
-   "title": "Just five vowels",
-   "goal": "Hear the five vowel sounds.",
-   "minutes": 1,
+   "title": "Five vowels, next to English",
+   "goal": "See where the five Japanese vowels sit among the English ones.",
+   "minutes": 2,
    "unit": "vowels",
    "steps": [
     {
      "type": "card",
-     "title": "Japanese has five vowels",
-     "body": "Just five, and each kana always says the same one. Tap each to hear it.",
-     "show": [
+     "title": "English has about 15. Japanese has 5.",
+     "body": "A rough map of where your tongue sits. Gray: English vowels, by key word. Coral: the five Japanese vowels. Tap a coral one to hear it.",
+     "vmap": {
+      "en": [
+       {
+        "w": "see",
+        "x": 0.08,
+        "y": 0.08
+       },
+       {
+        "w": "sit",
+        "x": 0.2,
+        "y": 0.24
+       },
+       {
+        "w": "day",
+        "x": 0.14,
+        "y": 0.4,
+        "slide": true
+       },
+       {
+        "w": "pet",
+        "x": 0.26,
+        "y": 0.56
+       },
+       {
+        "w": "cat",
+        "x": 0.16,
+        "y": 0.8
+       },
+       {
+        "w": "bird",
+        "x": 0.47,
+        "y": 0.42
+       },
+       {
+        "w": "about",
+        "x": 0.48,
+        "y": 0.58
+       },
+       {
+        "w": "cup",
+        "x": 0.63,
+        "y": 0.7
+       },
+       {
+        "w": "father",
+        "x": 0.56,
+        "y": 0.93
+       },
+       {
+        "w": "thought",
+        "x": 0.88,
+        "y": 0.76
+       },
+       {
+        "w": "go",
+        "x": 0.9,
+        "y": 0.44,
+        "slide": true
+       },
+       {
+        "w": "put",
+        "x": 0.74,
+        "y": 0.26
+       },
+       {
+        "w": "food",
+        "x": 0.9,
+        "y": 0.08
+       }
+      ],
+      "jp": [
+       {
+        "k": "い",
+        "r": "i",
+        "x": 0.13,
+        "y": 0.13
+       },
+       {
+        "k": "え",
+        "r": "e",
+        "x": 0.3,
+        "y": 0.47
+       },
+       {
+        "k": "あ",
+        "r": "a",
+        "x": 0.45,
+        "y": 0.86
+       },
+       {
+        "k": "お",
+        "r": "o",
+        "x": 0.8,
+        "y": 0.52
+       },
+       {
+        "k": "う",
+        "r": "u",
+        "x": 0.66,
+        "y": 0.16
+       }
+      ]
+     }
+    },
+    {
+     "type": "card",
+     "tag": "diff",
+     "title": "Five fixed points",
+     "diff": {
+      "english": "Spelling hides the sound: the a in cat, cake, car and about are four different vowels, and day and go slide between two.",
+      "japanese": "Each kana is one fixed point on the map, and it never slides. あ is always a, wherever you see it."
+     }
+    },
+    {
+     "type": "card",
+     "title": "Your closest English cousin",
+     "body": "Each Japanese vowel has an English word that's close, and a few that trap you.",
+     "compare": [
       {
        "jp": "あ",
-       "r": "a"
+       "r": "a",
+       "like": "spa, father (short)",
+       "unlike": "cat, cake"
       },
       {
        "jp": "い",
-       "r": "i"
+       "r": "i",
+       "like": "see (short)",
+       "unlike": "sit, eye"
       },
       {
        "jp": "う",
-       "r": "u"
+       "r": "u",
+       "like": "food, with flat lips",
+       "unlike": "cute, cup"
       },
       {
        "jp": "え",
-       "r": "e"
+       "r": "e",
+       "like": "pet, bed",
+       "unlike": "day, see"
       },
       {
        "jp": "お",
-       "r": "o"
+       "r": "o",
+       "like": "more (no oo at the end)",
+       "unlike": "go, cow"
       }
      ]
     },
     {
      "type": "card",
-     "title": "あ: open, like “a” in father",
-     "body": "Drop your jaw a little. Short and clean.",
+     "title": "The sake trap",
      "show": [
       {
-       "jp": "あめ",
-       "r": "ame",
-       "en": "rain"
+       "jp": "さけ",
+       "r": "sake",
+       "en": "rice wine"
       }
      ],
      "check": {
-      "prompt": "Which vowel comes first?",
+      "prompt": "The e in sake sounds like…",
+      "choices": [
+       {
+        "en": "e in pet"
+       },
+       {
+        "en": "ay in day"
+       },
+       {
+        "en": "ee in see"
+       }
+      ],
+      "answer": 0,
+      "explain": "Sa-ke, with the e of pet. Not “saki”, not “sakay”.",
+      "play": "さけ"
+     }
+    },
+    {
+     "type": "card",
+     "title": "The karaoke trap",
+     "show": [
+      {
+       "jp": "カラオケ",
+       "r": "karaoke",
+       "en": "karaoke"
+      }
+     ],
+     "check": {
+      "prompt": "How many vowels do you say in karaoke?",
+      "choices": [
+       {
+        "en": "4: ka-ra-o-ke"
+       },
+       {
+        "en": "3: ca-ree-okey"
+       }
+      ],
+      "answer": 0,
+      "explain": "Every vowel is said, each one steady: ka-ra-o-ke.",
+      "play": "カラオケ"
+     }
+    },
+    {
+     "type": "card",
+     "title": "Which vowel?",
+     "check": {
+      "prompt": "Listen. Which vowel comes first?",
       "choices": [
        {
         "en": "a"
@@ -162,52 +334,15 @@
        }
       ],
       "answer": 0,
-      "explain": "あい starts with あ: a.",
-      "play": "あい"
+      "explain": "あめ starts with あ: the a of spa.",
+      "play": "あめ"
      }
     },
     {
      "type": "card",
-     "title": "い: “ee”, but short",
-     "body": "Like “see”, cut short.",
-     "show": [
-      {
-       "jp": "いえ",
-       "r": "ie",
-       "en": "house"
-      }
-     ],
+     "title": "Which vowel?",
      "check": {
-      "prompt": "Which vowel comes first?",
-      "choices": [
-       {
-        "en": "i"
-       },
-       {
-        "en": "e"
-       },
-       {
-        "en": "u"
-       }
-      ],
-      "answer": 0,
-      "explain": "いえ: i, then e.",
-      "play": "いえ"
-     }
-    },
-    {
-     "type": "card",
-     "title": "え: “e” as in pet",
-     "body": "Not “ay”. Just “e”, no slide.",
-     "show": [
-      {
-       "jp": "えき",
-       "r": "eki",
-       "en": "station"
-      }
-     ],
-     "check": {
-      "prompt": "Which vowel comes first?",
+      "prompt": "Listen. Which vowel comes first?",
       "choices": [
        {
         "en": "e"
@@ -220,70 +355,39 @@
        }
       ],
       "answer": 0,
-      "explain": "えき starts with え: e.",
+      "explain": "えき starts with え: the e of pet.",
       "play": "えき"
      }
     },
     {
      "type": "card",
-     "title": "Which word?",
-     "check": {
-      "prompt": "Listen. Which word was it?",
-      "choices": [
-       {
-        "jp": "あおい",
-        "r": "aoi"
-       },
-       {
-        "jp": "あい",
-        "r": "ai"
-       },
-       {
-        "jp": "おい",
-        "r": "oi"
-       }
-      ],
-      "answer": 0,
-      "explain": "あおい: a-o-i, three vowels, each one said.",
-      "play": "あおい"
-     }
-    },
-    {
-     "type": "card",
-     "title": "Which word?",
-     "check": {
-      "prompt": "Listen. Which word was it?",
-      "choices": [
-       {
-        "jp": "あめ",
-        "r": "ame"
-       },
-       {
-        "jp": "いめ",
-        "r": "ime"
-       },
-       {
-        "jp": "うめ",
-        "r": "ume"
-       }
-      ],
-      "answer": 0,
-      "explain": "あめ: a-me.",
-      "play": "あめ"
-     }
+     "title": "Say all five",
+     "body": "One steady sound each, all the same length.",
+     "show": [
+      {
+       "jp": "あいうえお",
+       "r": "a i u e o"
+      }
+     ],
+     "say": "あいうえお"
     },
     {
      "type": "wrap",
      "canSay": [
       {
+       "jp": "さけ",
+       "r": "sake",
+       "en": "rice wine"
+      },
+      {
+       "jp": "カラオケ",
+       "r": "karaoke",
+       "en": "karaoke"
+      },
+      {
        "jp": "あめ",
        "r": "ame",
        "en": "rain"
-      },
-      {
-       "jp": "いえ",
-       "r": "ie",
-       "en": "house"
       },
       {
        "jp": "えき",
@@ -397,6 +501,37 @@
      "diff": {
       "english": "Vowels slide: “no” is really “noh-oo”, “day” is “deh-ee”.",
       "japanese": "Each vowel holds one steady sound. の is just “no”. Keep that, and you already sound less foreign."
+     }
+    },
+    {
+     "type": "card",
+     "title": "Go vs ご",
+     "body": "English “go” slides: goh-oo. Japanese ご stays on o.",
+     "show": [
+      {
+       "jp": "ご",
+       "r": "go",
+       "en": "five"
+      },
+      {
+       "jp": "で",
+       "r": "de",
+       "en": "at, by"
+      }
+     ],
+     "check": {
+      "prompt": "Listen. Which is it closer to?",
+      "choices": [
+       {
+        "en": "“go” cut short, no oo"
+       },
+       {
+        "en": "“go” as in English"
+       }
+      ],
+      "answer": 0,
+      "explain": "ご holds o, with nothing after it.",
+      "play": "ご"
      }
     },
     {
