@@ -1,5 +1,8 @@
 package works.mawaru.nihongo.ui
 
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.IntrinsicSize
 import works.mawaru.nihongo.data.MoraBox
 import works.mawaru.nihongo.data.ScriptPart
@@ -479,8 +482,11 @@ private fun CardView(step: LessonStep.Card, app: AppState, audio: LessonAudio, p
             }
             step.show.forEach { line ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SayButton(line.jp, audio, player)
-                    Spacer(Modifier.width(12.dp))
+                    // 言ってみるのお手本と同じ文は、カードの外の Model で鳴らすので、ここでは再生ボタンを出さない
+                    if (line.jp != step.say) {
+                        SayButton(line.jp, audio, player)
+                        Spacer(Modifier.width(12.dp))
+                    }
                     Column(Modifier.weight(1f)) {
                         Text(line.jp, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
                         val sub = listOf(line.r, line.en).filter { it.isNotBlank() }.joinToString(" · ")
@@ -488,10 +494,11 @@ private fun CardView(step: LessonStep.Card, app: AppState, audio: LessonAudio, p
                     }
                 }
             }
-            step.say?.let { SayBlock(it, app, audio, player) }
             step.check?.let { CheckBlock(it, audio, player, onAnswered) }
         }
     }
+    // 録音だけはカードの外：お手本・録音・自分の声の3つの丸ボタン
+    step.say?.let { SayDock(it, app, audio, player) }
 }
 
 /**
@@ -869,30 +876,91 @@ private fun DiffLine(label: String, text: String, bg: Color, labelColor: Color) 
 }
 
 /** 言ってみる（カードの中）：録ったら お手本・自分の声 を1行で。マイクは押している間だけ録音 */
+/**
+ * 言ってみる：カードの外に置く3つの丸ボタン。左がお手本、真ん中の大きなコーラルを押している間だけ録音、
+ * 離すとお手本→自分の声の順に鳴り、右の「You」でいつでも聞き直せる。
+ */
 @Composable
-private fun SayBlock(text: String, app: AppState, audio: LessonAudio, player: Player) {
+private fun SayDock(text: String, app: AppState, audio: LessonAudio, player: Player) {
     val recorder = rememberRecorder()
+    val mic = rememberMicPermission()
     val scope = rememberCoroutineScope()
     var mine by remember(text) { mutableStateOf<File?>(null) }
-    if (mine != null) {
-        Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SayButton(text, audio, player, size = 36.dp)
-                Text("Model", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 8.dp))
+    val model = rememberPlay(text, audio, player)
+    val latest by rememberUpdatedState(mine)
+    Column(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
+            DockSide("Model") {
+                RoundSide(enabled = true, playing = model.playing, loading = model.loading, label = "Play the model", onClick = model.toggle)
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                PlayButton(mine, player, size = 36.dp, label = "You")
-                Text("You", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 8.dp))
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(
+                    Modifier
+                        .size(88.dp)
+                        .clip(CircleShape)
+                        .background(if (recorder.recording) AppColors.CoralDark else AppColors.Coral)
+                        .pointerInput(Unit) {
+                            detectTapGestures(onPress = {
+                                if (!mic.granted) {
+                                    mic.requestOnly()
+                                    return@detectTapGestures
+                                }
+                                player.stop()
+                                val file = app.newAudioFile()
+                                if (recorder.start(file)) {
+                                    tryAwaitRelease()
+                                    val ms = recorder.stop()
+                                    if (ms > 300 && file.exists()) {
+                                        mine = file
+                                        scope.launch { player.playAll(listOfNotNull(audio.get(text), file)) }
+                                    }
+                                }
+                            })
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(AppIcons.Mic, contentDescription = "Hold to record", tint = if (recorder.recording) Color.White else Mw.colors.ink, modifier = Modifier.size(34.dp))
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(if (recorder.recording) "Recording…" else "Hold to say it", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
             }
+            DockSide("You") {
+                val f = latest
+                RoundSide(enabled = f != null, playing = f != null && player.playing == f.absolutePath, loading = false, label = "Play your voice") {
+                    f?.let { if (player.playing == it.absolutePath) player.stop() else player.play(it) }
+                }
+            }
+        }
+        if (mic.denied) {
+            Spacer(Modifier.height(6.dp))
+            Text("Allow the microphone in Settings to record.", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
         }
     }
-    HoldToSpeak(app, recorder, player, label = "Hold to say it", onRecorded = { f ->
-        mine = f
-        scope.launch {
-            val model = audio.get(text)
-            player.playAll(listOfNotNull(model, f))
-        }
-    })
+}
+
+@Composable
+private fun DockSide(label: String, button: @Composable () -> Unit) {
+    Column(Modifier.padding(top = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        button()
+        Spacer(Modifier.height(8.dp))
+        Text(label, style = MaterialTheme.typography.labelMedium, color = AppColors.SubText)
+    }
+}
+
+/** カードの外（灰色の地）に置く白い丸の再生ボタン */
+@Composable
+private fun RoundSide(enabled: Boolean, playing: Boolean, loading: Boolean, label: String, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .size(52.dp)
+            .clip(CircleShape)
+            .background(Color.White)
+            .clickable(enabled = enabled, onClickLabel = label, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (loading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = AppColors.CoralDark)
+        else Icon(if (playing) AppIcons.Stop else AppIcons.Play, contentDescription = label, tint = if (enabled) AppColors.CoralDark else Color(0xFFD0D0D0), modifier = Modifier.size(20.dp))
+    }
 }
 
 /** 問題（カードの中）：1行の問い（声の問題なら横に再生）、選択肢、答えたら短いひと言 */
