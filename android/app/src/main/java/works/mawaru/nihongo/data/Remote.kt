@@ -97,6 +97,28 @@ class Remote(private val base: String, private val appKey: String) {
         }
     }
 
+    /** 自動入力。日本語か英語をひとつ送ると、AI が埋めたカードの項目が返る（作る人の鍵が要る） */
+    fun fill(text: String, creatorKey: String, fresh: Boolean): AutoFill {
+        val c = open("/api/fill", "POST", creatorKey)
+        c.readTimeout = 90_000
+        try {
+            c.doOutput = true
+            c.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            val body = JSONObject().put("text", text).put("fresh", fresh).toString()
+            c.outputStream.use { it.write(body.toByteArray()) }
+            val code = c.responseCode
+            val stream = if (code in 200..299) c.inputStream else c.errorStream
+            val raw = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            if (code !in 200..299) {
+                val msg = runCatching { JSONObject(raw).optString("error") }.getOrNull().orEmpty()
+                throw HttpError(code, msg.ifBlank { raw.take(120) })
+            }
+            return AutoFill.fromJson(JSONObject(raw))
+        } finally {
+            c.disconnect()
+        }
+    }
+
     fun pushProgress(deviceId: String, items: Collection<Progress>) {
         val a = JSONArray()
         items.forEach { a.put(it.toJson()) }

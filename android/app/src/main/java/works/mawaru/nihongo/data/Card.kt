@@ -24,6 +24,10 @@ data class Card(
     val dialogAAudioFile: String? = null,
     val dialogAAudioKey: String? = null,
     val memo: String = "",
+    /** 直訳（英語）。例 stomach + got empty */
+    val literal: String = "",
+    /** 例文。自動入力で入る。書かなくてもよい */
+    val examples: List<Example> = emptyList(),
     val tags: List<String> = emptyList(),
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
@@ -47,6 +51,8 @@ data class Card(
         put("dialogA", dialogA)
         put("dialogAAudioKey", dialogAAudioKey ?: JSONObject.NULL)
         put("memo", memo)
+        put("literal", literal)
+        put("examples", JSONArray().apply { examples.forEach { put(it.toJson()) } })
         put("tags", JSONArray(tags))
         put("createdAt", createdAt)
         put("updatedAt", updatedAt)
@@ -75,12 +81,25 @@ data class Card(
             dialogAAudioFile = o.optStringOrNull("dialogAAudioFile"),
             dialogAAudioKey = o.optStringOrNull("dialogAAudioKey"),
             memo = o.optString("memo"),
+            literal = o.optString("literal"),
+            examples = o.optJSONArray("examples")?.let { a ->
+                List(a.length()) { Example.fromJson(a.getJSONObject(it)) }.filter { it.jp.isNotBlank() }
+            } ?: emptyList(),
             tags = o.optJSONArray("tags")?.let { a -> List(a.length()) { a.getString(it) } } ?: emptyList(),
             createdAt = o.optLong("createdAt", System.currentTimeMillis()),
             updatedAt = o.optLong("updatedAt", System.currentTimeMillis()),
             dirty = o.optBoolean("dirty", false),
             deleted = o.optBoolean("deleted", false),
         )
+    }
+}
+
+/** 例文1つ。jp は日本語、kana はその読み、en は英語 */
+data class Example(val jp: String, val kana: String = "", val en: String = "") {
+    fun toJson(): JSONObject = JSONObject().put("jp", jp).put("kana", kana).put("en", en)
+
+    companion object {
+        fun fromJson(o: JSONObject) = Example(o.optString("jp"), o.optString("kana"), o.optString("en"))
     }
 }
 

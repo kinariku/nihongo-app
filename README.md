@@ -15,6 +15,7 @@ worker/          サーバー（Cloudflare Worker・D1・R2。cf CLI で動か�
 ## アプリでできること
 - **基本のレッスン**（学ぶ人・英語の説明、日本語の中身）：下のタブの「Lessons」。1回1〜2分で、1枚ずつのカード（ひと言の説明・聞く音・すぐ1問・言ってみる・英語との違い）を数枚、最後にまとめ。まとめのフレーズは1タップで My 100 に入る。中身は `android/app/src/main/assets/lessons/lessons.json`（1回＝1テーマの短い回が48回。Start from zero の9テーマと First conversations の6テーマ）。声は chibi-tts で端末の中で作り、`files/lesson-audio/` にためる
 - **カードを作る**（作る人・日本語の画面）：日本語、英語の意味、ひらがな（かなだけのフレーズなら自動）、ローマ字（自動）、PT（大文字が高い音。下書きは自動で、拍をタップして高低を直す）、その場で録音。ミニ会話・ひとことメモ・場面は書きたいカードだけ。イラストの枠は空のまま
+- **自動で埋める**（作る人）：カードを作る画面のいちばん上に「お腹すいた」や "I'm starving" をひとこと入れて押すと、AI（Claude）が日本語・英語の意味・直訳・ひらがな・高さの下書き・例文・ミニ会話の A・ひとことメモ・場面を埋める。どれも下で直せる。高さは chibi の読みと合えば chibi を、合わなければ AI のものを下書きにする。サーバー（`POST /api/fill`、作る人の鍵が要る）が Claude API を呼ぶ。同じ言葉の2回目はためた答えを返す（「作り直す」で呼び直す）
 - **My 100 の箱**（学ぶ人・英語の画面）：ためた枚数（14 / 100）、カードの一覧、行の再生ボタンですぐ聞ける。カードを開くと声が鳴る
 - **ミニ練習**：3〜5枚、1〜2分。聞いてまねる（押している間だけ録音、離すとお手本→自分の声）、音で選ぶ（声だけ聞いて意味を選ぶ）、会話の「ここ！」（ミニ会話があるカードだけ）。まだ練習していないカード、続けて正解していないカードを先に出す（細かい復習の計算はしない）
 
@@ -37,17 +38,19 @@ worker/          サーバー（Cloudflare Worker・D1・R2。cf CLI で動か�
 ```sh
 cd worker
 npm ci
-cp secrets.example.json secrets.json   # APP_KEY と CREATOR_KEY を長いランダムな文字列に
+cp secrets.example.json secrets.json   # APP_KEY と CREATOR_KEY を長いランダムな文字列に。ANTHROPIC_API_KEY も入れる
 npx cf auth login --no-browser
 npx cf deploy --secrets-file secrets.json   # D1「my100」と R2「my100-audio」もこのとき作られる
 ```
+`ANTHROPIC_API_KEY` は Claude Console（https://platform.claude.com）で作る API キー。自動入力の AI 代はこの Console のアカウントに付く（目安：1枚あたり数円）。キーがなくても、自動入力以外はそのまま動く。
+
 出てきた URL（`https://my100-api.<アカウント>.workers.dev`）を、GitHub の Settings → Secrets and variables → Actions に入れる：
 - Variables：`MY100_API_BASE` = その URL
 - Secrets：`MY100_APP_KEY` = secrets.json の APP_KEY
 
 次の main へのビルドから、サーバーにつながる APK になる。作る人の端末では、設定 → 作る人の鍵 に CREATOR_KEY を入れる。
 
-手元で試すとき：`worker/.dev.vars` に `APP_KEY=…` と `CREATOR_KEY=…` を書いて `npx cf dev`。
+手元で試すとき：`worker/.dev.vars` に `APP_KEY=…` と `CREATOR_KEY=…`（自動入力も試すなら `ANTHROPIC_API_KEY=…`）を書いて `npx cf dev`。
 
 ## APK
 main に push すると GitHub Actions がビルドし、Releases の「android-latest」に `my100.apk` を置く。スマホでそのファイルを開けば入る（初回は「提供元不明のアプリ」を許可）。

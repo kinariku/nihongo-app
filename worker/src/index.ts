@@ -2,16 +2,21 @@
  * My 100 のサーバー（Cloudflare Worker）。
  *   D1（DB）… カードと、学ぶ人の進み具合
  *   R2（AUDIO）… 録音した声（m4a）
+ *   AI（Claude）… カードの自動入力（fill.ts。鍵は ANTHROPIC_API_KEY）
  * ログインはなし。
  *   読む・進み具合を書く … アプリの鍵（X-App-Key = APP_KEY）
  *   カードと声を書く・消す … 作る人の鍵（Authorization: Bearer CREATOR_KEY）
  */
+
+import { describe, fill } from "./fill.ts";
 
 export interface Env {
 	DB: D1Database;
 	AUDIO: R2Bucket;
 	APP_KEY: string;
 	CREATOR_KEY: string;
+	/** なければ自動入力だけ使えない */
+	ANTHROPIC_API_KEY?: string;
 }
 
 const json = (body: unknown, status = 200) =>
@@ -50,6 +55,7 @@ function setup(env: Env) {
 		env.DB.prepare(
 			"CREATE TABLE IF NOT EXISTS progress (device_id TEXT NOT NULL, card_id TEXT NOT NULL, data TEXT NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (device_id, card_id))",
 		),
+		env.DB.prepare("CREATE TABLE IF NOT EXISTS fills (input TEXT PRIMARY KEY, data TEXT NOT NULL, created_at INTEGER NOT NULL)"),
 	]).catch((e) => {
 		ready = null;
 		throw e;
@@ -75,6 +81,18 @@ function cleanCard(id: string, body: Record<string, unknown>) {
 		dialogA: str("dialogA", 300),
 		dialogAAudioKey: key("dialogAAudioKey"),
 		memo: str("memo", 1000),
+		literal: str("literal", 300),
+		examples: Array.isArray(body.examples)
+			? (body.examples as Record<string, unknown>[])
+					.filter((e) => e && typeof e === "object")
+					.slice(0, 5)
+					.map((e) => ({
+						jp: typeof e.jp === "string" ? e.jp.slice(0, 200) : "",
+						kana: typeof e.kana === "string" ? e.kana.slice(0, 300) : "",
+						en: typeof e.en === "string" ? e.en.slice(0, 300) : "",
+					}))
+					.filter((e) => e.jp)
+			: [],
 		tags: Array.isArray(body.tags) ? body.tags.filter((t) => typeof t === "string").slice(0, 20) : [],
 		createdAt: Number(body.createdAt) || Date.now(),
 		updatedAt: Date.now(),
@@ -95,6 +113,34 @@ export default {
 		// GET /api/creator … 作る人の鍵が正しいか
 		if (parts[1] === "creator" && req.method === "GET") {
 			return isCreator(req, env) ? json({ ok: true }) : fail(403, "creator key");
+		}
+
+		// POST /api/fill … 日本語か英語をひとつ入れると、AI がカードの項目を埋める（作る人だけ）
+		if (parts[1] === "fill" && parts.length === 2 && req.method === "POST") {
+			if (!isCreator(req, env)) return fail(403, "creator key");
+			if (!env.ANTHROPIC_API_KEY) return fail(503, "サーバーに AI の鍵がまだ入っていません");
+			const body = (await req.json().catch(() => null)) as { text?: unknown; fresh?: unknown } | null;
+			const text = typeof body?.text === "string" ? body.text.trim().replace(/\s+/g, " ") : "";
+			if (!text) return fail(400, "text");
+			if (text.length > 120) return fail(400, "ひとことにしてください（120字まで）");
+			if (body?.fresh !== true) {
+				const hit = await env.DB.prepare("SELECT data FROM fills WHERE input = ?").bind(text).first<{ data: string }>();
+				if (hit) return json({ ...JSON.parse(hit.data), cached: true });
+			}
+			try {
+				const out = await fill(env.ANTHROPIC_API_KEY, text);
+				if (out.ok) {
+					await env.DB.prepare(
+						"INSERT INTO fills (input, data, created_at) VALUES (?, ?, ?) ON CONFLICT(input) DO UPDATE SET data = excluded.data, created_at = excluded.created_at",
+					)
+						.bind(text, JSON.stringify(out), Date.now())
+						.run();
+				}
+				return json({ ...out, cached: false });
+			} catch (e) {
+				const { status, message } = describe(e);
+				return fail(status, message);
+			}
 		}
 
 		// GET /api/cards?since=ミリ秒 … 変わったカード（消したものも deleted で返す）

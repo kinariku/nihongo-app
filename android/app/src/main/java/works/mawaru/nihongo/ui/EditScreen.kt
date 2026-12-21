@@ -32,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -40,11 +41,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import works.mawaru.nihongo.audio.ChibiVoice
 import works.mawaru.nihongo.audio.Recorder
 import works.mawaru.nihongo.audio.rememberPlayer
 import works.mawaru.nihongo.audio.rememberRecorder
 import works.mawaru.nihongo.data.AppState
+import works.mawaru.nihongo.data.AutoFill
+import works.mawaru.nihongo.data.Remote
 import works.mawaru.nihongo.data.Card
 import works.mawaru.nihongo.data.Kana
 import works.mawaru.uikit.containers.ButtonKind
@@ -80,6 +84,13 @@ fun EditScreen(app: AppState, voice: ChibiVoice, cardId: String?, onDone: () -> 
     var dialogKey by remember { mutableStateOf(original?.dialogAAudioKey) }
     var memo by remember { mutableStateOf(original?.memo ?: "") }
     var tags by remember { mutableStateOf(original?.tags ?: emptyList()) }
+    var literal by remember { mutableStateOf(original?.literal ?: "") }
+    var examples by remember { mutableStateOf(original?.examples ?: emptyList()) }
+    // 自動入力（AI）
+    var fillText by remember { mutableStateOf("") }
+    var filling by remember { mutableStateOf(false) }
+    var fillError by remember { mutableStateOf<String?>(null) }
+    var aiFill by remember { mutableStateOf<AutoFill?>(null) }
     var highsOverride by remember { mutableStateOf<List<Boolean>?>(null) }
     // 自動の声（chibi-tts）。ttsVoice が空でなければ、いまの声は自動で作ったもの
     var ttsVoice by remember { mutableStateOf(original?.ttsVoice ?: "") }
@@ -100,7 +111,9 @@ fun EditScreen(app: AppState, voice: ChibiVoice, cardId: String?, onDone: () -> 
     // PT：保存してあるもの → 下書き の順。拍が変わったら下書きに戻る
     val savedHighs = remember(morae) { original?.pt?.let { Kana.highsFromPt(morae, it) } }
     val highs = highsOverride?.takeIf { it.size == morae.size } ?: savedHighs
-        ?: yomiHighs?.takeIf { it.size == morae.size && kana == yomiKana } ?: Kana.draftHighs(morae)
+        ?: yomiHighs?.takeIf { it.size == morae.size && kana == yomiKana }
+        ?: aiFill?.highsFor(morae)
+        ?: Kana.draftHighs(morae)
     val pt = Kana.pt(morae, highs)
     val romaji = Kana.romaji(kana)
     val isDraft = highsOverride == null && savedHighs == null
@@ -174,8 +187,49 @@ fun EditScreen(app: AppState, voice: ChibiVoice, cardId: String?, onDone: () -> 
     val changed = original == null && (phrase.isNotBlank() || meaning.isNotBlank() || audioFile != null) ||
         original != null && (phrase != original.phrase || meaning != original.meaning || kana != original.kana ||
             audioFile != original.audioFile || dialogA != original.dialogA || dialogFile != original.dialogAAudioFile ||
-            memo != original.memo || tags != original.tags || pt != original.pt)
+            memo != original.memo || tags != original.tags || pt != original.pt ||
+            literal != original.literal || examples != original.examples)
     val canSave = phrase.isNotBlank() && meaning.isNotBlank() && audioFile != null && !recorder.recording && !generating
+
+    val scope = rememberCoroutineScope()
+
+    // AI の答えをカードに入れる。読みは AI のものを使い、高さは chibi の読みと合えば chibi を、合わなければ AI のものを下書きに
+    fun applyFill(f: AutoFill) {
+        aiFill = f
+        phrase = f.phrase
+        meaning = f.meaning
+        kana = f.kana
+        kanaTouched = true
+        highsOverride = null
+        literal = f.literal
+        memo = f.memo
+        if (f.dialogA.isNotBlank()) dialogA = f.dialogA
+        if (f.scene in SCENES && f.scene !in tags) tags = tags + f.scene
+        examples = f.examples
+        showMore = true
+    }
+
+    fun runFill(fresh: Boolean) {
+        val text = fillText.ifBlank { phrase }.trim()
+        if (text.isBlank() || filling) return
+        fillText = text
+        filling = true
+        fillError = null
+        scope.launch {
+            app.autoFill(text, fresh)
+                .onSuccess { f -> if (f.ok) applyFill(f) else fillError = f.problem.ifBlank { "この言葉はカードにできませんでした" } }
+                .onFailure { e ->
+                    fillError = when (e) {
+                        is Remote.HttpError -> when (e.code) {
+                            403 -> "作る人の鍵が通りません。設定を見てください"
+                            else -> e.message?.substringAfter(": ")?.ifBlank { null } ?: "うまくいきませんでした"
+                        }
+                        else -> "サーバーにつながりませんでした"
+                    }
+                }
+            filling = false
+        }
+    }
 
     fun leave() {
         if (changed) confirmDiscard = true else onDone()
@@ -199,6 +253,8 @@ fun EditScreen(app: AppState, voice: ChibiVoice, cardId: String?, onDone: () -> 
                 dialogAAudioFile = if (dialogA.isBlank()) null else dialogFile,
                 dialogAAudioKey = if (dialogA.isBlank()) null else dialogKey,
                 memo = memo.trim(),
+                literal = literal.trim(),
+                examples = examples,
                 tags = tags,
             ),
         )
@@ -220,6 +276,42 @@ fun EditScreen(app: AppState, voice: ChibiVoice, cardId: String?, onDone: () -> 
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            WhiteCard {
+                FieldLabel("自動で埋める")
+                Spacer(Modifier.height(8.dp))
+                MawaruTextField(
+                    value = fillText,
+                    onValueChange = { fillText = it; fillError = null },
+                    label = "言いたいことをひとこと（日本語でも英語でも）",
+                    placeholder = "お腹すいた / I'm starving",
+                )
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CoralButton(
+                        if (filling) "埋めています…" else "自動で埋める",
+                        onClick = { runFill(fresh = false) },
+                        enabled = app.canAutoFill && !filling && (fillText.isNotBlank() || phrase.isNotBlank()),
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (aiFill != null && !filling) {
+                        Spacer(Modifier.width(8.dp))
+                        MawaruButton("作り直す", onClick = { runFill(fresh = true) }, kind = ButtonKind.Plain, size = ButtonSize.Small)
+                    }
+                }
+                val note = when {
+                    fillError != null -> fillError
+                    !app.serverConfigured -> "サーバーにつないだアプリで使えます"
+                    !app.canAutoFill -> "設定で作る人の鍵を入れると使えます"
+                    aiFill?.noteJa?.isNotBlank() == true -> aiFill?.noteJa
+                    aiFill != null -> "埋めました。どの項目も下で直せます"
+                    else -> "日本語・英語・ひらがな・高さ・例文・ミニ会話・メモ・場面を埋めます"
+                }
+                if (note != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(note, style = MaterialTheme.typography.bodySmall, color = if (fillError != null) AppColors.CoralDark else AppColors.SubText)
+                }
+            }
+
             WhiteCard {
                 MawaruTextField(
                     value = phrase,
@@ -400,6 +492,31 @@ fun EditScreen(app: AppState, voice: ChibiVoice, cardId: String?, onDone: () -> 
                             },
                         )
                     }
+                }
+                if (examples.isNotEmpty()) {
+                    WhiteCard {
+                        FieldLabel("例文")
+                        Spacer(Modifier.height(8.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            examples.forEach { ex ->
+                                Row(verticalAlignment = Alignment.Top) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(ex.jp, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
+                                        if (ex.en.isNotBlank()) Text(ex.en, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText, modifier = Modifier.padding(top = 2.dp))
+                                    }
+                                    BarIcon(MawaruIcons.Close, "この例文を外す", onClick = { examples = examples - ex })
+                                }
+                            }
+                        }
+                    }
+                }
+                WhiteCard {
+                    MawaruTextField(
+                        value = literal,
+                        onValueChange = { literal = it },
+                        label = "直訳（英語で）",
+                        placeholder = "wait + a little",
+                    )
                 }
                 WhiteCard {
                     MawaruTextField(

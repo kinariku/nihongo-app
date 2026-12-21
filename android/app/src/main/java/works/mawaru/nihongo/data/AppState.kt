@@ -125,6 +125,15 @@ class AppState(context: Context) {
         }
     }
 
+    /** 自動入力（AI）が使えるか。サーバーがあって、作る人の鍵が入っている端末だけ */
+    val canAutoFill: Boolean get() = remote != null && creatorKey.isNotBlank()
+
+    /** 日本語か英語をひとつ送って、AI にカードの項目を埋めてもらう。fresh なら前の答えを使わず作り直す */
+    suspend fun autoFill(text: String, fresh: Boolean = false): Result<AutoFill> = withContext(Dispatchers.IO) {
+        val r = remote ?: return@withContext Result.failure(IllegalStateException("サーバーにつながっていません"))
+        runCatching { r.fill(text.trim(), creatorKey, fresh) }
+    }
+
     fun updateCreatorKey(key: String) {
         store.creatorKey = key
         creatorKey = key.trim()

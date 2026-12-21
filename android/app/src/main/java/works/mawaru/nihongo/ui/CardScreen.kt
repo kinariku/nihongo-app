@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import works.mawaru.nihongo.audio.LessonAudio
 import works.mawaru.nihongo.audio.rememberPlayer
 import works.mawaru.nihongo.data.AppState
 import works.mawaru.uikit.containers.ButtonKind
@@ -39,6 +40,7 @@ fun CardScreen(
     onBack: () -> Unit,
     onEdit: (String) -> Unit,
     onGo: (String) -> Unit,
+    lessonAudio: LessonAudio,
 ) {
     val cards = app.box
     val index = cards.indexOfFirst { it.id == cardId }
@@ -86,6 +88,10 @@ fun CardScreen(
                     PlayButton(audio, player, size = 64.dp, filled = true, label = "Play")
                     Spacer(Modifier.height(16.dp))
                     Text(card.meaning, style = MaterialTheme.typography.titleMedium, color = Mw.colors.ink, textAlign = TextAlign.Center)
+                    if (card.literal.isNotBlank()) {
+                        Spacer(Modifier.height(4.dp))
+                        Text("Literally: ${card.literal}", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText, textAlign = TextAlign.Center)
+                    }
                 }
             }
             if (card.hasDialog) {
@@ -102,6 +108,25 @@ fun CardScreen(
                     IconLine(AppIcons.Bulb) {
                         FieldLabel("Note")
                         Text(card.memo, style = MaterialTheme.typography.bodyLarge, color = Mw.colors.ink)
+                    }
+                }
+            }
+            if (card.examples.isNotEmpty()) {
+                WhiteCard {
+                    FieldLabel("More ways to use it")
+                    Spacer(Modifier.height(10.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        card.examples.forEach { ex ->
+                            Column {
+                                SayText(ex.jp, lessonAudio, player)
+                                if (ex.kana.isNotBlank()) {
+                                    Text(works.mawaru.nihongo.data.Kana.romaji(ex.kana), style = MaterialTheme.typography.bodySmall, color = AppColors.SubText, modifier = Modifier.padding(top = 4.dp))
+                                }
+                                if (ex.en.isNotBlank()) {
+                                    Text(ex.en, style = MaterialTheme.typography.bodyMedium, color = AppColors.SubText, modifier = Modifier.padding(top = 2.dp))
+                                }
+                            }
+                        }
                     }
                 }
             }

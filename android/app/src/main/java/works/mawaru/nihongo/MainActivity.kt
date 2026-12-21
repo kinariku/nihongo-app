@@ -122,6 +122,7 @@ class MainActivity : ComponentActivity() {
                                 onBack = { nav.popBackStack() },
                                 onEdit = { nav.navigate("edit?id=$it") },
                                 onGo = { next -> nav.navigate("card/$next") { popUpTo("card/{id}") { inclusive = true } } },
+                                lessonAudio = lessonAudio,
                             )
                         }
                         // 作成・編集は下から出る全画面シート
