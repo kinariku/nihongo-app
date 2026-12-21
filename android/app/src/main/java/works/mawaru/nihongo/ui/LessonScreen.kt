@@ -1,5 +1,7 @@
 package works.mawaru.nihongo.ui
 
+import works.mawaru.nihongo.audio.PitchTrack
+import works.mawaru.nihongo.audio.Pitch
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -931,6 +933,15 @@ private fun SayDock(text: String, app: AppState, audio: LessonAudio, player: Pla
     var mine by remember(text) { mutableStateOf<File?>(null) }
     val model = rememberPlay(text, audio, player)
     val latest by rememberUpdatedState(mine)
+    // 録ったら、お手本と自分の声の高さの線を出す
+    var pitch by remember(text) { mutableStateOf<PitchResult?>(null) }
+    LaunchedEffect(mine) {
+        val f = mine ?: return@LaunchedEffect
+        pitch = PitchResult(null, null, working = true)
+        val you = Pitch.track(f)
+        val ref = audio.get(text)?.let { Pitch.track(it) }
+        pitch = PitchResult(ref, you, working = false)
+    }
     Column(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
             DockSide("Model") {
@@ -978,6 +989,79 @@ private fun SayDock(text: String, app: AppState, audio: LessonAudio, player: Pla
             Spacer(Modifier.height(6.dp))
             Text("Allow the microphone in Settings to record.", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
         }
+        pitch?.let {
+            Spacer(Modifier.height(14.dp))
+            PitchView(it)
+        }
+    }
+}
+
+private class PitchResult(val model: PitchTrack?, val you: PitchTrack?, val working: Boolean)
+
+/** お手本（太いコーラル）と自分（濃い線）の声の高さ。横は声の出はじめから終わり、縦はそれぞれの真ん中から±7半音 */
+@Composable
+private fun PitchView(r: PitchResult) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(Color.White)
+            .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp),
+    ) {
+        val you = r.you?.takeIf { it.runs.isNotEmpty() }
+        when {
+            r.working -> Text("Working out your pitch…", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
+            you == null -> Text("I couldn't hear a clear voice. Try again a little louder.", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
+            else -> {
+                val model = r.model?.takeIf { it.runs.isNotEmpty() }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Your pitch", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink, modifier = Modifier.weight(1f))
+                    if (model != null) {
+                        PitchLegend(AppColors.Coral.copy(alpha = 0.55f), 5.dp, "Model")
+                        Spacer(Modifier.width(12.dp))
+                    }
+                    PitchLegend(Mw.colors.ink, 3.dp, "You")
+                }
+                Spacer(Modifier.height(6.dp))
+                val ink = Mw.colors.ink
+                val coral = AppColors.Coral.copy(alpha = 0.55f)
+                Canvas(Modifier.fillMaxWidth().height(84.dp)) {
+                    val mid = size.height / 2
+                    val k = (size.height / 2 - 6f) / 7f
+                    drawLine(Color(0xFFEBEBEB), Offset(0f, mid), Offset(size.width, mid), strokeWidth = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 4.dp.toPx())))
+                    fun line(t: PitchTrack, color: Color, wd: Float) {
+                        val span = maxOf(0.2f, t.end - t.start)
+                        t.runs.forEach { run ->
+                            val path = Path()
+                            run.forEachIndexed { i, p ->
+                                val x = 4f + (p.t - t.start) / span * (size.width - 8f)
+                                val y = mid - p.st.coerceIn(-7f, 7f) * k
+                                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                            }
+                            drawPath(path, color, style = Stroke(width = wd, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                        }
+                    }
+                    model?.let { line(it, coral, 5.dp.toPx()) }
+                    line(you, ink, 3.dp.toPx())
+                }
+                Spacer(Modifier.height(6.dp))
+                Row(Modifier.fillMaxWidth()) {
+                    val st = MaterialTheme.typography.labelSmall
+                    val c = Color(0xFFA3A3A3)
+                    Text("start", style = st, color = c)
+                    Text("higher ↑ · lower ↓", style = st, color = c, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                    Text("end", style = st, color = c)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PitchLegend(color: Color, thick: Dp, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box(Modifier.width(14.dp).height(thick).clip(RoundedCornerShape(2.dp)).background(color))
+        Text(label, style = MaterialTheme.typography.labelSmall, color = AppColors.SubText)
     }
 }
 
