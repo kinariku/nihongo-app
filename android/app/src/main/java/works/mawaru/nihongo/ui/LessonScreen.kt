@@ -284,12 +284,14 @@ private fun SceneView(step: LessonStep.Scene, audio: LessonAudio, player: Player
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             step.lines.forEach { line ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        line.who,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = AppColors.SubText,
-                        modifier = Modifier.width(44.dp),
-                    )
+                    if (line.who.isNotBlank()) {
+                        Text(
+                            line.who,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = AppColors.SubText,
+                            modifier = Modifier.width(44.dp),
+                        )
+                    }
                     Box(
                         Modifier
                             .weight(1f)
@@ -319,19 +321,28 @@ private fun PointView(step: LessonStep.Point, audio: LessonAudio, player: Player
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 step.blocks.forEachIndexed { i, b ->
-                    if (i > 0) Text("+", style = MaterialTheme.typography.titleMedium, color = AppColors.SubText)
+                    if (i > 0 && !step.beats) Text("+", style = MaterialTheme.typography.titleMedium, color = AppColors.SubText)
                     Column(
                         Modifier
+                            .then(if (step.beats) Modifier.width(52.dp) else Modifier)
                             .clip(RoundedCornerShape(14.dp))
                             .background(if (b.key) AppColors.Peach else AppColors.Inside)
                             .then(if (b.key) Modifier.border(1.5.dp, AppColors.Coral, RoundedCornerShape(14.dp)) else Modifier)
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(b.jp, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = if (b.key) AppColors.CoralDark else Mw.colors.ink)
-                        Text(b.en, style = MaterialTheme.typography.labelSmall, color = AppColors.SubText)
+                        Text(
+                            b.jp,
+                            style = (if (step.beats) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium).copy(fontWeight = FontWeight.Bold),
+                            color = if (b.key) AppColors.CoralDark else Mw.colors.ink,
+                        )
+                        if (b.en.isNotBlank()) Text(b.en, style = MaterialTheme.typography.labelSmall, color = AppColors.SubText)
                     }
                 }
+            }
+            if (step.beats) {
+                Spacer(Modifier.height(8.dp))
+                Text("${step.blocks.size} beats", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
             }
         }
     }

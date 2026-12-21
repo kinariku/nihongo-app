@@ -1,6 +1,965 @@
 {
- "version": 1,
+ "version": 2,
+ "units": [
+  {
+   "id": "zero",
+   "title": "Start from zero",
+   "goal": "Sounds, rhythm, scripts and your first replies. No words needed."
+  },
+  {
+   "id": "talk",
+   "title": "First conversations",
+   "goal": "Greet, order, ask and answer in real places."
+  }
+ ],
  "lessons": [
+  {
+   "id": "vowels",
+   "title": "Just five vowels",
+   "goal": "Hear and say the five sounds every Japanese word is built on.",
+   "minutes": 3,
+   "steps": [
+    {
+     "type": "scene",
+     "place": "Just listen first",
+     "emoji": "👂",
+     "lines": [
+      {
+       "who": "",
+       "jp": "あい",
+       "r": "ai",
+       "en": "love"
+      },
+      {
+       "who": "",
+       "jp": "いえ",
+       "r": "ie",
+       "en": "house"
+      },
+      {
+       "who": "",
+       "jp": "うえ",
+       "r": "ue",
+       "en": "up, above"
+      },
+      {
+       "who": "",
+       "jp": "あおい",
+       "r": "aoi",
+       "en": "blue"
+      }
+     ]
+    },
+    {
+     "type": "point",
+     "title": "Only five vowels",
+     "body": "Japanese has just five vowel sounds. Say them short and clean.",
+     "examples": [
+      {
+       "jp": "あ",
+       "r": "a",
+       "en": "“a” as in father"
+      },
+      {
+       "jp": "い",
+       "r": "i",
+       "en": "“ee” as in see"
+      },
+      {
+       "jp": "う",
+       "r": "u",
+       "en": "“oo” as in food, lips relaxed"
+      },
+      {
+       "jp": "え",
+       "r": "e",
+       "en": "“e” as in pet"
+      },
+      {
+       "jp": "お",
+       "r": "o",
+       "en": "“o” as in more"
+      }
+     ]
+    },
+    {
+     "type": "why",
+     "title": "They never change",
+     "body": "English vowels shift around: the “a” in cat, cake and car are three different sounds. Japanese vowels always sound the same, so once you have these five, you can pronounce any word you see in romaji."
+    },
+    {
+     "type": "point",
+     "title": "Every sound ends in a vowel",
+     "body": "Almost every Japanese sound is one consonant plus one of the five vowels. The only sound with no vowel is ん (n).",
+     "examples": [
+      {
+       "jp": "か き く け こ",
+       "r": "ka ki ku ke ko",
+       "en": "k + each vowel"
+      },
+      {
+       "jp": "さ し す せ そ",
+       "r": "sa shi su se so",
+       "en": "s + each vowel"
+      },
+      {
+       "jp": "ん",
+       "r": "n",
+       "en": "the one sound with no vowel"
+      }
+     ]
+    },
+    {
+     "type": "pick",
+     "prompt": "Listen. Which word was it?",
+     "choices": [
+      {
+       "jp": "いえ",
+       "r": "ie"
+      },
+      {
+       "jp": "うえ",
+       "r": "ue"
+      },
+      {
+       "jp": "あい",
+       "r": "ai"
+      }
+     ],
+     "answer": 0,
+     "explain": "いえ: i-e. Two clean vowels, no glide between them.",
+     "play": "いえ"
+    },
+    {
+     "type": "pick",
+     "prompt": "Listen. Which word was it?",
+     "choices": [
+      {
+       "jp": "あい",
+       "r": "ai"
+      },
+      {
+       "jp": "あおい",
+       "r": "aoi"
+      },
+      {
+       "jp": "おい",
+       "r": "oi"
+      }
+     ],
+     "answer": 1,
+     "explain": "あおい: a-o-i, three vowels in a row, each one said.",
+     "play": "あおい"
+    },
+    {
+     "type": "pick",
+     "prompt": "“Sake” in Japanese has two clean vowels. How does it sound?",
+     "choices": [
+      {
+       "en": "sa-ke (sah-keh)"
+      },
+      {
+       "en": "sayk (like “take”)"
+      },
+      {
+       "en": "sa-kee"
+      }
+     ],
+     "answer": 0,
+     "explain": "Every vowel is said: sa-ke. The “e” is like in pet."
+    },
+    {
+     "type": "wrap",
+     "canSay": [
+      {
+       "jp": "あい",
+       "r": "ai",
+       "en": "love"
+      },
+      {
+       "jp": "いえ",
+       "r": "ie",
+       "en": "house"
+      },
+      {
+       "jp": "うえ",
+       "r": "ue",
+       "en": "up, above"
+      },
+      {
+       "jp": "あおい",
+       "r": "aoi",
+       "en": "blue"
+      }
+     ],
+     "name": {
+      "jp": "ぼいん",
+      "r": "boin",
+      "en": "vowels",
+      "body": "Five vowels and a handful of consonants make up the whole sound system. It's one of the smallest in the world, which is good news for you."
+     }
+    }
+   ],
+   "unit": "zero"
+  },
+  {
+   "id": "beats",
+   "title": "One kana, one beat",
+   "goal": "Feel the even rhythm, and hear why length changes meaning.",
+   "minutes": 4,
+   "steps": [
+    {
+     "type": "scene",
+     "place": "Two pairs that sound almost alike",
+     "emoji": "🥁",
+     "lines": [
+      {
+       "who": "",
+       "jp": "ビル",
+       "r": "biru",
+       "en": "building"
+      },
+      {
+       "who": "",
+       "jp": "ビール",
+       "r": "biiru",
+       "en": "beer"
+      },
+      {
+       "who": "",
+       "jp": "きて",
+       "r": "kite",
+       "en": "come"
+      },
+      {
+       "who": "",
+       "jp": "きって",
+       "r": "kitte",
+       "en": "stamp"
+      }
+     ]
+    },
+    {
+     "type": "point",
+     "title": "Every box gets one beat",
+     "body": "Japanese is timed in even beats, like a metronome. Each kana is one beat, and each beat is the same length.",
+     "beats": true,
+     "blocks": [
+      {
+       "jp": "コ",
+       "r": "",
+       "en": ""
+      },
+      {
+       "jp": "ー",
+       "r": "",
+       "en": ""
+      },
+      {
+       "jp": "ヒ",
+       "r": "",
+       "en": ""
+      },
+      {
+       "jp": "ー",
+       "r": "",
+       "en": ""
+      }
+     ],
+     "examples": [
+      {
+       "jp": "コーヒー",
+       "r": "koohii",
+       "en": "coffee: 4 beats"
+      }
+     ]
+    },
+    {
+     "type": "why",
+     "title": "Length changes the meaning",
+     "body": "In English, stretching a sound is just style. In Japanese, a long sound is an extra beat, and an extra beat can make a different word: ビル (2 beats) is a building, ビール (3 beats) is beer."
+    },
+    {
+     "type": "point",
+     "title": "The bar ー is a beat",
+     "body": "ー stretches the sound before it for one more beat.",
+     "beats": true,
+     "blocks": [
+      {
+       "jp": "ビ",
+       "r": "",
+       "en": ""
+      },
+      {
+       "jp": "ー",
+       "r": "",
+       "en": ""
+      },
+      {
+       "jp": "ル",
+       "r": "",
+       "en": ""
+      }
+     ],
+     "examples": [
+      {
+       "jp": "ビル",
+       "r": "biru",
+       "en": "building: 2 beats"
+      },
+      {
+       "jp": "ビール",
+       "r": "biiru",
+       "en": "beer: 3 beats"
+      }
+     ]
+    },
+    {
+     "type": "point",
+     "title": "Small っ is a silent beat",
+     "body": "A small っ is a short pause before the next sound. You don't say it, but you wait one beat.",
+     "beats": true,
+     "blocks": [
+      {
+       "jp": "き",
+       "r": "",
+       "en": ""
+      },
+      {
+       "jp": "っ",
+       "r": "",
+       "en": ""
+      },
+      {
+       "jp": "て",
+       "r": "",
+       "en": ""
+      }
+     ],
+     "examples": [
+      {
+       "jp": "きて",
+       "r": "kite",
+       "en": "come: 2 beats"
+      },
+      {
+       "jp": "きって",
+       "r": "kitte",
+       "en": "stamp: 3 beats"
+      }
+     ]
+    },
+    {
+     "type": "point",
+     "title": "ん is a beat too",
+     "body": "ん gets its own full beat, even though it's just “n”.",
+     "beats": true,
+     "blocks": [
+      {
+       "jp": "に",
+       "r": "",
+       "en": ""
+      },
+      {
+       "jp": "ほ",
+       "r": "",
+       "en": ""
+      },
+      {
+       "jp": "ん",
+       "r": "",
+       "en": ""
+      }
+     ],
+     "examples": [
+      {
+       "jp": "ほん",
+       "r": "hon",
+       "en": "book: 2 beats"
+      },
+      {
+       "jp": "にほん",
+       "r": "nihon",
+       "en": "Japan: 3 beats"
+      }
+     ]
+    },
+    {
+     "type": "pick",
+     "prompt": "Listen. Building or beer?",
+     "choices": [
+      {
+       "en": "Beer"
+      },
+      {
+       "en": "Building"
+      }
+     ],
+     "answer": 0,
+     "explain": "You heard three beats: ビ・ー・ル.",
+     "play": "ビール"
+    },
+    {
+     "type": "pick",
+     "prompt": "Listen. Come or stamp?",
+     "choices": [
+      {
+       "en": "Stamp"
+      },
+      {
+       "en": "Come"
+      }
+     ],
+     "answer": 0,
+     "explain": "There was a pause: き・っ・て.",
+     "play": "きって"
+    },
+    {
+     "type": "pick",
+     "prompt": "How many beats in コーヒー?",
+     "choices": [
+      {
+       "en": "4"
+      },
+      {
+       "en": "2"
+      },
+      {
+       "en": "3"
+      }
+     ],
+     "answer": 0,
+     "explain": "コ・ー・ヒ・ー. The long bars count."
+    },
+    {
+     "type": "wrap",
+     "canSay": [
+      {
+       "jp": "ビール",
+       "r": "biiru",
+       "en": "beer"
+      },
+      {
+       "jp": "きって",
+       "r": "kitte",
+       "en": "stamp"
+      },
+      {
+       "jp": "にほん",
+       "r": "nihon",
+       "en": "Japan"
+      }
+     ],
+     "name": {
+      "jp": "はく",
+      "r": "haku",
+      "en": "beat (mora)",
+      "body": "Linguists call this unit a mora. Japanese rhythm counts morae, not syllables, which is why haiku count 5-7-5 beats."
+     }
+    }
+   ],
+   "unit": "zero"
+  },
+  {
+   "id": "known",
+   "title": "Words you already know",
+   "goal": "Understand English words said the Japanese way.",
+   "minutes": 4,
+   "steps": [
+    {
+     "type": "scene",
+     "place": "Walking down a street in Tokyo",
+     "emoji": "🏙️",
+     "lines": [
+      {
+       "who": "",
+       "jp": "タクシー",
+       "r": "takushii",
+       "en": "taxi"
+      },
+      {
+       "who": "",
+       "jp": "ホテル",
+       "r": "hoteru",
+       "en": "hotel"
+      },
+      {
+       "who": "",
+       "jp": "コンビニ",
+       "r": "konbini",
+       "en": "convenience store"
+      },
+      {
+       "who": "",
+       "jp": "カメラ",
+       "r": "kamera",
+       "en": "camera"
+      }
+     ]
+    },
+    {
+     "type": "point",
+     "title": "English, in Japanese sounds",
+     "body": "Thousands of everyday words come from English. They're the same words, said with Japanese sounds.",
+     "examples": [
+      {
+       "jp": "テレビ",
+       "r": "terebi",
+       "en": "TV"
+      },
+      {
+       "jp": "バス",
+       "r": "basu",
+       "en": "bus"
+      },
+      {
+       "jp": "アイス",
+       "r": "aisu",
+       "en": "ice cream"
+      },
+      {
+       "jp": "ピザ",
+       "r": "piza",
+       "en": "pizza"
+      }
+     ]
+    },
+    {
+     "type": "why",
+     "title": "Why a vowel gets added",
+     "body": "Japanese sounds end in a vowel, so English words get one: bus → basu, ice → aisu. After t and d the added vowel is usually o: test → tesuto, bed → beddo."
+    },
+    {
+     "type": "point",
+     "title": "No L, no TH, no V",
+     "body": "Japanese swaps them for its nearest sounds: L becomes r, th becomes s or z, v becomes b.",
+     "examples": [
+      {
+       "jp": "ホテル",
+       "r": "hoteru",
+       "en": "hotel (L → r)"
+      },
+      {
+       "jp": "サンキュー",
+       "r": "sankyuu",
+       "en": "thank you (th → s)"
+      },
+      {
+       "jp": "ビデオ",
+       "r": "bideo",
+       "en": "video (v → b)"
+      }
+     ]
+    },
+    {
+     "type": "why",
+     "title": "Words get shortened",
+     "body": "Long borrowed words are often cut down to their first parts: convenience store → konbini, remote control → rimokon, smartphone → sumaho."
+    },
+    {
+     "type": "pick",
+     "prompt": "Listen. What is it?",
+     "choices": [
+      {
+       "en": "taxi"
+      },
+      {
+       "en": "tax"
+      },
+      {
+       "en": "ticket"
+      }
+     ],
+     "answer": 0,
+     "explain": "タクシー: ta-ku-shii. The vowels were added to “taxi”.",
+     "play": "タクシー"
+    },
+    {
+     "type": "pick",
+     "prompt": "Listen. What is it?",
+     "choices": [
+      {
+       "en": "ice cream"
+      },
+      {
+       "en": "eyes"
+      },
+      {
+       "en": "rice"
+      }
+     ],
+     "answer": 0,
+     "explain": "アイス is short for “ice cream”.",
+     "play": "アイス"
+    },
+    {
+     "type": "pick",
+     "prompt": "How would “milk” sound in Japanese?",
+     "choices": [
+      {
+       "en": "miruku"
+      },
+      {
+       "en": "milk"
+      },
+      {
+       "en": "mirk"
+      }
+     ],
+     "answer": 0,
+     "explain": "L → r, and a vowel after each consonant: mi-ru-ku."
+    },
+    {
+     "type": "wrap",
+     "canSay": [
+      {
+       "jp": "タクシー",
+       "r": "takushii",
+       "en": "taxi"
+      },
+      {
+       "jp": "ホテル",
+       "r": "hoteru",
+       "en": "hotel"
+      },
+      {
+       "jp": "コンビニ",
+       "r": "konbini",
+       "en": "convenience store"
+      },
+      {
+       "jp": "コーヒー",
+       "r": "koohii",
+       "en": "coffee"
+      }
+     ],
+     "name": {
+      "jp": "がいらいご",
+      "r": "gairaigo",
+      "en": "borrowed words",
+      "body": "Most of them are written in katakana, the angular script. Spotting them gives you a big head start."
+     }
+    }
+   ],
+   "unit": "zero"
+  },
+  {
+   "id": "scripts",
+   "title": "Three ways to write",
+   "goal": "Tell hiragana, katakana and kanji apart, and know what each one is for.",
+   "minutes": 3,
+   "steps": [
+    {
+     "type": "scene",
+     "place": "A shop sign",
+     "emoji": "🏪",
+     "lines": [
+      {
+       "who": "",
+       "jp": "にほんのコーヒー",
+       "r": "nihon no koohii",
+       "en": "Japanese coffee (in kana)"
+      },
+      {
+       "who": "",
+       "jp": "日本のコーヒー",
+       "r": "nihon no koohii",
+       "en": "the same words, with kanji"
+      }
+     ]
+    },
+    {
+     "type": "point",
+     "title": "Three scripts in one line",
+     "body": "日本のコーヒー mixes all three. You don't need to read them yet, only tell them apart.",
+     "blocks": [
+      {
+       "jp": "日本",
+       "r": "nihon",
+       "en": "kanji"
+      },
+      {
+       "jp": "の",
+       "r": "no",
+       "en": "hiragana",
+       "key": true
+      },
+      {
+       "jp": "コーヒー",
+       "r": "koohii",
+       "en": "katakana"
+      }
+     ],
+     "examples": [
+      {
+       "jp": "日本",
+       "r": "nihon",
+       "en": "kanji: Japan"
+      },
+      {
+       "jp": "の",
+       "r": "no",
+       "en": "hiragana: a little linking word"
+      },
+      {
+       "jp": "コーヒー",
+       "r": "koohii",
+       "en": "katakana: coffee"
+      }
+     ]
+    },
+    {
+     "type": "why",
+     "title": "Each script has a job",
+     "body": "Hiragana (round) writes Japanese words and the small grammar words. Katakana (angular) writes borrowed words and names from abroad. Kanji (Chinese characters) carry meaning: one character can be a whole idea, like 日 “sun” or 本 “origin”."
+    },
+    {
+     "type": "point",
+     "title": "Romaji is a helper",
+     "body": "Romaji is Japanese in our alphabet. It's handy to start, but signs and menus are in kana and kanji, so you'll move off it step by step.",
+     "examples": [
+      {
+       "jp": "コンビニ",
+       "r": "konbini",
+       "en": "katakana, with romaji under it"
+      }
+     ]
+    },
+    {
+     "type": "pick",
+     "prompt": "Which script is コーヒー written in?",
+     "choices": [
+      {
+       "en": "katakana"
+      },
+      {
+       "en": "hiragana"
+      },
+      {
+       "en": "kanji"
+      }
+     ],
+     "answer": 0,
+     "explain": "Straight, angular lines and a borrowed word: katakana."
+    },
+    {
+     "type": "pick",
+     "prompt": "Which one is hiragana?",
+     "choices": [
+      {
+       "jp": "の",
+       "r": "no"
+      },
+      {
+       "jp": "コ",
+       "r": "ko"
+      },
+      {
+       "jp": "日",
+       "r": "nichi"
+      }
+     ],
+     "answer": 0,
+     "explain": "Hiragana is round and curvy, like の."
+    },
+    {
+     "type": "wrap",
+     "canSay": [
+      {
+       "jp": "日本",
+       "r": "nihon",
+       "en": "Japan"
+      },
+      {
+       "jp": "コーヒー",
+       "r": "koohii",
+       "en": "coffee"
+      }
+     ],
+     "name": {
+      "jp": "もじ",
+      "r": "moji",
+      "en": "letters, characters",
+      "body": "ひらがな hiragana, カタカナ katakana, かんじ kanji: three scripts, one language."
+     }
+    }
+   ],
+   "unit": "zero"
+  },
+  {
+   "id": "replies",
+   "title": "Yes, no, please",
+   "goal": "Answer simple offers politely: yes please, no thanks.",
+   "minutes": 4,
+   "steps": [
+    {
+     "type": "scene",
+     "place": "At the shop counter",
+     "emoji": "🛍️",
+     "lines": [
+      {
+       "who": "Staff",
+       "jp": "ふくろ、いりますか。",
+       "r": "fukuro, irimasu ka.",
+       "en": "Do you need a bag?"
+      },
+      {
+       "who": "You",
+       "jp": "おねがいします。",
+       "r": "onegai shimasu.",
+       "en": "Yes, please."
+      },
+      {
+       "who": "Staff",
+       "jp": "はい、どうぞ。",
+       "r": "hai, douzo.",
+       "en": "OK, here you go."
+      }
+     ]
+    },
+    {
+     "type": "point",
+     "title": "はい is more than yes",
+     "body": "はい also means “I'm listening” or “here!” when your name is called.",
+     "examples": [
+      {
+       "jp": "はい",
+       "r": "hai",
+       "en": "yes / I'm listening / here!"
+      }
+     ]
+    },
+    {
+     "type": "point",
+     "title": "Saying no softly",
+     "body": "いいえ is correct, but it can sound blunt. To turn down an offer, people say だいじょうぶです: “I'm fine (without it)”.",
+     "examples": [
+      {
+       "jp": "いいえ",
+       "r": "iie",
+       "en": "no"
+      },
+      {
+       "jp": "だいじょうぶです",
+       "r": "daijoubu desu",
+       "en": "I'm fine / no thanks"
+      }
+     ]
+    },
+    {
+     "type": "point",
+     "title": "おねがいします: the useful please",
+     "body": "Say it to accept an offer, or to ask someone to do something for you: in shops, taxis and restaurants.",
+     "examples": [
+      {
+       "jp": "おねがいします",
+       "r": "onegai shimasu",
+       "en": "yes please / please do"
+      },
+      {
+       "jp": "どうぞ",
+       "r": "douzo",
+       "en": "here you go / go ahead"
+      }
+     ]
+    },
+    {
+     "type": "why",
+     "title": "Why Japanese avoids a flat no",
+     "body": "A direct no can feel like rejecting the person. So Japanese often says no by saying something else is fine: だいじょうぶです, or ちょっと… (“it's a bit…”) and letting the sentence trail off."
+    },
+    {
+     "type": "pick",
+     "prompt": "The clerk asks if you need a bag. You do.",
+     "choices": [
+      {
+       "jp": "おねがいします",
+       "r": "onegai shimasu"
+      },
+      {
+       "jp": "だいじょうぶです",
+       "r": "daijoubu desu"
+      },
+      {
+       "jp": "いいえ",
+       "r": "iie"
+      }
+     ],
+     "answer": 0,
+     "explain": "おねがいします accepts the offer."
+    },
+    {
+     "type": "pick",
+     "prompt": "You don't need the bag. The softest answer is…",
+     "choices": [
+      {
+       "jp": "だいじょうぶです",
+       "r": "daijoubu desu"
+      },
+      {
+       "jp": "おねがいします",
+       "r": "onegai shimasu"
+      },
+      {
+       "jp": "はい",
+       "r": "hai"
+      }
+     ],
+     "answer": 0,
+     "explain": "だいじょうぶです: “I'm fine without it.”"
+    },
+    {
+     "type": "pick",
+     "prompt": "Listen. What did they say?",
+     "choices": [
+      {
+       "en": "No thanks, I'm fine"
+      },
+      {
+       "en": "Yes, please"
+      },
+      {
+       "en": "Here you go"
+      }
+     ],
+     "answer": 0,
+     "explain": "だいじょうぶです turns down an offer politely.",
+     "play": "だいじょうぶです。"
+    },
+    {
+     "type": "wrap",
+     "canSay": [
+      {
+       "jp": "はい",
+       "r": "hai",
+       "en": "yes"
+      },
+      {
+       "jp": "だいじょうぶです",
+       "r": "daijoubu desu",
+       "en": "I'm fine / no thanks"
+      },
+      {
+       "jp": "おねがいします",
+       "r": "onegai shimasu",
+       "en": "yes please"
+      },
+      {
+       "jp": "どうぞ",
+       "r": "douzo",
+       "en": "here you go"
+      }
+     ],
+     "name": {
+      "jp": "へんじ",
+      "r": "henji",
+      "en": "replies",
+      "body": "With these four you can get through most shop counters before you know a single noun."
+     }
+    }
+   ],
+   "unit": "zero"
+  },
   {
    "id": "hello",
    "title": "Hello, thanks, excuse me",
@@ -203,7 +1162,8 @@
       "body": "Greetings are set phrases. Learn each one whole, like a single word."
      }
     }
-   ]
+   ],
+   "unit": "talk"
   },
   {
    "id": "kudasai",
@@ -428,7 +1388,8 @@
       "body": "The full form is コーヒーをください. を marks the thing you want, and people often drop it in quick speech."
      }
     }
-   ]
+   ],
+   "unit": "talk"
   },
   {
    "id": "desu",
@@ -654,7 +1615,8 @@
       "body": "These two carry you a long way: put any word in front of です, and add か to ask."
      }
     }
-   ]
+   ],
+   "unit": "talk"
   },
   {
    "id": "janai",
@@ -816,7 +1778,8 @@
       "body": "The everyday way to say no to a です sentence."
      }
     }
-   ]
+   ],
+   "unit": "talk"
   },
   {
    "id": "kore",
@@ -1031,7 +1994,8 @@
       "body": "These words come as a set: これ・それ・あれ, and どれ for “which one”. Later you'll meet ここ・そこ・あそこ・どこ: here, there, over there, where."
      }
     }
-   ]
+   ],
+   "unit": "talk"
   },
   {
    "id": "no",
@@ -1226,7 +2190,8 @@
       "body": "One little word for “'s”, “of” and “from”: A の B, where A tells you which B."
      }
     }
-   ]
+   ],
+   "unit": "talk"
   },
   {
    "id": "mo",
@@ -1387,7 +2352,8 @@
       "body": "A particle, like の and か. Particles are the glue of Japanese."
      }
     }
-   ]
+   ],
+   "unit": "talk"
   },
   {
    "id": "ikura",
@@ -1675,7 +2641,8 @@
       "body": "With 1 to 10, ひゃく and せん you can read almost any price in a shop."
      }
     }
-   ]
+   ],
+   "unit": "talk"
   }
  ]
 }

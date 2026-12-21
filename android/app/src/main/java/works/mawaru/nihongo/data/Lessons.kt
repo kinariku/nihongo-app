@@ -39,7 +39,8 @@ sealed interface LessonStep {
     /** 場面：実際のやりとりから入る */
     data class Scene(val place: String, val emoji: String, val lines: List<JpLine>) : LessonStep
     /** 気づく：スライド1枚に1点 */
-    data class Point(val title: String, val body: String, val blocks: List<JpLine>, val examples: List<JpLine>) : LessonStep
+    /** beats = true のときは、ブロックを「1拍1箱」の図として並べる（＋でつながない） */
+    data class Point(val title: String, val body: String, val blocks: List<JpLine>, val examples: List<JpLine>, val beats: Boolean = false) : LessonStep
     /** 仕組み：ちゃんとした知識をひと言で */
     data class Why(val title: String, val body: String, val examples: List<JpLine>) : LessonStep
     /** 選ぶ：play があれば声だけで出す */
@@ -60,14 +61,17 @@ sealed interface LessonStep {
     }
 }
 
-data class Lesson(val id: String, val title: String, val goal: String, val minutes: Int, val steps: List<LessonStep>)
+data class Lesson(val id: String, val title: String, val goal: String, val minutes: Int, val steps: List<LessonStep>, val unit: String = "")
+
+/** レッスンのまとまり（Start from zero・First conversations） */
+data class LessonUnit(val id: String, val title: String, val goal: String)
 
 private fun JSONArray?.lines(): List<JpLine> =
     if (this == null) emptyList() else List(length()) { JpLine.fromJson(getJSONObject(it)) }
 
 private fun stepFrom(o: JSONObject): LessonStep? = when (o.optString("type")) {
     "scene" -> LessonStep.Scene(o.optString("place"), o.optString("emoji"), o.optJSONArray("lines").lines())
-    "point" -> LessonStep.Point(o.optString("title"), o.optString("body"), o.optJSONArray("blocks").lines(), o.optJSONArray("examples").lines())
+    "point" -> LessonStep.Point(o.optString("title"), o.optString("body"), o.optJSONArray("blocks").lines(), o.optJSONArray("examples").lines(), o.optBoolean("beats", false))
     "why" -> LessonStep.Why(o.optString("title"), o.optString("body"), o.optJSONArray("examples").lines())
     "pick" -> LessonStep.Pick(
         prompt = o.optString("prompt"),
@@ -93,9 +97,16 @@ private fun stepFrom(o: JSONObject): LessonStep? = when (o.optString("type")) {
 class LessonBook(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("lessons", Context.MODE_PRIVATE)
 
+    private val root: JSONObject = runCatching {
+        JSONObject(context.applicationContext.assets.open("lessons/lessons.json").bufferedReader().use { it.readText() })
+    }.getOrDefault(JSONObject())
+
+    val units: List<LessonUnit> = root.optJSONArray("units")?.let { a ->
+        List(a.length()) { i -> a.getJSONObject(i).let { LessonUnit(it.optString("id"), it.optString("title"), it.optString("goal")) } }
+    } ?: emptyList()
+
     val lessons: List<Lesson> = runCatching {
-        val text = context.applicationContext.assets.open("lessons/lessons.json").bufferedReader().use { it.readText() }
-        val a = JSONObject(text).getJSONArray("lessons")
+        val a = root.getJSONArray("lessons")
         List(a.length()) { i ->
             val o = a.getJSONObject(i)
             val steps = o.getJSONArray("steps")
@@ -105,6 +116,7 @@ class LessonBook(context: Context) {
                 goal = o.optString("goal"),
                 minutes = o.optInt("minutes", 4),
                 steps = List(steps.length()) { stepFrom(steps.getJSONObject(it)) }.filterNotNull(),
+                unit = o.optString("unit"),
             )
         }
     }.getOrDefault(emptyList())

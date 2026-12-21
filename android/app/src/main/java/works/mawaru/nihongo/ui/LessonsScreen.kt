@@ -90,39 +90,61 @@ fun LessonsScreen(
                 }
                 Spacer(Modifier.height(8.dp))
             }
-            itemsIndexed(lessons, key = { _, l -> l.id }) { i, lesson ->
-                val done = lesson.id in book.done
-                WhiteCard(onClick = { onOpen(lesson.id) }, padding = 14.dp) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier.size(36.dp).clip(CircleShape).background(
-                                when {
-                                    done -> AppColors.Mint
-                                    lesson.id == next?.id -> AppColors.Peach
-                                    else -> AppColors.Inside
-                                },
-                            ),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            if (done) {
-                                Icon(MawaruIcons.Check, contentDescription = "Done", tint = AppColors.MintDark, modifier = Modifier.size(18.dp))
-                            } else {
-                                Text(
-                                    "${i + 1}",
-                                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                                    color = if (lesson.id == next?.id) AppColors.CoralDark else AppColors.SubText,
-                                )
-                            }
+            // まとまり（Start from zero など）ごとに見出しをつけて並べる。まとまりがなければ全部を1つに
+            val groups = if (book.units.isEmpty()) listOf(null to lessons)
+            else book.units.map { u -> u to lessons.filter { it.unit == u.id } }.filter { it.second.isNotEmpty() }
+            groups.forEach { (unit, list) ->
+                if (unit != null) {
+                    item(key = "unit-" + unit.id) {
+                        Column(Modifier.padding(start = 4.dp, top = 12.dp, bottom = 4.dp)) {
+                            Text(unit.title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
+                            Text(unit.goal, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
                         }
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(lesson.title, style = MaterialTheme.typography.titleMedium, color = Mw.colors.ink)
-                            Text(lesson.goal, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
-                        }
-                        Spacer(Modifier.width(8.dp))
-                        Text("${lesson.minutes} min", style = MaterialTheme.typography.labelMedium, color = AppColors.SubText)
                     }
                 }
+                lessonRows(list, book, next?.id, onOpen)
+            }
+        }
+    }
+}
+
+private fun androidx.compose.foundation.lazy.LazyListScope.lessonRows(
+    lessons: List<works.mawaru.nihongo.data.Lesson>,
+    book: LessonBook,
+    nextId: String?,
+    onOpen: (String) -> Unit,
+) {
+    itemsIndexed(lessons, key = { _, l -> l.id }) { i, lesson ->
+        val done = lesson.id in book.done
+        WhiteCard(onClick = { onOpen(lesson.id) }, padding = 14.dp) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(36.dp).clip(CircleShape).background(
+                        when {
+                            done -> AppColors.Mint
+                            lesson.id == nextId -> AppColors.Peach
+                            else -> AppColors.Inside
+                        },
+                    ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (done) {
+                        Icon(MawaruIcons.Check, contentDescription = "Done", tint = AppColors.MintDark, modifier = Modifier.size(18.dp))
+                    } else {
+                        Text(
+                            "${i + 1}",
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                            color = if (lesson.id == nextId) AppColors.CoralDark else AppColors.SubText,
+                        )
+                    }
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(lesson.title, style = MaterialTheme.typography.titleMedium, color = Mw.colors.ink)
+                    Text(lesson.goal, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
+                }
+                Spacer(Modifier.width(8.dp))
+                Text("${lesson.minutes} min", style = MaterialTheme.typography.labelMedium, color = AppColors.SubText)
             }
         }
     }
