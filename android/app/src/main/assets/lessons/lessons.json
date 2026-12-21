@@ -1469,6 +1469,55 @@
     },
     {
      "type": "card",
+     "title": "Tap the beats",
+     "body": "Every slot gets one beat, including the long ー. Tap along with the clicks.",
+     "tap": {
+      "bpm": 92,
+      "words": [
+       {
+        "label": "ビル",
+        "en": "building",
+        "m": [
+         [
+          "ビ",
+          "bi",
+          0
+         ],
+         [
+          "ル",
+          "ru",
+          0
+         ]
+        ],
+        "note": "Two beats: ビ・ル."
+       },
+       {
+        "label": "ビール",
+        "en": "beer",
+        "m": [
+         [
+          "ビ",
+          "bi",
+          0
+         ],
+         [
+          "ー",
+          "i",
+          1
+         ],
+         [
+          "ル",
+          "ru",
+          0
+         ]
+        ],
+        "note": "Three beats: the ー holds the i for a whole beat."
+       }
+      ]
+     }
+    },
+    {
+     "type": "card",
      "title": "Building or beer?",
      "check": {
       "prompt": "Listen.",
@@ -2827,6 +2876,55 @@
     },
     {
      "type": "card",
+     "title": "Tap the silent beat",
+     "body": "っ is a beat with no sound. Keep tapping through it, so the word gets its full length.",
+     "tap": {
+      "bpm": 92,
+      "words": [
+       {
+        "label": "きて",
+        "en": "come",
+        "m": [
+         [
+          "き",
+          "ki",
+          0
+         ],
+         [
+          "て",
+          "te",
+          0
+         ]
+        ],
+        "note": "Two beats: き・て."
+       },
+       {
+        "label": "きって",
+        "en": "stamp",
+        "m": [
+         [
+          "き",
+          "ki",
+          0
+         ],
+         [
+          "っ",
+          "hold",
+          0
+         ],
+         [
+          "て",
+          "te",
+          0
+         ]
+        ],
+        "note": "Three beats. The middle one is silent, but it still takes its time."
+       }
+      ]
+     }
+    },
+    {
+     "type": "card",
      "title": "Come or stamp?",
      "check": {
       "prompt": "Listen.",
@@ -3476,6 +3574,55 @@
        ]
       }
      ]
+    },
+    {
+     "type": "card",
+     "title": "Tap the ん beat",
+     "body": "ん is a beat of its own, not part of the sound before it.",
+     "tap": {
+      "bpm": 92,
+      "words": [
+       {
+        "label": "こな",
+        "en": "flour",
+        "m": [
+         [
+          "こ",
+          "ko",
+          0
+         ],
+         [
+          "な",
+          "na",
+          0
+         ]
+        ],
+        "note": "Two beats: こ・な."
+       },
+       {
+        "label": "こんな",
+        "en": "this kind of",
+        "m": [
+         [
+          "こ",
+          "ko",
+          0
+         ],
+         [
+          "ん",
+          "n",
+          1
+         ],
+         [
+          "な",
+          "na",
+          0
+         ]
+        ],
+        "note": "Three beats: ん gets its own."
+       }
+      ]
+     }
     },
     {
      "type": "card",
@@ -7145,130 +7292,169 @@
    ]
   },
   {
-   "id": "b-vowel",
-   "title": "Add a vowel",
-   "goal": "Hear the vowel added to English words.",
-   "minutes": 2,
-   "unit": "borrowed",
+   "id": "p-melody",
+   "title": "Phrases have a melody",
+   "goal": "Hear how a whole phrase goes up and down, and draw it.",
+   "minutes": 4,
+   "unit": "pitch",
    "steps": [
     {
      "type": "card",
-     "title": "You already know thousands",
-     "body": "Everyday Japanese is full of English, said with Japanese sounds.",
-     "morph": [
-      {
-       "en": "bus",
-       "jp": "バス",
-       "r": "bas{u}"
-      },
-      {
-       "en": "ice",
-       "jp": "アイス",
-       "r": "ais{u}"
-      },
-      {
-       "en": "test",
-       "jp": "テスト",
-       "r": "tes{u}t{o}"
-      },
-      {
-       "en": "bed",
-       "jp": "ベッド",
-       "r": "be{d}d{o}"
-      },
-      {
-       "en": "taxi",
-       "jp": "タクシー",
-       "r": "tak{u}shii"
-      }
-     ]
-    },
-    {
-     "type": "card",
-     "title": "A vowel after each consonant",
-     "body": "Japanese sounds end in a vowel, so English words get one.",
-     "show": [
-      {
-       "jp": "バス",
-       "r": "basu",
-       "en": "bus"
-      },
-      {
-       "jp": "アイス",
-       "r": "aisu",
-       "en": "ice cream"
-      }
-     ],
-     "check": {
-      "prompt": "Listen. What is it?",
-      "choices": [
-       {
-        "en": "ice cream"
-       },
-       {
-        "en": "eyes"
-       },
-       {
-        "en": "rice"
-       }
-      ],
-      "answer": 0,
-      "explain": "アイス is short for ice cream.",
-      "play": "アイス"
+     "tag": "why",
+     "title": "The tune, not the stress",
+     "body": "In English you punch one syllable. In Japanese a phrase has a tune: it usually goes up after the first beat, stays up, and drops once near the end. Getting the tune right matters more than any single sound.",
+     "diff": {
+      "english": "Stress: one syllable is louder and longer.",
+      "japanese": "Pitch: beats are just higher or lower, all the same length."
      }
     },
     {
      "type": "card",
-     "title": "After t and d, it's o",
-     "show": [
-      {
-       "jp": "テスト",
-       "r": "tesuto",
-       "en": "test"
-      },
-      {
-       "jp": "ベッド",
-       "r": "beddo",
-       "en": "bed"
-      }
-     ],
-     "check": {
-      "prompt": "How would “bed” sound?",
-      "choices": [
-       {
-        "en": "beddo"
-       },
-       {
-        "en": "bedu"
-       },
-       {
-        "en": "bedi"
-       }
+     "title": "Draw おはようございます",
+     "body": "Listen, then draw the tune.",
+     "trace": {
+      "label": "おはようございます",
+      "r": "ohayoo gozaimasu",
+      "en": "good morning",
+      "m": [
+       [
+        "お",
+        "o"
+       ],
+       [
+        "は",
+        "ha"
+       ],
+       [
+        "よ",
+        "yo"
+       ],
+       [
+        "う",
+        "o"
+       ],
+       [
+        "ご",
+        "go"
+       ],
+       [
+        "ざ",
+        "za"
+       ],
+       [
+        "い",
+        "i"
+       ],
+       [
+        "ま",
+        "ma"
+       ],
+       [
+        "す",
+        "su"
+       ]
       ],
-      "answer": 0,
-      "explain": "After d the added vowel is o: beddo."
-     }
+      "h": [
+       0,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       1,
+       0
+      ],
+      "explain": "Up after お, then a long flat top, and down only on the last す."
+     },
+     "say": "おはようございます"
     },
     {
      "type": "card",
-     "title": "What is it?",
-     "check": {
-      "prompt": "Listen.",
-      "choices": [
-       {
-        "en": "taxi"
-       },
-       {
-        "en": "tax"
-       },
-       {
-        "en": "ticket"
-       }
+     "title": "Draw すみません",
+     "body": "Same shape, shorter.",
+     "trace": {
+      "label": "すみません",
+      "r": "sumimasen",
+      "en": "excuse me",
+      "m": [
+       [
+        "す",
+        "su"
+       ],
+       [
+        "み",
+        "mi"
+       ],
+       [
+        "ま",
+        "ma"
+       ],
+       [
+        "せ",
+        "se"
+       ],
+       [
+        "ん",
+        "n"
+       ]
       ],
-      "answer": 0,
-      "explain": "タクシー: ta-ku-shii.",
-      "play": "タクシー"
-     }
+      "h": [
+       0,
+       1,
+       1,
+       1,
+       0
+      ],
+      "explain": "Low, up, flat, then down on ん."
+     },
+     "say": "すみません"
+    },
+    {
+     "type": "card",
+     "title": "Draw はじめまして",
+     "body": "This one drops a little earlier.",
+     "trace": {
+      "label": "はじめまして",
+      "r": "hajimemashite",
+      "en": "nice to meet you",
+      "m": [
+       [
+        "は",
+        "ha"
+       ],
+       [
+        "じ",
+        "ji"
+       ],
+       [
+        "め",
+        "me"
+       ],
+       [
+        "ま",
+        "ma"
+       ],
+       [
+        "し",
+        "shi"
+       ],
+       [
+        "て",
+        "te"
+       ]
+      ],
+      "h": [
+       0,
+       1,
+       1,
+       1,
+       0,
+       0
+      ],
+      "explain": "Up after は, and down from し. The drop lands earlier here."
+     },
+     "say": "はじめまして"
     },
     {
      "type": "write",
@@ -7393,15 +7579,68 @@
      "type": "wrap",
      "canSay": [
       {
-       "jp": "タクシー",
-       "r": "takushii",
-       "en": "taxi"
+       "jp": "おはようございます",
+       "r": "ohayoo gozaimasu",
+       "en": "good morning"
       },
       {
-       "jp": "ホテル",
-       "r": "hoteru",
-       "en": "hotel"
+       "jp": "すみません",
+       "r": "sumimasen",
+       "en": "excuse me"
       },
+      {
+       "jp": "はじめまして",
+       "r": "hajimemashite",
+       "en": "nice to meet you"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b-vowel",
+   "title": "Add a vowel",
+   "goal": "Hear the vowel added to English words.",
+   "minutes": 2,
+   "unit": "borrowed",
+   "steps": [
+    {
+     "type": "card",
+     "title": "You already know thousands",
+     "body": "Everyday Japanese is full of English, said with Japanese sounds.",
+     "morph": [
+      {
+       "en": "bus",
+       "jp": "バス",
+       "r": "bas{u}"
+      },
+      {
+       "en": "ice",
+       "jp": "アイス",
+       "r": "ais{u}"
+      },
+      {
+       "en": "test",
+       "jp": "テスト",
+       "r": "tes{u}t{o}"
+      },
+      {
+       "en": "bed",
+       "jp": "ベッド",
+       "r": "be{d}d{o}"
+      },
+      {
+       "en": "taxi",
+       "jp": "タクシー",
+       "r": "tak{u}shii"
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "A vowel after each consonant",
+     "body": "Japanese sounds end in a vowel, so English words get one.",
+     "show": [
       {
        "jp": "バス",
        "r": "basu",
@@ -7412,90 +7651,76 @@
        "r": "aisu",
        "en": "ice cream"
       }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "b-sounds",
-   "title": "L, R, th, v",
-   "goal": "Hear how missing sounds are swapped.",
-   "minutes": 2,
-   "unit": "borrowed",
-   "steps": [
-    {
-     "type": "card",
-     "title": "L and R become the ら tap",
-     "check": {
-      "prompt": "How would “milk” sound?",
-      "choices": [
-       {
-        "en": "miruku"
-       },
-       {
-        "en": "milku"
-       },
-       {
-        "en": "miluku"
-       }
-      ],
-      "answer": 0,
-      "explain": "L → ら tap, and a vowel after each consonant: mi-ru-ku."
-     },
-     "morph": [
-      {
-       "en": "hotel",
-       "jp": "ホテル",
-       "r": "hote{ru}"
-      },
-      {
-       "en": "rice",
-       "jp": "ライス",
-       "r": "{r}ais{u}"
-      },
-      {
-       "en": "milk",
-       "jp": "ミルク",
-       "r": "mi{ru}k{u}"
-      },
-      {
-       "en": "video",
-       "jp": "ビデオ",
-       "r": "{b}ideo"
-      }
-     ]
-    },
-    {
-     "type": "card",
-     "title": "th → s, v → b",
-     "show": [
-      {
-       "jp": "サンキュー",
-       "r": "sankyuu",
-       "en": "thank you"
-      },
-      {
-       "jp": "ビデオ",
-       "r": "bideo",
-       "en": "video"
-      }
      ],
      "check": {
       "prompt": "Listen. What is it?",
       "choices": [
        {
-        "en": "video"
+        "en": "ice cream"
        },
        {
-        "en": "bed"
+        "en": "eyes"
        },
        {
-        "en": "radio"
+        "en": "rice"
        }
       ],
       "answer": 0,
-      "explain": "v → b: bideo.",
-      "play": "ビデオ"
+      "explain": "アイス is short for ice cream.",
+      "play": "アイス"
+     }
+    },
+    {
+     "type": "card",
+     "title": "After t and d, it's o",
+     "show": [
+      {
+       "jp": "テスト",
+       "r": "tesuto",
+       "en": "test"
+      },
+      {
+       "jp": "ベッド",
+       "r": "beddo",
+       "en": "bed"
+      }
+     ],
+     "check": {
+      "prompt": "How would “bed” sound?",
+      "choices": [
+       {
+        "en": "beddo"
+       },
+       {
+        "en": "bedu"
+       },
+       {
+        "en": "bedi"
+       }
+      ],
+      "answer": 0,
+      "explain": "After d the added vowel is o: beddo."
+     }
+    },
+    {
+     "type": "card",
+     "title": "What is it?",
+     "check": {
+      "prompt": "Listen.",
+      "choices": [
+       {
+        "en": "taxi"
+       },
+       {
+        "en": "tax"
+       },
+       {
+        "en": "ticket"
+       }
+      ],
+      "answer": 0,
+      "explain": "タクシー: ta-ku-shii.",
+      "play": "タクシー"
      }
     },
     {
@@ -7726,15 +7951,82 @@
      "type": "wrap",
      "canSay": [
       {
+       "jp": "タクシー",
+       "r": "takushii",
+       "en": "taxi"
+      },
+      {
        "jp": "ホテル",
        "r": "hoteru",
        "en": "hotel"
       },
       {
-       "jp": "ライス",
-       "r": "raisu",
-       "en": "rice"
+       "jp": "バス",
+       "r": "basu",
+       "en": "bus"
       },
+      {
+       "jp": "アイス",
+       "r": "aisu",
+       "en": "ice cream"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b-sounds",
+   "title": "L, R, th, v",
+   "goal": "Hear how missing sounds are swapped.",
+   "minutes": 2,
+   "unit": "borrowed",
+   "steps": [
+    {
+     "type": "card",
+     "title": "L and R become the ら tap",
+     "check": {
+      "prompt": "How would “milk” sound?",
+      "choices": [
+       {
+        "en": "miruku"
+       },
+       {
+        "en": "milku"
+       },
+       {
+        "en": "miluku"
+       }
+      ],
+      "answer": 0,
+      "explain": "L → ら tap, and a vowel after each consonant: mi-ru-ku."
+     },
+     "morph": [
+      {
+       "en": "hotel",
+       "jp": "ホテル",
+       "r": "hote{ru}"
+      },
+      {
+       "en": "rice",
+       "jp": "ライス",
+       "r": "{r}ais{u}"
+      },
+      {
+       "en": "milk",
+       "jp": "ミルク",
+       "r": "mi{ru}k{u}"
+      },
+      {
+       "en": "video",
+       "jp": "ビデオ",
+       "r": "{b}ideo"
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "th → s, v → b",
+     "show": [
       {
        "jp": "サンキュー",
        "r": "sankyuu",
@@ -7745,82 +8037,23 @@
        "r": "bideo",
        "en": "video"
       }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "b-short",
-   "title": "Shortened words",
-   "goal": "Recognise cut-down words.",
-   "minutes": 2,
-   "unit": "borrowed",
-   "steps": [
-    {
-     "type": "card",
-     "title": "Long words get cut",
-     "body": "Borrowed words are often shortened to their first parts.",
+     ],
      "check": {
       "prompt": "Listen. What is it?",
       "choices": [
        {
-        "en": "smartphone"
+        "en": "video"
        },
        {
-        "en": "small"
+        "en": "bed"
        },
        {
-        "en": "summer"
+        "en": "radio"
        }
       ],
       "answer": 0,
-      "explain": "スマホ: sumaho, from sumaatofon (smartphone).",
-      "play": "スマホ"
-     },
-     "morph": [
-      {
-       "en": "convenience store",
-       "jp": "コンビニ",
-       "r": "konbini"
-      },
-      {
-       "en": "smartphone",
-       "jp": "スマホ",
-       "r": "sumaho"
-      },
-      {
-       "en": "remote control",
-       "jp": "リモコン",
-       "r": "rimokon"
-      }
-     ]
-    },
-    {
-     "type": "card",
-     "title": "What is it?",
-     "show": [
-      {
-       "jp": "パソコン",
-       "r": "pasokon",
-       "en": "PC (personal computer)"
-      }
-     ],
-     "check": {
-      "prompt": "Listen.",
-      "choices": [
-       {
-        "en": "computer"
-       },
-       {
-        "en": "passport"
-       },
-       {
-        "en": "person"
-       }
-      ],
-      "answer": 0,
-      "explain": "パソコン: personal computer.",
-      "play": "パソコン"
+      "explain": "v → b: bideo.",
+      "play": "ビデオ"
      }
     },
     {
@@ -8261,139 +8494,101 @@
      "type": "wrap",
      "canSay": [
       {
-       "jp": "コンビニ",
-       "r": "konbini",
-       "en": "convenience store"
+       "jp": "ホテル",
+       "r": "hoteru",
+       "en": "hotel"
       },
       {
-       "jp": "スマホ",
-       "r": "sumaho",
-       "en": "smartphone"
+       "jp": "ライス",
+       "r": "raisu",
+       "en": "rice"
       },
       {
-       "jp": "リモコン",
-       "r": "rimokon",
-       "en": "remote control"
+       "jp": "サンキュー",
+       "r": "sankyuu",
+       "en": "thank you"
       },
       {
-       "jp": "パソコン",
-       "r": "pasokon",
-       "en": "PC (personal computer)"
+       "jp": "ビデオ",
+       "r": "bideo",
+       "en": "video"
       }
      ]
     }
    ]
   },
   {
-   "id": "b-meaning",
-   "title": "Shifted meanings",
-   "goal": "Spot borrowed words that changed meaning.",
+   "id": "b-short",
+   "title": "Shortened words",
+   "goal": "Recognise cut-down words.",
    "minutes": 2,
    "unit": "borrowed",
    "steps": [
     {
      "type": "card",
-     "title": "Same word, new meaning",
-     "tag": "diff",
-     "show": [
-      {
-       "jp": "マンション",
-       "r": "manshon",
-       "en": "apartment block"
-      },
-      {
-       "jp": "スマート",
-       "r": "sumaato",
-       "en": "slim; smooth and polished"
-      },
-      {
-       "jp": "クレーム",
-       "r": "kureemu",
-       "en": "complaint"
-      }
-     ],
-     "diff": {
-      "english": "You'd expect a borrowed word to keep its English meaning.",
-      "japanese": "Many shift once they arrive. マンション is an apartment block, スマート is about looking slim or doing things smoothly, not about being intelligent, and クレーム is a complaint."
-     }
-    },
-    {
-     "type": "card",
-     "title": "Not only from English",
-     "body": "がいらいご means words from abroad, and plenty came before English did: Portuguese traders in the 1500s, Dutch scholars, German doctors, French and Russian too. They're written in katakana all the same, and some changed meaning on the way.",
+     "title": "Long words get cut",
+     "body": "Borrowed words are often shortened to their first parts.",
+     "check": {
+      "prompt": "Listen. What is it?",
+      "choices": [
+       {
+        "en": "smartphone"
+       },
+       {
+        "en": "small"
+       },
+       {
+        "en": "summer"
+       }
+      ],
+      "answer": 0,
+      "explain": "スマホ: sumaho, from sumaatofon (smartphone).",
+      "play": "スマホ"
+     },
      "morph": [
       {
-       "en": "Portuguese pão",
-       "jp": "パン",
-       "r": "pan"
+       "en": "convenience store",
+       "jp": "コンビニ",
+       "r": "konbini"
       },
       {
-       "en": "German Arbeit, “work”",
-       "jp": "アルバイト",
-       "r": "arubaito"
+       "en": "smartphone",
+       "jp": "スマホ",
+       "r": "sumaho"
       },
       {
-       "en": "French enquête",
-       "jp": "アンケート",
-       "r": "ankeeto"
-      },
+       "en": "remote control",
+       "jp": "リモコン",
+       "r": "rimokon"
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "What is it?",
+     "show": [
       {
-       "en": "Russian ikra",
-       "jp": "イクラ",
-       "r": "ikura"
+       "jp": "パソコン",
+       "r": "pasokon",
+       "en": "PC (personal computer)"
       }
      ],
-     "tag": "diff"
-    },
-    {
-     "type": "card",
-     "title": "What is it?",
      "check": {
-      "prompt": "アルバイト comes from…",
+      "prompt": "Listen.",
       "choices": [
        {
-        "en": "German"
+        "en": "computer"
        },
        {
-        "en": "English"
+        "en": "passport"
+       },
+       {
+        "en": "person"
        }
       ],
       "answer": 0,
-      "explain": "German Arbeit, “work”. In Japan it means a part-time job."
-     }
-    },
-    {
-     "type": "card",
-     "title": "What is it?",
-     "check": {
-      "prompt": "マンション means…",
-      "choices": [
-       {
-        "en": "an apartment block"
-       },
-       {
-        "en": "a mansion"
-       }
-      ],
-      "answer": 0,
-      "explain": "A normal apartment building."
-     }
-    },
-    {
-     "type": "card",
-     "title": "What is it?",
-     "check": {
-      "prompt": "スマートな人 usually means…",
-      "choices": [
-       {
-        "en": "someone slim or smooth and polished"
-       },
-       {
-        "en": "someone very intelligent"
-       }
-      ],
-      "answer": 0,
-      "explain": "スマート is slim, or smooth: スマートな対応 is a polished way of handling things. For intelligent, people say 頭がいい."
+      "explain": "パソコン: personal computer.",
+      "play": "パソコン"
      }
     },
     {
@@ -8729,6 +8924,42 @@
      "type": "wrap",
      "canSay": [
       {
+       "jp": "コンビニ",
+       "r": "konbini",
+       "en": "convenience store"
+      },
+      {
+       "jp": "スマホ",
+       "r": "sumaho",
+       "en": "smartphone"
+      },
+      {
+       "jp": "リモコン",
+       "r": "rimokon",
+       "en": "remote control"
+      },
+      {
+       "jp": "パソコン",
+       "r": "pasokon",
+       "en": "PC (personal computer)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b-meaning",
+   "title": "Shifted meanings",
+   "goal": "Spot borrowed words that changed meaning.",
+   "minutes": 2,
+   "unit": "borrowed",
+   "steps": [
+    {
+     "type": "card",
+     "title": "Same word, new meaning",
+     "tag": "diff",
+     "show": [
+      {
        "jp": "マンション",
        "r": "manshon",
        "en": "apartment block"
@@ -8744,77 +8975,88 @@
        "en": "complaint"
       }
      ],
-     "name": {
-      "jp": "がいらいご",
-      "r": "gairaigo",
-      "en": "borrowed words",
-      "body": "Words from other languages, mostly English but also Portuguese, Dutch, German, French and more. Most are written in katakana, and spotting them gives you a big head start."
+     "diff": {
+      "english": "You'd expect a borrowed word to keep its English meaning.",
+      "japanese": "Many shift once they arrive. マンション is an apartment block, スマート is about looking slim or doing things smoothly, not about being intelligent, and クレーム is a complaint."
      }
-    }
-   ]
-  },
-  {
-   "id": "s-hira",
-   "title": "Hiragana",
-   "goal": "Recognise the round script.",
-   "minutes": 2,
-   "unit": "scripts",
-   "steps": [
-    {
-     "type": "card",
-     "title": "Three scripts in one line",
-     "body": "You don't need to read them yet, only tell them apart.",
-     "scripts": [
-      {
-       "t": "日本",
-       "r": "nihon",
-       "k": "kanji"
-      },
-      {
-       "t": "の",
-       "r": "no",
-       "k": "hiragana"
-      },
-      {
-       "t": "コーヒー",
-       "r": "koohii",
-       "k": "katakana"
-      }
-     ]
     },
     {
      "type": "card",
-     "title": "Hiragana: round",
-     "body": "Japanese words and the small grammar bits.",
-     "show": [
+     "title": "Not only from English",
+     "body": "がいらいご means words from abroad, and plenty came before English did: Portuguese traders in the 1500s, Dutch scholars, German doctors, French and Russian too. They're written in katakana all the same, and some changed meaning on the way.",
+     "morph": [
       {
-       "jp": "の",
-       "r": "no"
+       "en": "Portuguese pão",
+       "jp": "パン",
+       "r": "pan"
       },
       {
-       "jp": "ありがとう",
-       "r": "arigatoo",
-       "en": "thank you"
+       "en": "German Arbeit, “work”",
+       "jp": "アルバイト",
+       "r": "arubaito"
+      },
+      {
+       "en": "French enquête",
+       "jp": "アンケート",
+       "r": "ankeeto"
+      },
+      {
+       "en": "Russian ikra",
+       "jp": "イクラ",
+       "r": "ikura"
       }
      ],
+     "tag": "diff"
+    },
+    {
+     "type": "card",
+     "title": "What is it?",
      "check": {
-      "prompt": "Which one is hiragana?",
+      "prompt": "アルバイト comes from…",
       "choices": [
        {
-        "jp": "の",
-        "r": "no"
+        "en": "German"
        },
        {
-        "jp": "コ",
-        "r": "ko"
-       },
-       {
-        "jp": "日",
-        "r": "nichi"
+        "en": "English"
        }
       ],
       "answer": 0,
-      "explain": "Round and curvy: の."
+      "explain": "German Arbeit, “work”. In Japan it means a part-time job."
+     }
+    },
+    {
+     "type": "card",
+     "title": "What is it?",
+     "check": {
+      "prompt": "マンション means…",
+      "choices": [
+       {
+        "en": "an apartment block"
+       },
+       {
+        "en": "a mansion"
+       }
+      ],
+      "answer": 0,
+      "explain": "A normal apartment building."
+     }
+    },
+    {
+     "type": "card",
+     "title": "What is it?",
+     "check": {
+      "prompt": "スマートな人 usually means…",
+      "choices": [
+       {
+        "en": "someone slim or smooth and polished"
+       },
+       {
+        "en": "someone very intelligent"
+       }
+      ],
+      "answer": 0,
+      "explain": "スマート is slim, or smooth: スマートな対応 is a polished way of handling things. For intelligent, people say 頭がいい."
      }
     },
     {
@@ -9045,80 +9287,92 @@
      "type": "wrap",
      "canSay": [
       {
-       "jp": "日本のコーヒー",
-       "r": "nihon no koohii",
-       "en": "Japanese coffee"
+       "jp": "マンション",
+       "r": "manshon",
+       "en": "apartment block"
+      },
+      {
+       "jp": "スマート",
+       "r": "sumaato",
+       "en": "slim; smooth and polished"
+      },
+      {
+       "jp": "クレーム",
+       "r": "kureemu",
+       "en": "complaint"
+      }
+     ],
+     "name": {
+      "jp": "がいらいご",
+      "r": "gairaigo",
+      "en": "borrowed words",
+      "body": "Words from other languages, mostly English but also Portuguese, Dutch, German, French and more. Most are written in katakana, and spotting them gives you a big head start."
+     }
+    }
+   ]
+  },
+  {
+   "id": "s-hira",
+   "title": "Hiragana",
+   "goal": "Recognise the round script.",
+   "minutes": 2,
+   "unit": "scripts",
+   "steps": [
+    {
+     "type": "card",
+     "title": "Three scripts in one line",
+     "body": "You don't need to read them yet, only tell them apart.",
+     "scripts": [
+      {
+       "t": "日本",
+       "r": "nihon",
+       "k": "kanji"
+      },
+      {
+       "t": "の",
+       "r": "no",
+       "k": "hiragana"
+      },
+      {
+       "t": "コーヒー",
+       "r": "koohii",
+       "k": "katakana"
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Hiragana: round",
+     "body": "Japanese words and the small grammar bits.",
+     "show": [
+      {
+       "jp": "の",
+       "r": "no"
       },
       {
        "jp": "ありがとう",
        "r": "arigatoo",
        "en": "thank you"
       }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "s-kata",
-   "title": "Katakana",
-   "goal": "Recognise the angular script.",
-   "minutes": 2,
-   "unit": "scripts",
-   "steps": [
-    {
-     "type": "card",
-     "title": "Katakana: angular",
-     "body": "Borrowed words and names from abroad.",
-     "show": [
-      {
-       "jp": "コーヒー",
-       "r": "koohii",
-       "en": "coffee"
-      },
-      {
-       "jp": "タクシー",
-       "r": "takushii",
-       "en": "taxi"
-      }
      ],
      "check": {
-      "prompt": "Which script is タクシー in?",
+      "prompt": "Which one is hiragana?",
       "choices": [
        {
-        "en": "katakana"
+        "jp": "の",
+        "r": "no"
        },
        {
-        "en": "hiragana"
+        "jp": "コ",
+        "r": "ko"
        },
        {
-        "en": "kanji"
+        "jp": "日",
+        "r": "nichi"
        }
       ],
       "answer": 0,
-      "explain": "Straight lines, borrowed word: katakana."
-     }
-    },
-    {
-     "type": "card",
-     "title": "Which one?",
-     "check": {
-      "prompt": "Which one is katakana?",
-      "choices": [
-       {
-        "jp": "ホテル",
-        "r": "hoteru"
-       },
-       {
-        "jp": "ありがとう",
-        "r": "arigatoo"
-       },
-       {
-        "jp": "日本",
-        "r": "nihon"
-       }
-      ],
-      "answer": 0,
-      "explain": "Straight lines: ホテル."
+      "explain": "Round and curvy: の."
      }
     },
     {
@@ -9349,6 +9603,32 @@
      "type": "wrap",
      "canSay": [
       {
+       "jp": "日本のコーヒー",
+       "r": "nihon no koohii",
+       "en": "Japanese coffee"
+      },
+      {
+       "jp": "ありがとう",
+       "r": "arigatoo",
+       "en": "thank you"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s-kata",
+   "title": "Katakana",
+   "goal": "Recognise the angular script.",
+   "minutes": 2,
+   "unit": "scripts",
+   "steps": [
+    {
+     "type": "card",
+     "title": "Katakana: angular",
+     "body": "Borrowed words and names from abroad.",
+     "show": [
+      {
        "jp": "コーヒー",
        "r": "koohii",
        "en": "coffee"
@@ -9358,79 +9638,45 @@
        "r": "takushii",
        "en": "taxi"
       }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "s-kanji",
-   "title": "Kanji",
-   "goal": "Know what kanji are for.",
-   "minutes": 2,
-   "unit": "scripts",
-   "steps": [
-    {
-     "type": "card",
-     "title": "Kanji: meaning",
-     "body": "Characters from Chinese. One character can be a whole idea.",
-     "show": [
-      {
-       "jp": "日",
-       "r": "nichi",
-       "en": "sun, day"
-      },
-      {
-       "jp": "本",
-       "r": "hon",
-       "en": "origin, book"
-      },
-      {
-       "jp": "日本",
-       "r": "nihon",
-       "en": "Japan"
-      }
      ],
      "check": {
-      "prompt": "Which one is kanji?",
+      "prompt": "Which script is タクシー in?",
       "choices": [
        {
-        "jp": "本",
-        "r": "hon"
+        "en": "katakana"
        },
        {
-        "jp": "ほ",
-        "r": "ho"
+        "en": "hiragana"
        },
        {
-        "jp": "ホ",
-        "r": "ho"
+        "en": "kanji"
        }
       ],
       "answer": 0,
-      "explain": "本 is a kanji: a whole idea in one character."
+      "explain": "Straight lines, borrowed word: katakana."
      }
     },
     {
      "type": "card",
      "title": "Which one?",
      "check": {
-      "prompt": "Which one is written in kanji?",
+      "prompt": "Which one is katakana?",
       "choices": [
        {
+        "jp": "ホテル",
+        "r": "hoteru"
+       },
+       {
+        "jp": "ありがとう",
+        "r": "arigatoo"
+       },
+       {
         "jp": "日本",
-        "r": "nihon"
-       },
-       {
-        "jp": "にほん",
-        "r": "nihon"
-       },
-       {
-        "jp": "ニホン",
         "r": "nihon"
        }
       ],
       "answer": 0,
-      "explain": "日本: two kanji, sun and origin."
+      "explain": "Straight lines: ホテル."
      }
     },
     {
@@ -9556,6 +9802,32 @@
      "type": "wrap",
      "canSay": [
       {
+       "jp": "コーヒー",
+       "r": "koohii",
+       "en": "coffee"
+      },
+      {
+       "jp": "タクシー",
+       "r": "takushii",
+       "en": "taxi"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s-kanji",
+   "title": "Kanji",
+   "goal": "Know what kanji are for.",
+   "minutes": 2,
+   "unit": "scripts",
+   "steps": [
+    {
+     "type": "card",
+     "title": "Kanji: meaning",
+     "body": "Characters from Chinese. One character can be a whole idea.",
+     "show": [
+      {
        "jp": "日",
        "r": "nichi",
        "en": "sun, day"
@@ -9570,54 +9842,49 @@
        "r": "nihon",
        "en": "Japan"
       }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "s-space",
-   "title": "No spaces, and romaji",
-   "goal": "Read a line with no spaces.",
-   "minutes": 2,
-   "unit": "scripts",
-   "steps": [
-    {
-     "type": "card",
-     "title": "No spaces",
-     "tag": "diff",
-     "diff": {
-      "english": "Spaces mark every word.",
-      "japanese": "No spaces. The switch between scripts shows where words start: 日本 / の / コーヒー."
-     },
-     "scripts": [
-      {
-       "t": "日本",
-       "r": "nihon",
-       "k": "kanji"
-      },
-      {
-       "t": "の",
-       "r": "no",
-       "k": "hiragana"
-      },
-      {
-       "t": "コーヒー",
-       "r": "koohii",
-       "k": "katakana"
-      }
-     ]
+     ],
+     "check": {
+      "prompt": "Which one is kanji?",
+      "choices": [
+       {
+        "jp": "本",
+        "r": "hon"
+       },
+       {
+        "jp": "ほ",
+        "r": "ho"
+       },
+       {
+        "jp": "ホ",
+        "r": "ho"
+       }
+      ],
+      "answer": 0,
+      "explain": "本 is a kanji: a whole idea in one character."
+     }
     },
     {
      "type": "card",
-     "title": "Romaji is a helper",
-     "body": "Handy to start, but signs and menus use kana and kanji. You'll move off it step by step.",
-     "show": [
-      {
-       "jp": "コンビニ",
-       "r": "konbini",
-       "en": "convenience store"
-      }
-     ]
+     "title": "Which one?",
+     "check": {
+      "prompt": "Which one is written in kanji?",
+      "choices": [
+       {
+        "jp": "日本",
+        "r": "nihon"
+       },
+       {
+        "jp": "にほん",
+        "r": "nihon"
+       },
+       {
+        "jp": "ニホン",
+        "r": "nihon"
+       }
+      ],
+      "answer": 0,
+      "explain": "日本: two kanji, sun and origin."
+     }
     },
     {
      "type": "write",
@@ -9952,76 +10219,68 @@
      "type": "wrap",
      "canSay": [
       {
-       "jp": "コンビニ",
-       "r": "konbini",
-       "en": "convenience store"
+       "jp": "日",
+       "r": "nichi",
+       "en": "sun, day"
+      },
+      {
+       "jp": "本",
+       "r": "hon",
+       "en": "origin, book"
+      },
+      {
+       "jp": "日本",
+       "r": "nihon",
+       "en": "Japan"
       }
-     ],
-     "name": {
-      "jp": "もじ",
-      "r": "moji",
-      "en": "letters, characters",
-      "body": "ひらがな hiragana, カタカナ katakana, かんじ kanji: three scripts, one language."
-     }
+     ]
     }
    ]
   },
   {
-   "id": "r-hai",
-   "title": "はい",
-   "goal": "Use はい, and know what it agrees with.",
+   "id": "s-space",
+   "title": "No spaces, and romaji",
+   "goal": "Read a line with no spaces.",
    "minutes": 2,
-   "unit": "replies",
+   "unit": "scripts",
    "steps": [
     {
      "type": "card",
-     "title": "はい: yes, and more",
-     "body": "It also means “I'm listening”, and “here!” when your name is called.",
-     "show": [
+     "title": "No spaces",
+     "tag": "diff",
+     "diff": {
+      "english": "Spaces mark every word.",
+      "japanese": "No spaces. The switch between scripts shows where words start: 日本 / の / コーヒー."
+     },
+     "scripts": [
       {
-       "jp": "はい",
-       "r": "hai",
-       "en": "yes"
+       "t": "日本",
+       "r": "nihon",
+       "k": "kanji"
+      },
+      {
+       "t": "の",
+       "r": "no",
+       "k": "hiragana"
+      },
+      {
+       "t": "コーヒー",
+       "r": "koohii",
+       "k": "katakana"
       }
      ]
     },
     {
      "type": "card",
-     "title": "はい agrees with the question",
-     "tag": "diff",
+     "title": "Romaji is a helper",
+     "body": "Handy to start, but signs and menus use kana and kanji. You'll move off it step by step.",
      "show": [
       {
-       "jp": "ふくろ、いりませんか。",
-       "r": "fukuro, irimasen ka.",
-       "en": "Don't you need a bag?"
-      },
-      {
-       "jp": "はい、だいじょうぶです。",
-       "r": "hai, daijoobu desu.",
-       "en": "Right, I'm fine."
+       "jp": "コンビニ",
+       "r": "konbini",
+       "en": "convenience store"
       }
-     ],
-     "diff": {
-      "english": "“Don't you need a bag?” “No, I don't.”",
-      "japanese": "ふくろ、いりませんか。 はい means “Right, I don't.” You agree with what was asked."
-     }
-    },
-    {
-     "type": "card",
-     "title": "What does はい mean here?",
-     "check": {
-      "prompt": "“ふくろ、いりませんか。” (Don't you need a bag?) “はい.” means…",
-      "choices": [
-       {
-        "en": "Right, I don't need one."
-       },
-       {
-        "en": "Yes, I need one."
-       }
-      ],
-      "answer": 0,
-      "explain": "はい agrees with the question as asked."
-     }
+     ]
     },
     {
      "type": "write",
@@ -10146,10 +10405,44 @@
      "type": "wrap",
      "canSay": [
       {
+       "jp": "コンビニ",
+       "r": "konbini",
+       "en": "convenience store"
+      }
+     ],
+     "name": {
+      "jp": "もじ",
+      "r": "moji",
+      "en": "letters, characters",
+      "body": "ひらがな hiragana, カタカナ katakana, かんじ kanji: three scripts, one language."
+     }
+    }
+   ]
+  },
+  {
+   "id": "r-hai",
+   "title": "はい",
+   "goal": "Use はい, and know what it agrees with.",
+   "minutes": 2,
+   "unit": "replies",
+   "steps": [
+    {
+     "type": "card",
+     "title": "はい: yes, and more",
+     "body": "It also means “I'm listening”, and “here!” when your name is called.",
+     "show": [
+      {
        "jp": "はい",
        "r": "hai",
        "en": "yes"
-      },
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "はい agrees with the question",
+     "tag": "diff",
+     "show": [
       {
        "jp": "ふくろ、いりませんか。",
        "r": "fukuro, irimasen ka.",
@@ -10160,68 +10453,27 @@
        "r": "hai, daijoobu desu.",
        "en": "Right, I'm fine."
       }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "r-onegai",
-   "title": "おねがいします",
-   "goal": "Say yes, please.",
-   "minutes": 2,
-   "unit": "replies",
-   "steps": [
-    {
-     "type": "card",
-     "title": "At the counter",
-     "body": "You'll hear this at almost every shop.",
-     "show": [
-      {
-       "jp": "ふくろ、いりますか。",
-       "r": "fukuro, irimasu ka.",
-       "en": "Do you need a bag?"
-      },
-      {
-       "jp": "おねがいします。",
-       "r": "onegai shimasu.",
-       "en": "Yes, please."
-      }
-     ]
-    },
-    {
-     "type": "card",
-     "title": "おねがいします: yes, please",
-     "body": "Accept an offer, or ask someone to do something for you.",
-     "show": [
-      {
-       "jp": "おねがいします",
-       "r": "onegai shimasu",
-       "en": "yes, please"
-      }
      ],
-     "say": "おねがいします"
+     "diff": {
+      "english": "“Don't you need a bag?” “No, I don't.”",
+      "japanese": "ふくろ、いりませんか。 はい means “Right, I don't.” You agree with what was asked."
+     }
     },
     {
      "type": "card",
-     "title": "You want the bag",
+     "title": "What does はい mean here?",
      "check": {
-      "prompt": "The clerk offers a bag. You say…",
+      "prompt": "“ふくろ、いりませんか。” (Don't you need a bag?) “はい.” means…",
       "choices": [
        {
-        "jp": "おねがいします",
-        "r": "onegai shimasu"
+        "en": "Right, I don't need one."
        },
        {
-        "jp": "だいじょうぶです",
-        "r": "daijoobu desu"
-       },
-       {
-        "jp": "いいえ",
-        "r": "iie"
+        "en": "Yes, I need one."
        }
       ],
       "answer": 0,
-      "explain": "おねがいします accepts the offer."
+      "explain": "はい agrees with the question as asked."
      }
     },
     {
@@ -10662,6 +10914,37 @@
      "type": "wrap",
      "canSay": [
       {
+       "jp": "はい",
+       "r": "hai",
+       "en": "yes"
+      },
+      {
+       "jp": "ふくろ、いりませんか。",
+       "r": "fukuro, irimasen ka.",
+       "en": "Don't you need a bag?"
+      },
+      {
+       "jp": "はい、だいじょうぶです。",
+       "r": "hai, daijoobu desu.",
+       "en": "Right, I'm fine."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r-onegai",
+   "title": "おねがいします",
+   "goal": "Say yes, please.",
+   "minutes": 2,
+   "unit": "replies",
+   "steps": [
+    {
+     "type": "card",
+     "title": "At the counter",
+     "body": "You'll hear this at almost every shop.",
+     "show": [
+      {
        "jp": "ふくろ、いりますか。",
        "r": "fukuro, irimasu ka.",
        "en": "Do you need a bag?"
@@ -10670,103 +10953,43 @@
        "jp": "おねがいします。",
        "r": "onegai shimasu.",
        "en": "Yes, please."
-      },
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "おねがいします: yes, please",
+     "body": "Accept an offer, or ask someone to do something for you.",
+     "show": [
       {
        "jp": "おねがいします",
        "r": "onegai shimasu",
        "en": "yes, please"
       }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "r-daijoubu",
-   "title": "だいじょうぶです",
-   "goal": "Say no, thanks, softly.",
-   "minutes": 2,
-   "unit": "replies",
-   "steps": [
-    {
-     "type": "card",
-     "title": "だいじょうぶです: no, thanks",
-     "body": "いいえ is correct but can sound blunt. To turn down an offer, say “I'm fine (without it)”.",
-     "show": [
-      {
-       "jp": "だいじょうぶです",
-       "r": "daijoobu desu",
-       "en": "I'm fine, no thanks"
-      },
-      {
-       "jp": "いいえ",
-       "r": "iie",
-       "en": "no"
-      }
      ],
-     "say": "だいじょうぶです"
+     "say": "おねがいします"
     },
     {
      "type": "card",
-     "title": "You don't want the bag",
+     "title": "You want the bag",
      "check": {
-      "prompt": "The softest answer is…",
+      "prompt": "The clerk offers a bag. You say…",
       "choices": [
-       {
-        "jp": "だいじょうぶです",
-        "r": "daijoobu desu"
-       },
        {
         "jp": "おねがいします",
         "r": "onegai shimasu"
        },
        {
-        "jp": "はい",
-        "r": "hai"
+        "jp": "だいじょうぶです",
+        "r": "daijoobu desu"
+       },
+       {
+        "jp": "いいえ",
+        "r": "iie"
        }
       ],
       "answer": 0,
-      "explain": "だいじょうぶです: I'm fine without it."
-     }
-    },
-    {
-     "type": "card",
-     "title": "Why Japanese avoids a flat no",
-     "tag": "why",
-     "body": "A direct no can feel like rejecting the person. So people say something else is fine, or say ちょっと… (“it's a bit…”) and let it trail off.",
-     "show": [
-      {
-       "jp": "ちょっと…",
-       "r": "chotto…",
-       "en": "it's a bit… (a soft no)"
-      }
-     ]
-    },
-    {
-     "type": "card",
-     "title": "Here you go",
-     "show": [
-      {
-       "jp": "どうぞ",
-       "r": "doozo",
-       "en": "here you go, go ahead"
-      }
-     ],
-     "check": {
-      "prompt": "Listen. What did they say?",
-      "choices": [
-       {
-        "en": "No thanks, I'm fine"
-       },
-       {
-        "en": "Yes, please"
-       },
-       {
-        "en": "Here you go"
-       }
-      ],
-      "answer": 0,
-      "explain": "だいじょうぶです turns down an offer.",
-      "play": "だいじょうぶです。"
+      "explain": "おねがいします accepts the offer."
      }
     },
     {
@@ -10892,6 +11115,37 @@
      "type": "wrap",
      "canSay": [
       {
+       "jp": "ふくろ、いりますか。",
+       "r": "fukuro, irimasu ka.",
+       "en": "Do you need a bag?"
+      },
+      {
+       "jp": "おねがいします。",
+       "r": "onegai shimasu.",
+       "en": "Yes, please."
+      },
+      {
+       "jp": "おねがいします",
+       "r": "onegai shimasu",
+       "en": "yes, please"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r-daijoubu",
+   "title": "だいじょうぶです",
+   "goal": "Say no, thanks, softly.",
+   "minutes": 2,
+   "unit": "replies",
+   "steps": [
+    {
+     "type": "card",
+     "title": "だいじょうぶです: no, thanks",
+     "body": "いいえ is correct but can sound blunt. To turn down an offer, say “I'm fine (without it)”.",
+     "show": [
+      {
        "jp": "だいじょうぶです",
        "r": "daijoobu desu",
        "en": "I'm fine, no thanks"
@@ -10900,151 +11154,72 @@
        "jp": "いいえ",
        "r": "iie",
        "en": "no"
-      },
+      }
+     ],
+     "say": "だいじょうぶです"
+    },
+    {
+     "type": "card",
+     "title": "You don't want the bag",
+     "check": {
+      "prompt": "The softest answer is…",
+      "choices": [
+       {
+        "jp": "だいじょうぶです",
+        "r": "daijoobu desu"
+       },
+       {
+        "jp": "おねがいします",
+        "r": "onegai shimasu"
+       },
+       {
+        "jp": "はい",
+        "r": "hai"
+       }
+      ],
+      "answer": 0,
+      "explain": "だいじょうぶです: I'm fine without it."
+     }
+    },
+    {
+     "type": "card",
+     "title": "Why Japanese avoids a flat no",
+     "tag": "why",
+     "body": "A direct no can feel like rejecting the person. So people say something else is fine, or say ちょっと… (“it's a bit…”) and let it trail off.",
+     "show": [
       {
        "jp": "ちょっと…",
        "r": "chotto…",
        "en": "it's a bit… (a soft no)"
-      },
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Here you go",
+     "show": [
       {
        "jp": "どうぞ",
        "r": "doozo",
        "en": "here you go, go ahead"
       }
      ],
-     "name": {
-      "jp": "へんじ",
-      "r": "henji",
-      "en": "replies",
-      "body": "With these four you can get through most shop counters before you know a single noun."
-     }
-    }
-   ]
-  },
-  {
-   "id": "g-hello",
-   "title": "Hello by the clock",
-   "goal": "Pick the greeting for the time of day.",
-   "minutes": 3,
-   "unit": "greet",
-   "steps": [
-    {
-     "type": "scene",
-     "place": "A café in the morning",
-     "lines": [
-      {
-       "who": "Staff",
-       "jp": "いらっしゃいませ。",
-       "r": "irasshaimase.",
-       "en": "Welcome!"
-      },
-      {
-       "who": "You",
-       "jp": "おはようございます。",
-       "r": "ohayoo gozaimasu.",
-       "en": "Good morning."
-      },
-      {
-       "who": "Staff",
-       "jp": "どうぞ。",
-       "r": "doozo.",
-       "en": "Here you go."
-      },
-      {
-       "who": "You",
-       "jp": "ありがとうございます。",
-       "r": "arigatoo gozaimasu.",
-       "en": "Thank you."
-      }
-     ]
-    },
-    {
-     "type": "card",
-     "title": "Good morning",
-     "body": "In the morning, with anyone.",
-     "show": [
-      {
-       "jp": "おはようございます",
-       "r": "ohayoo gozaimasu",
-       "en": "good morning"
-      }
-     ],
-     "say": "おはようございます"
-    },
-    {
-     "type": "card",
-     "title": "Hello",
-     "body": "From late morning until dusk.",
-     "show": [
-      {
-       "jp": "こんにちは",
-       "r": "konnichiwa",
-       "en": "hello"
-      }
-     ]
-    },
-    {
-     "type": "card",
-     "title": "Good evening",
-     "body": "After dark.",
-     "show": [
-      {
-       "jp": "こんばんは",
-       "r": "konbanwa",
-       "en": "good evening"
-      }
-     ],
      "check": {
-      "prompt": "8 p.m., at a friend's door. You say…",
+      "prompt": "Listen. What did they say?",
       "choices": [
        {
-        "jp": "こんばんは",
-        "r": "konbanwa"
+        "en": "No thanks, I'm fine"
        },
        {
-        "jp": "こんにちは",
-        "r": "konnichiwa"
+        "en": "Yes, please"
        },
        {
-        "jp": "おはようございます",
-        "r": "ohayoo gozaimasu"
+        "en": "Here you go"
        }
       ],
       "answer": 0,
-      "explain": "After dark: こんばんは."
-     }
-    },
-    {
-     "type": "card",
-     "title": "Why は sounds like “wa”",
-     "tag": "why",
-     "body": "こんにちは is the start of an old sentence: “As for today…”. The は is a marker meaning “as for”, and as a marker it's always said “wa”.",
-     "show": [
-      {
-       "jp": "こんにちは",
-       "r": "konnichiwa"
-      }
-     ]
-    },
-    {
-     "type": "card",
-     "title": "No “How are you?”",
-     "tag": "diff",
-     "show": [
-      {
-       "jp": "おひさしぶりです。",
-       "r": "ohisashiburi desu.",
-       "en": "It's been a while. (polite)"
-      },
-      {
-       "jp": "ひさしぶり！",
-       "r": "hisashiburi!",
-       "en": "Long time no see! (friends)"
-      }
-     ],
-     "diff": {
-      "english": "Greetings come with a check-in: “Hi, how are you?” “Good, you?”",
-      "japanese": "Greetings stand alone, with no check-in. After a long time apart, people say it's been a while instead."
+      "explain": "だいじょうぶです turns down an offer.",
+      "play": "だいじょうぶです。"
      }
     },
     {
@@ -11485,79 +11660,160 @@
      "type": "wrap",
      "canSay": [
       {
-       "jp": "おはようございます",
-       "r": "ohayoo gozaimasu",
-       "en": "good morning"
+       "jp": "だいじょうぶです",
+       "r": "daijoobu desu",
+       "en": "I'm fine, no thanks"
       },
       {
-       "jp": "こんにちは",
-       "r": "konnichiwa",
-       "en": "hello"
+       "jp": "いいえ",
+       "r": "iie",
+       "en": "no"
       },
       {
-       "jp": "こんばんは",
-       "r": "konbanwa",
-       "en": "good evening"
+       "jp": "ちょっと…",
+       "r": "chotto…",
+       "en": "it's a bit… (a soft no)"
       },
       {
-       "jp": "おひさしぶりです。",
-       "r": "ohisashiburi desu.",
-       "en": "It's been a while. (polite)"
+       "jp": "どうぞ",
+       "r": "doozo",
+       "en": "here you go, go ahead"
       }
-     ]
+     ],
+     "name": {
+      "jp": "へんじ",
+      "r": "henji",
+      "en": "replies",
+      "body": "With these four you can get through most shop counters before you know a single noun."
+     }
     }
    ]
   },
   {
-   "id": "g-thanks",
-   "title": "Thank you, two sizes",
-   "goal": "Choose casual or polite thanks.",
-   "minutes": 2,
+   "id": "g-hello",
+   "title": "Hello by the clock",
+   "goal": "Pick the greeting for the time of day.",
+   "minutes": 3,
    "unit": "greet",
    "steps": [
     {
-     "type": "card",
-     "title": "Thanks, two sizes",
-     "body": "ございます is a politeness ending. With staff, coworkers and new people, use the long one.",
-     "show": [
+     "type": "scene",
+     "place": "A café in the morning",
+     "lines": [
       {
-       "jp": "ありがとう",
-       "r": "arigatoo",
-       "en": "thanks (friends, family)"
+       "who": "Staff",
+       "jp": "いらっしゃいませ。",
+       "r": "irasshaimase.",
+       "en": "Welcome!"
       },
       {
-       "jp": "ありがとうございます",
-       "r": "arigatoo gozaimasu",
-       "en": "thank you (everyone else)"
+       "who": "You",
+       "jp": "おはようございます。",
+       "r": "ohayoo gozaimasu.",
+       "en": "Good morning."
+      },
+      {
+       "who": "Staff",
+       "jp": "どうぞ。",
+       "r": "doozo.",
+       "en": "Here you go."
+      },
+      {
+       "who": "You",
+       "jp": "ありがとうございます。",
+       "r": "arigatoo gozaimasu.",
+       "en": "Thank you."
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Good morning",
+     "body": "In the morning, with anyone.",
+     "show": [
+      {
+       "jp": "おはようございます",
+       "r": "ohayoo gozaimasu",
+       "en": "good morning"
+      }
+     ],
+     "say": "おはようございます"
+    },
+    {
+     "type": "card",
+     "title": "Hello",
+     "body": "From late morning until dusk.",
+     "show": [
+      {
+       "jp": "こんにちは",
+       "r": "konnichiwa",
+       "en": "hello"
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Good evening",
+     "body": "After dark.",
+     "show": [
+      {
+       "jp": "こんばんは",
+       "r": "konbanwa",
+       "en": "good evening"
       }
      ],
      "check": {
-      "prompt": "Thanking a shop clerk:",
+      "prompt": "8 p.m., at a friend's door. You say…",
       "choices": [
        {
-        "jp": "ありがとうございます",
-        "r": "arigatoo gozaimasu"
+        "jp": "こんばんは",
+        "r": "konbanwa"
        },
        {
-        "jp": "ありがとう",
-        "r": "arigatoo"
+        "jp": "こんにちは",
+        "r": "konnichiwa"
+       },
+       {
+        "jp": "おはようございます",
+        "r": "ohayoo gozaimasu"
        }
       ],
       "answer": 0,
-      "explain": "Someone you don't know: the long one."
+      "explain": "After dark: こんばんは."
      }
     },
     {
      "type": "card",
-     "title": "Say it",
+     "title": "Why は sounds like “wa”",
+     "tag": "why",
+     "body": "こんにちは is the start of an old sentence: “As for today…”. The は is a marker meaning “as for”, and as a marker it's always said “wa”.",
      "show": [
       {
-       "jp": "ありがとうございます",
-       "r": "arigatoo gozaimasu",
-       "en": "thank you"
+       "jp": "こんにちは",
+       "r": "konnichiwa"
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "No “How are you?”",
+     "tag": "diff",
+     "show": [
+      {
+       "jp": "おひさしぶりです。",
+       "r": "ohisashiburi desu.",
+       "en": "It's been a while. (polite)"
+      },
+      {
+       "jp": "ひさしぶり！",
+       "r": "hisashiburi!",
+       "en": "Long time no see! (friends)"
       }
      ],
-     "say": "ありがとうございます"
+     "diff": {
+      "english": "Greetings come with a check-in: “Hi, how are you?” “Good, you?”",
+      "japanese": "Greetings stand alone, with no check-in. After a long time apart, people say it's been a while instead."
+     }
     },
     {
      "type": "write",
@@ -11892,6 +12148,42 @@
      "type": "wrap",
      "canSay": [
       {
+       "jp": "おはようございます",
+       "r": "ohayoo gozaimasu",
+       "en": "good morning"
+      },
+      {
+       "jp": "こんにちは",
+       "r": "konnichiwa",
+       "en": "hello"
+      },
+      {
+       "jp": "こんばんは",
+       "r": "konbanwa",
+       "en": "good evening"
+      },
+      {
+       "jp": "おひさしぶりです。",
+       "r": "ohisashiburi desu.",
+       "en": "It's been a while. (polite)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g-thanks",
+   "title": "Thank you, two sizes",
+   "goal": "Choose casual or polite thanks.",
+   "minutes": 2,
+   "unit": "greet",
+   "steps": [
+    {
+     "type": "card",
+     "title": "Thanks, two sizes",
+     "body": "ございます is a politeness ending. With staff, coworkers and new people, use the long one.",
+     "show": [
+      {
        "jp": "ありがとう",
        "r": "arigatoo",
        "en": "thanks (friends, family)"
@@ -11901,78 +12193,34 @@
        "r": "arigatoo gozaimasu",
        "en": "thank you (everyone else)"
       }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "g-sumimasen",
-   "title": "すみません",
-   "goal": "Use one word for excuse me, sorry and thanks.",
-   "minutes": 2,
-   "unit": "greet",
-   "steps": [
-    {
-     "type": "card",
-     "title": "すみません 1: excuse me",
-     "body": "Calling staff over. Raising a hand with it is normal.",
-     "show": [
-      {
-       "jp": "すみません！",
-       "r": "sumimasen!",
-       "en": "excuse me!"
-      }
-     ],
-     "say": "すみません"
-    },
-    {
-     "type": "card",
-     "title": "すみません 2: sorry",
-     "body": "You bumped into someone.",
-     "show": [
-      {
-       "jp": "あ、すみません。",
-       "r": "a, sumimasen.",
-       "en": "oh, sorry"
-      }
-     ]
-    },
-    {
-     "type": "card",
-     "title": "すみません 3: thanks for the trouble",
-     "body": "Someone holds the door for you.",
-     "show": [
-      {
-       "jp": "すみません。",
-       "r": "sumimasen.",
-       "en": "thanks, sorry to trouble you"
-      }
      ],
      "check": {
-      "prompt": "You want the waiter to come over.",
+      "prompt": "Thanking a shop clerk:",
       "choices": [
        {
-        "jp": "すみません！",
-        "r": "sumimasen!"
+        "jp": "ありがとうございます",
+        "r": "arigatoo gozaimasu"
        },
        {
         "jp": "ありがとう",
         "r": "arigatoo"
-       },
-       {
-        "jp": "こんにちは",
-        "r": "konnichiwa"
        }
       ],
       "answer": 0,
-      "explain": "すみません！ calls staff."
+      "explain": "Someone you don't know: the long one."
      }
     },
     {
      "type": "card",
-     "title": "One feeling behind すみません",
-     "tag": "why",
-     "body": "It comes from すむ, “to be settled”. すみません is “this isn't settled”: you know you've put someone out. That one feeling covers sorry, excuse me and a humble thank-you."
+     "title": "Say it",
+     "show": [
+      {
+       "jp": "ありがとうございます",
+       "r": "arigatoo gozaimasu",
+       "en": "thank you"
+      }
+     ],
+     "say": "ありがとうございます"
     },
     {
      "type": "write",
@@ -12202,237 +12450,87 @@
      "type": "wrap",
      "canSay": [
       {
+       "jp": "ありがとう",
+       "r": "arigatoo",
+       "en": "thanks (friends, family)"
+      },
+      {
+       "jp": "ありがとうございます",
+       "r": "arigatoo gozaimasu",
+       "en": "thank you (everyone else)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g-sumimasen",
+   "title": "すみません",
+   "goal": "Use one word for excuse me, sorry and thanks.",
+   "minutes": 2,
+   "unit": "greet",
+   "steps": [
+    {
+     "type": "card",
+     "title": "すみません 1: excuse me",
+     "body": "Calling staff over. Raising a hand with it is normal.",
+     "show": [
+      {
        "jp": "すみません！",
        "r": "sumimasen!",
        "en": "excuse me!"
-      },
+      }
+     ],
+     "say": "すみません"
+    },
+    {
+     "type": "card",
+     "title": "すみません 2: sorry",
+     "body": "You bumped into someone.",
+     "show": [
       {
        "jp": "あ、すみません。",
        "r": "a, sumimasen.",
        "en": "oh, sorry"
-      },
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "すみません 3: thanks for the trouble",
+     "body": "Someone holds the door for you.",
+     "show": [
       {
        "jp": "すみません。",
        "r": "sumimasen.",
        "en": "thanks, sorry to trouble you"
       }
      ],
-     "name": {
-      "jp": "あいさつ",
-      "r": "aisatsu",
-      "en": "greetings",
-      "body": "Set phrases. Learn each one whole, like a single word."
+     "check": {
+      "prompt": "You want the waiter to come over.",
+      "choices": [
+       {
+        "jp": "すみません！",
+        "r": "sumimasen!"
+       },
+       {
+        "jp": "ありがとう",
+        "r": "arigatoo"
+       },
+       {
+        "jp": "こんにちは",
+        "r": "konnichiwa"
+       }
+      ],
+      "answer": 0,
+      "explain": "すみません！ calls staff."
      }
-    }
-   ]
-  },
-  {
-   "id": "k-kudasai",
-   "title": "Thing + ください",
-   "goal": "Ask for things.",
-   "minutes": 3,
-   "unit": "ask",
-   "steps": [
-    {
-     "type": "scene",
-     "place": "Ordering at a café",
-     "lines": [
-      {
-       "who": "Staff",
-       "jp": "いらっしゃいませ。",
-       "r": "irasshaimase.",
-       "en": "Welcome!"
-      },
-      {
-       "who": "You",
-       "jp": "すみません、コーヒー、ください。",
-       "r": "sumimasen, koohii, kudasai.",
-       "en": "Excuse me, a coffee, please."
-      },
-      {
-       "who": "Staff",
-       "jp": "はい、どうぞ。",
-       "r": "hai, doozo.",
-       "en": "Sure, here you go."
-      }
-     ]
     },
     {
      "type": "card",
-     "title": "Thing + ください",
-     "body": "Say what you want, then ください. That's a full, polite request.",
-     "show": [
-      {
-       "jp": "コーヒー、ください。",
-       "r": "koohii, kudasai.",
-       "en": "A coffee, please."
-      }
-     ],
-     "say": "コーヒー、ください。"
-    },
-    {
-     "type": "card",
-     "title": "The verb comes last",
+     "title": "One feeling behind すみません",
      "tag": "why",
-     "body": "ください is a verb: “give me, please”. Japanese puts the verb at the very end, so the thing comes first: “coffee, give me”. Every Japanese sentence is built this way.",
-     "order": {
-      "en": [
-       [
-        "Give me",
-        1
-       ],
-       [
-        "a coffee",
-        0
-       ]
-      ],
-      "jp": [
-       [
-        "コーヒー",
-        0
-       ],
-       [
-        "ください",
-        1
-       ]
-      ]
-     }
-    },
-    {
-     "type": "card",
-     "title": "Swap the thing: water",
-     "show": [
-      {
-       "jp": "みず、ください。",
-       "r": "mizu, kudasai.",
-       "en": "Water, please."
-      }
-     ],
-     "check": {
-      "prompt": "Listen. What do they want?",
-      "choices": [
-       {
-        "en": "water"
-       },
-       {
-        "en": "tea"
-       },
-       {
-        "en": "coffee"
-       }
-      ],
-      "answer": 0,
-      "explain": "みず: water.",
-      "play": "みず、ください。"
-     }
-    },
-    {
-     "type": "card",
-     "title": "Swap the thing: tea",
-     "show": [
-      {
-       "jp": "おちゃ、ください。",
-       "r": "ocha, kudasai.",
-       "en": "Tea, please."
-      }
-     ],
-     "check": {
-      "prompt": "Listen. What do they want?",
-      "choices": [
-       {
-        "en": "tea"
-       },
-       {
-        "en": "water"
-       },
-       {
-        "en": "juice"
-       }
-      ],
-      "answer": 0,
-      "explain": "おちゃ: tea.",
-      "play": "おちゃ、ください。"
-     }
-    },
-    {
-     "type": "card",
-     "title": "Swap the thing: beer",
-     "show": [
-      {
-       "jp": "ビール、ください。",
-       "r": "biiru, kudasai.",
-       "en": "A beer, please."
-      }
-     ],
-     "check": {
-      "prompt": "Listen. What do they want?",
-      "choices": [
-       {
-        "en": "beer"
-       },
-       {
-        "en": "building"
-       },
-       {
-        "en": "bread"
-       }
-      ],
-      "answer": 0,
-      "explain": "ビール: beer, with the long ー.",
-      "play": "ビール、ください。"
-     }
-    },
-    {
-     "type": "card",
-     "title": "Swap the thing: cake",
-     "show": [
-      {
-       "jp": "ケーキ、ください。",
-       "r": "keeki, kudasai.",
-       "en": "Cake, please."
-      }
-     ],
-     "say": "ケーキ、ください。"
-    },
-    {
-     "type": "card",
-     "title": "No “a”, no “the”, no plural",
-     "tag": "diff",
-     "diff": {
-      "english": "You have to choose: a coffee, the coffee, two coffees.",
-      "japanese": "Just コーヒー. One cup or five, new or already mentioned, the word stays the same and the situation fills in the rest."
-     }
-    },
-    {
-     "type": "build",
-     "prompt": "Ask for water.",
-     "tiles": [
-      {
-       "jp": "みず",
-       "r": "mizu"
-      },
-      {
-       "jp": "ください",
-       "r": "kudasai"
-      },
-      {
-       "jp": "コーヒー",
-       "r": "koohii"
-      },
-      {
-       "jp": "です",
-       "r": "desu"
-      }
-     ],
-     "answer": [
-      "みず",
-      "ください"
-     ],
-     "full": {
-      "jp": "みず、ください。",
-      "r": "mizu, kudasai.",
-      "en": "Water, please."
-     }
+     "body": "It comes from すむ, “to be settled”. すみません is “this isn't settled”: you know you've put someone out. That one feeling covers sorry, excuse me and a humble thank-you."
     },
     {
      "type": "write",
@@ -12767,78 +12865,236 @@
      "type": "wrap",
      "canSay": [
       {
+       "jp": "すみません！",
+       "r": "sumimasen!",
+       "en": "excuse me!"
+      },
+      {
+       "jp": "あ、すみません。",
+       "r": "a, sumimasen.",
+       "en": "oh, sorry"
+      },
+      {
+       "jp": "すみません。",
+       "r": "sumimasen.",
+       "en": "thanks, sorry to trouble you"
+      }
+     ],
+     "name": {
+      "jp": "あいさつ",
+      "r": "aisatsu",
+      "en": "greetings",
+      "body": "Set phrases. Learn each one whole, like a single word."
+     }
+    }
+   ]
+  },
+  {
+   "id": "k-kudasai",
+   "title": "Thing + ください",
+   "goal": "Ask for things.",
+   "minutes": 3,
+   "unit": "ask",
+   "steps": [
+    {
+     "type": "scene",
+     "place": "Ordering at a café",
+     "lines": [
+      {
+       "who": "Staff",
+       "jp": "いらっしゃいませ。",
+       "r": "irasshaimase.",
+       "en": "Welcome!"
+      },
+      {
+       "who": "You",
+       "jp": "すみません、コーヒー、ください。",
+       "r": "sumimasen, koohii, kudasai.",
+       "en": "Excuse me, a coffee, please."
+      },
+      {
+       "who": "Staff",
+       "jp": "はい、どうぞ。",
+       "r": "hai, doozo.",
+       "en": "Sure, here you go."
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Thing + ください",
+     "body": "Say what you want, then ください. That's a full, polite request.",
+     "show": [
+      {
        "jp": "コーヒー、ください。",
        "r": "koohii, kudasai.",
        "en": "A coffee, please."
-      },
+      }
+     ],
+     "say": "コーヒー、ください。"
+    },
+    {
+     "type": "card",
+     "title": "The verb comes last",
+     "tag": "why",
+     "body": "ください is a verb: “give me, please”. Japanese puts the verb at the very end, so the thing comes first: “coffee, give me”. Every Japanese sentence is built this way.",
+     "order": {
+      "en": [
+       [
+        "Give me",
+        1
+       ],
+       [
+        "a coffee",
+        0
+       ]
+      ],
+      "jp": [
+       [
+        "コーヒー",
+        0
+       ],
+       [
+        "ください",
+        1
+       ]
+      ]
+     }
+    },
+    {
+     "type": "card",
+     "title": "Swap the thing: water",
+     "show": [
       {
        "jp": "みず、ください。",
        "r": "mizu, kudasai.",
        "en": "Water, please."
-      },
+      }
+     ],
+     "check": {
+      "prompt": "Listen. What do they want?",
+      "choices": [
+       {
+        "en": "water"
+       },
+       {
+        "en": "tea"
+       },
+       {
+        "en": "coffee"
+       }
+      ],
+      "answer": 0,
+      "explain": "みず: water.",
+      "play": "みず、ください。"
+     }
+    },
+    {
+     "type": "card",
+     "title": "Swap the thing: tea",
+     "show": [
       {
        "jp": "おちゃ、ください。",
        "r": "ocha, kudasai.",
        "en": "Tea, please."
-      },
+      }
+     ],
+     "check": {
+      "prompt": "Listen. What do they want?",
+      "choices": [
+       {
+        "en": "tea"
+       },
+       {
+        "en": "water"
+       },
+       {
+        "en": "juice"
+       }
+      ],
+      "answer": 0,
+      "explain": "おちゃ: tea.",
+      "play": "おちゃ、ください。"
+     }
+    },
+    {
+     "type": "card",
+     "title": "Swap the thing: beer",
+     "show": [
       {
        "jp": "ビール、ください。",
        "r": "biiru, kudasai.",
        "en": "A beer, please."
       }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "k-sumimasen",
-   "title": "すみません first",
-   "goal": "Get attention, then ask.",
-   "minutes": 2,
-   "unit": "ask",
-   "steps": [
+     ],
+     "check": {
+      "prompt": "Listen. What do they want?",
+      "choices": [
+       {
+        "en": "beer"
+       },
+       {
+        "en": "building"
+       },
+       {
+        "en": "bread"
+       }
+      ],
+      "answer": 0,
+      "explain": "ビール: beer, with the long ー.",
+      "play": "ビール、ください。"
+     }
+    },
     {
      "type": "card",
-     "title": "Start with すみません",
-     "body": "Get attention first, then ask. Polite and completely normal.",
+     "title": "Swap the thing: cake",
      "show": [
       {
-       "jp": "すみません、ビール、ください。",
-       "r": "sumimasen, biiru, kudasai.",
-       "en": "Excuse me, a beer, please."
+       "jp": "ケーキ、ください。",
+       "r": "keeki, kudasai.",
+       "en": "Cake, please."
       }
-     ]
+     ],
+     "say": "ケーキ、ください。"
+    },
+    {
+     "type": "card",
+     "title": "No “a”, no “the”, no plural",
+     "tag": "diff",
+     "diff": {
+      "english": "You have to choose: a coffee, the coffee, two coffees.",
+      "japanese": "Just コーヒー. One cup or five, new or already mentioned, the word stays the same and the situation fills in the rest."
+     }
     },
     {
      "type": "build",
-     "prompt": "Get their attention, then ask for cake.",
+     "prompt": "Ask for water.",
      "tiles": [
       {
-       "jp": "ケーキ",
-       "r": "keeki"
-      },
-      {
-       "jp": "すみません",
-       "r": "sumimasen"
-      },
-      {
-       "jp": "ありがとう",
-       "r": "arigatoo"
+       "jp": "みず",
+       "r": "mizu"
       },
       {
        "jp": "ください",
        "r": "kudasai"
+      },
+      {
+       "jp": "コーヒー",
+       "r": "koohii"
+      },
+      {
+       "jp": "です",
+       "r": "desu"
       }
      ],
      "answer": [
-      "すみません",
-      "ケーキ",
+      "みず",
       "ください"
      ],
      "full": {
-      "jp": "すみません、ケーキ、ください。",
-      "r": "sumimasen, keeki, kudasai.",
-      "en": "Excuse me, a cake, please."
+      "jp": "みず、ください。",
+      "r": "mizu, kudasai.",
+      "en": "Water, please."
      }
     },
     {
@@ -13069,116 +13325,78 @@
      "type": "wrap",
      "canSay": [
       {
-       "jp": "すみません、ビール、ください。",
-       "r": "sumimasen, biiru, kudasai.",
-       "en": "Excuse me, a beer, please."
+       "jp": "コーヒー、ください。",
+       "r": "koohii, kudasai.",
+       "en": "A coffee, please."
+      },
+      {
+       "jp": "みず、ください。",
+       "r": "mizu, kudasai.",
+       "en": "Water, please."
+      },
+      {
+       "jp": "おちゃ、ください。",
+       "r": "ocha, kudasai.",
+       "en": "Tea, please."
+      },
+      {
+       "jp": "ビール、ください。",
+       "r": "biiru, kudasai.",
+       "en": "A beer, please."
       }
-     ],
-     "name": {
-      "jp": "〜をください",
-      "r": "~ o kudasai",
-      "en": "please give me ~",
-      "body": "The full form is コーヒーをください. を marks the thing you want, and people often drop it in quick speech."
-     }
+     ]
     }
    ]
   },
   {
-   "id": "d-desu",
-   "title": "Word + です",
-   "goal": "Say what something is.",
+   "id": "k-sumimasen",
+   "title": "すみません first",
+   "goal": "Get attention, then ask.",
    "minutes": 2,
-   "unit": "is",
+   "unit": "ask",
    "steps": [
     {
-     "type": "scene",
-     "place": "Meeting someone at a party",
-     "lines": [
+     "type": "card",
+     "title": "Start with すみません",
+     "body": "Get attention first, then ask. Polite and completely normal.",
+     "show": [
       {
-       "who": "Aki",
-       "jp": "がくせいですか。",
-       "r": "gakusee desu ka.",
-       "en": "Are you a student?"
-      },
-      {
-       "who": "You",
-       "jp": "いいえ、エンジニアです。",
-       "r": "iie, enjinia desu.",
-       "en": "No, I'm an engineer."
-      },
-      {
-       "who": "Aki",
-       "jp": "へえ、すごい！",
-       "r": "hee, sugoi!",
-       "en": "Oh, cool!"
+       "jp": "すみません、ビール、ください。",
+       "r": "sumimasen, biiru, kudasai.",
+       "en": "Excuse me, a beer, please."
       }
      ]
     },
     {
-     "type": "card",
-     "title": "Word + です",
-     "body": "です after a word means “is”, “am” or “are”. Polite and safe everywhere.",
-     "show": [
+     "type": "build",
+     "prompt": "Get their attention, then ask for cake.",
+     "tiles": [
       {
-       "jp": "エンジニアです。",
-       "r": "enjinia desu.",
-       "en": "I'm an engineer."
+       "jp": "ケーキ",
+       "r": "keeki"
+      },
+      {
+       "jp": "すみません",
+       "r": "sumimasen"
+      },
+      {
+       "jp": "ありがとう",
+       "r": "arigatoo"
+      },
+      {
+       "jp": "ください",
+       "r": "kudasai"
       }
      ],
-     "say": "エンジニアです。"
-    },
-    {
-     "type": "card",
-     "title": "No “I”, no “it”",
-     "tag": "why",
-     "body": "Japanese leaves out who or what you're talking about when it's clear. がくせいです means “I'm a student” about yourself, and “she's a student” when you point at her."
-    },
-    {
-     "type": "card",
-     "title": "Same shape: student",
-     "show": [
-      {
-       "jp": "がくせいです。",
-       "r": "gakusee desu.",
-       "en": "I'm a student."
-      }
+     "answer": [
+      "すみません",
+      "ケーキ",
+      "ください"
      ],
-     "check": {
-      "prompt": "Listen. What did they say?",
-      "choices": [
-       {
-        "en": "I'm a student."
-       },
-       {
-        "en": "I'm an engineer."
-       },
-       {
-        "en": "Are you a student?"
-       }
-      ],
-      "answer": 0,
-      "explain": "がくせい: student.",
-      "play": "がくせいです。"
-     }
-    },
-    {
-     "type": "card",
-     "title": "Same shape: coffee",
-     "show": [
-      {
-       "jp": "コーヒーです。",
-       "r": "koohii desu.",
-       "en": "It's coffee."
-      }
-     ]
-    },
-    {
-     "type": "card",
-     "title": "Polite lives in the ending",
-     "tag": "diff",
-     "diff": {
-      "english": "Politeness is extra words: please, sir, would you mind.",
-      "japanese": "It's built into the ending. です is the polite form; close friends drop it or say だ. Start with です: it's safe with everyone."
+     "full": {
+      "jp": "すみません、ケーキ、ください。",
+      "r": "sumimasen, keeki, kudasai.",
+      "en": "Excuse me, a cake, please."
      }
     },
     {
@@ -13514,123 +13732,116 @@
      "type": "wrap",
      "canSay": [
       {
+       "jp": "すみません、ビール、ください。",
+       "r": "sumimasen, biiru, kudasai.",
+       "en": "Excuse me, a beer, please."
+      }
+     ],
+     "name": {
+      "jp": "〜をください",
+      "r": "~ o kudasai",
+      "en": "please give me ~",
+      "body": "The full form is コーヒーをください. を marks the thing you want, and people often drop it in quick speech."
+     }
+    }
+   ]
+  },
+  {
+   "id": "d-desu",
+   "title": "Word + です",
+   "goal": "Say what something is.",
+   "minutes": 2,
+   "unit": "is",
+   "steps": [
+    {
+     "type": "scene",
+     "place": "Meeting someone at a party",
+     "lines": [
+      {
+       "who": "Aki",
+       "jp": "がくせいですか。",
+       "r": "gakusee desu ka.",
+       "en": "Are you a student?"
+      },
+      {
+       "who": "You",
+       "jp": "いいえ、エンジニアです。",
+       "r": "iie, enjinia desu.",
+       "en": "No, I'm an engineer."
+      },
+      {
+       "who": "Aki",
+       "jp": "へえ、すごい！",
+       "r": "hee, sugoi!",
+       "en": "Oh, cool!"
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Word + です",
+     "body": "です after a word means “is”, “am” or “are”. Polite and safe everywhere.",
+     "show": [
+      {
        "jp": "エンジニアです。",
        "r": "enjinia desu.",
        "en": "I'm an engineer."
-      },
+      }
+     ],
+     "say": "エンジニアです。"
+    },
+    {
+     "type": "card",
+     "title": "No “I”, no “it”",
+     "tag": "why",
+     "body": "Japanese leaves out who or what you're talking about when it's clear. がくせいです means “I'm a student” about yourself, and “she's a student” when you point at her."
+    },
+    {
+     "type": "card",
+     "title": "Same shape: student",
+     "show": [
       {
        "jp": "がくせいです。",
        "r": "gakusee desu.",
        "en": "I'm a student."
-      },
+      }
+     ],
+     "check": {
+      "prompt": "Listen. What did they say?",
+      "choices": [
+       {
+        "en": "I'm a student."
+       },
+       {
+        "en": "I'm an engineer."
+       },
+       {
+        "en": "Are you a student?"
+       }
+      ],
+      "answer": 0,
+      "explain": "がくせい: student.",
+      "play": "がくせいです。"
+     }
+    },
+    {
+     "type": "card",
+     "title": "Same shape: coffee",
+     "show": [
       {
        "jp": "コーヒーです。",
        "r": "koohii desu.",
        "en": "It's coffee."
       }
      ]
-    }
-   ]
-  },
-  {
-   "id": "d-ka",
-   "title": "Ask with か",
-   "goal": "Turn it into a question.",
-   "minutes": 2,
-   "unit": "is",
-   "steps": [
-    {
-     "type": "card",
-     "title": "Ask: add か",
-     "body": "Put か at the very end. Nothing else moves.",
-     "show": [
-      {
-       "jp": "がくせいですか。",
-       "r": "gakusee desu ka.",
-       "en": "Are you a student?"
-      }
-     ],
-     "check": {
-      "prompt": "Listen. Statement or question?",
-      "choices": [
-       {
-        "en": "question"
-       },
-       {
-        "en": "statement"
-       }
-      ],
-      "answer": 0,
-      "explain": "It ended in か.",
-      "play": "エンジニアですか。"
-     }
     },
     {
      "type": "card",
-     "title": "Answer: はい or いいえ",
-     "body": "Then say it again with です.",
-     "show": [
-      {
-       "jp": "はい、がくせいです。",
-       "r": "hai, gakusee desu.",
-       "en": "Yes, I'm a student."
-      },
-      {
-       "jp": "いいえ、エンジニアです。",
-       "r": "iie, enjinia desu.",
-       "en": "No, I'm an engineer."
-      }
-     ],
-     "check": {
-      "prompt": "がくせいですか？ You are a student.",
-      "choices": [
-       {
-        "jp": "はい、がくせいです。",
-        "r": "hai, gakusee desu."
-       },
-       {
-        "jp": "いいえ、がくせいです。",
-        "r": "iie, gakusee desu."
-       },
-       {
-        "jp": "はい、がくせいですか。",
-        "r": "hai, gakusee desu ka."
-       }
-      ],
-      "answer": 0,
-      "explain": "Yes, then the word with です."
-     }
-    },
-    {
-     "type": "build",
-     "prompt": "Ask: Is it beer?",
-     "tiles": [
-      {
-       "jp": "です",
-       "r": "desu"
-      },
-      {
-       "jp": "ビール",
-       "r": "biiru"
-      },
-      {
-       "jp": "ください",
-       "r": "kudasai"
-      },
-      {
-       "jp": "か",
-       "r": "ka"
-      }
-     ],
-     "answer": [
-      "ビール",
-      "です",
-      "か"
-     ],
-     "full": {
-      "jp": "ビールですか。",
-      "r": "biiru desu ka.",
-      "en": "Is it beer?"
+     "title": "Polite lives in the ending",
+     "tag": "diff",
+     "diff": {
+      "english": "Politeness is extra words: please, sir, would you mind.",
+      "japanese": "It's built into the ending. です is the polite form; close friends drop it or say だ. Start with です: it's safe with everyone."
      }
     },
     {
@@ -13966,10 +14177,62 @@
      "type": "wrap",
      "canSay": [
       {
+       "jp": "エンジニアです。",
+       "r": "enjinia desu.",
+       "en": "I'm an engineer."
+      },
+      {
+       "jp": "がくせいです。",
+       "r": "gakusee desu.",
+       "en": "I'm a student."
+      },
+      {
+       "jp": "コーヒーです。",
+       "r": "koohii desu.",
+       "en": "It's coffee."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d-ka",
+   "title": "Ask with か",
+   "goal": "Turn it into a question.",
+   "minutes": 2,
+   "unit": "is",
+   "steps": [
+    {
+     "type": "card",
+     "title": "Ask: add か",
+     "body": "Put か at the very end. Nothing else moves.",
+     "show": [
+      {
        "jp": "がくせいですか。",
        "r": "gakusee desu ka.",
        "en": "Are you a student?"
-      },
+      }
+     ],
+     "check": {
+      "prompt": "Listen. Statement or question?",
+      "choices": [
+       {
+        "en": "question"
+       },
+       {
+        "en": "statement"
+       }
+      ],
+      "answer": 0,
+      "explain": "It ended in か.",
+      "play": "エンジニアですか。"
+     }
+    },
+    {
+     "type": "card",
+     "title": "Answer: はい or いいえ",
+     "body": "Then say it again with です.",
+     "show": [
       {
        "jp": "はい、がくせいです。",
        "r": "hai, gakusee desu.",
@@ -13981,176 +14244,56 @@
        "en": "No, I'm an engineer."
       }
      ],
-     "name": {
-      "jp": "です・か",
-      "r": "desu / ka",
-      "en": "the polite “is” / the question marker",
-      "body": "Put any word in front of です, and add か to ask."
-     }
-    }
-   ]
-  },
-  {
-   "id": "j-janai",
-   "title": "Word + じゃないです",
-   "goal": "Say what it isn't.",
-   "minutes": 2,
-   "unit": "is",
-   "steps": [
-    {
-     "type": "scene",
-     "place": "A mixed-up order",
-     "lines": [
-      {
-       "who": "Staff",
-       "jp": "コーヒーですか。",
-       "r": "koohii desu ka.",
-       "en": "Is this your coffee?"
-      },
-      {
-       "who": "You",
-       "jp": "いいえ、コーヒーじゃないです。おちゃです。",
-       "r": "iie, koohii janai desu. ocha desu.",
-       "en": "No, not coffee. It's tea."
-      },
-      {
-       "who": "Staff",
-       "jp": "あ、すみません！",
-       "r": "a, sumimasen!",
-       "en": "Oh, sorry!"
-      }
-     ]
-    },
-    {
-     "type": "card",
-     "title": "Word + じゃないです",
-     "body": "Swap です for じゃないです to say “isn't”.",
-     "show": [
-      {
-       "jp": "コーヒーじゃないです。",
-       "r": "koohii janai desu.",
-       "en": "It's not coffee."
-      }
-     ],
-     "say": "コーヒーじゃないです。"
-    },
-    {
-     "type": "card",
-     "title": "Same shape: student",
-     "show": [
-      {
-       "jp": "がくせいじゃないです。",
-       "r": "gakusee janai desu.",
-       "en": "I'm not a student."
-      }
-     ],
      "check": {
-      "prompt": "Listen. What did they say?",
+      "prompt": "がくせいですか？ You are a student.",
       "choices": [
        {
-        "en": "I'm not a student."
+        "jp": "はい、がくせいです。",
+        "r": "hai, gakusee desu."
        },
        {
-        "en": "I'm a student."
+        "jp": "いいえ、がくせいです。",
+        "r": "iie, gakusee desu."
        },
        {
-        "en": "Are you a student?"
+        "jp": "はい、がくせいですか。",
+        "r": "hai, gakusee desu ka."
        }
       ],
       "answer": 0,
-      "explain": "じゃないです: am not.",
-      "play": "がくせいじゃないです。"
-     }
-    },
-    {
-     "type": "card",
-     "title": "Same shape: beer",
-     "show": [
-      {
-       "jp": "ビールじゃないです。",
-       "r": "biiru janai desu.",
-       "en": "It's not beer."
-      }
-     ],
-     "check": {
-      "prompt": "Listen. Yes or no?",
-      "choices": [
-       {
-        "en": "It isn't"
-       },
-       {
-        "en": "It is"
-       }
-      ],
-      "answer": 0,
-      "explain": "It ended in じゃないです.",
-      "play": "ビールじゃないです。"
-     }
-    },
-    {
-     "type": "card",
-     "title": "The “not” comes last",
-     "tag": "diff",
-     "diff": {
-      "english": "“Not” comes early, so you know it's a no right away.",
-      "japanese": "It comes at the very end: コーヒーじゃないです. You only know it's a no when the sentence finishes, so Japanese listeners wait for the end."
-     },
-     "order": {
-      "en": [
-       [
-        "It's",
-        0
-       ],
-       [
-        "not",
-        1
-       ],
-       [
-        "coffee",
-        0
-       ]
-      ],
-      "jp": [
-       [
-        "コーヒー",
-        0
-       ],
-       [
-        "じゃないです",
-        1
-       ]
-      ]
+      "explain": "Yes, then the word with です."
      }
     },
     {
      "type": "build",
-     "prompt": "Say: It's not tea.",
+     "prompt": "Ask: Is it beer?",
      "tiles": [
-      {
-       "jp": "か",
-       "r": "ka"
-      },
-      {
-       "jp": "おちゃ",
-       "r": "ocha"
-      },
       {
        "jp": "です",
        "r": "desu"
       },
       {
-       "jp": "じゃないです",
-       "r": "janai desu"
+       "jp": "ビール",
+       "r": "biiru"
+      },
+      {
+       "jp": "ください",
+       "r": "kudasai"
+      },
+      {
+       "jp": "か",
+       "r": "ka"
       }
      ],
      "answer": [
-      "おちゃ",
-      "じゃないです"
+      "ビール",
+      "です",
+      "か"
      ],
      "full": {
-      "jp": "おちゃじゃないです。",
-      "r": "ocha janai desu.",
-      "en": "It's not tea."
+      "jp": "ビールですか。",
+      "r": "biiru desu ka.",
+      "en": "Is it beer?"
      }
     },
     {
@@ -14381,72 +14524,191 @@
      "type": "wrap",
      "canSay": [
       {
+       "jp": "がくせいですか。",
+       "r": "gakusee desu ka.",
+       "en": "Are you a student?"
+      },
+      {
+       "jp": "はい、がくせいです。",
+       "r": "hai, gakusee desu.",
+       "en": "Yes, I'm a student."
+      },
+      {
+       "jp": "いいえ、エンジニアです。",
+       "r": "iie, enjinia desu.",
+       "en": "No, I'm an engineer."
+      }
+     ],
+     "name": {
+      "jp": "です・か",
+      "r": "desu / ka",
+      "en": "the polite “is” / the question marker",
+      "body": "Put any word in front of です, and add か to ask."
+     }
+    }
+   ]
+  },
+  {
+   "id": "j-janai",
+   "title": "Word + じゃないです",
+   "goal": "Say what it isn't.",
+   "minutes": 2,
+   "unit": "is",
+   "steps": [
+    {
+     "type": "scene",
+     "place": "A mixed-up order",
+     "lines": [
+      {
+       "who": "Staff",
+       "jp": "コーヒーですか。",
+       "r": "koohii desu ka.",
+       "en": "Is this your coffee?"
+      },
+      {
+       "who": "You",
+       "jp": "いいえ、コーヒーじゃないです。おちゃです。",
+       "r": "iie, koohii janai desu. ocha desu.",
+       "en": "No, not coffee. It's tea."
+      },
+      {
+       "who": "Staff",
+       "jp": "あ、すみません！",
+       "r": "a, sumimasen!",
+       "en": "Oh, sorry!"
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Word + じゃないです",
+     "body": "Swap です for じゃないです to say “isn't”.",
+     "show": [
+      {
        "jp": "コーヒーじゃないです。",
        "r": "koohii janai desu.",
        "en": "It's not coffee."
-      },
+      }
+     ],
+     "say": "コーヒーじゃないです。"
+    },
+    {
+     "type": "card",
+     "title": "Same shape: student",
+     "show": [
       {
        "jp": "がくせいじゃないです。",
        "r": "gakusee janai desu.",
        "en": "I'm not a student."
-      },
+      }
+     ],
+     "check": {
+      "prompt": "Listen. What did they say?",
+      "choices": [
+       {
+        "en": "I'm not a student."
+       },
+       {
+        "en": "I'm a student."
+       },
+       {
+        "en": "Are you a student?"
+       }
+      ],
+      "answer": 0,
+      "explain": "じゃないです: am not.",
+      "play": "がくせいじゃないです。"
+     }
+    },
+    {
+     "type": "card",
+     "title": "Same shape: beer",
+     "show": [
       {
        "jp": "ビールじゃないです。",
        "r": "biiru janai desu.",
        "en": "It's not beer."
       }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "j-fix",
-   "title": "Not X, it's Y",
-   "goal": "Correct someone.",
-   "minutes": 2,
-   "unit": "is",
-   "steps": [
-    {
-     "type": "card",
-     "title": "Fix it in two steps",
-     "body": "Say what it isn't, then what it is.",
-     "show": [
-      {
-       "jp": "いいえ、ビールじゃないです。ジュースです。",
-       "r": "iie, biiru janai desu. juusu desu.",
-       "en": "No, it's not beer. It's juice."
-      }
-     ]
-    },
-    {
-     "type": "card",
-     "title": "You'll also hear ではありません",
-     "body": "Same meaning, more formal: writing, announcements, textbooks. じゃないです is what most people say.",
-     "show": [
-      {
-       "jp": "ではありません",
-       "r": "dewa arimasen",
-       "en": "is not (formal)"
-      }
-     ]
-    },
-    {
-     "type": "card",
-     "title": "Fix it",
+     ],
      "check": {
-      "prompt": "Your order is tea, but they bring coffee. You say…",
+      "prompt": "Listen. Yes or no?",
       "choices": [
        {
-        "jp": "コーヒーじゃないです。おちゃです。",
-        "r": "koohii janai desu. ocha desu."
+        "en": "It isn't"
        },
        {
-        "jp": "コーヒーです。おちゃじゃないです。",
-        "r": "koohii desu. ocha janai desu."
+        "en": "It is"
        }
       ],
       "answer": 0,
-      "explain": "What it isn't, then what it is."
+      "explain": "It ended in じゃないです.",
+      "play": "ビールじゃないです。"
+     }
+    },
+    {
+     "type": "card",
+     "title": "The “not” comes last",
+     "tag": "diff",
+     "diff": {
+      "english": "“Not” comes early, so you know it's a no right away.",
+      "japanese": "It comes at the very end: コーヒーじゃないです. You only know it's a no when the sentence finishes, so Japanese listeners wait for the end."
+     },
+     "order": {
+      "en": [
+       [
+        "It's",
+        0
+       ],
+       [
+        "not",
+        1
+       ],
+       [
+        "coffee",
+        0
+       ]
+      ],
+      "jp": [
+       [
+        "コーヒー",
+        0
+       ],
+       [
+        "じゃないです",
+        1
+       ]
+      ]
+     }
+    },
+    {
+     "type": "build",
+     "prompt": "Say: It's not tea.",
+     "tiles": [
+      {
+       "jp": "か",
+       "r": "ka"
+      },
+      {
+       "jp": "おちゃ",
+       "r": "ocha"
+      },
+      {
+       "jp": "です",
+       "r": "desu"
+      },
+      {
+       "jp": "じゃないです",
+       "r": "janai desu"
+      }
+     ],
+     "answer": [
+      "おちゃ",
+      "じゃないです"
+     ],
+     "full": {
+      "jp": "おちゃじゃないです。",
+      "r": "ocha janai desu.",
+      "en": "It's not tea."
      }
     },
     {
@@ -14677,196 +14939,72 @@
      "type": "wrap",
      "canSay": [
       {
-       "jp": "ではありません",
-       "r": "dewa arimasen",
-       "en": "is not (formal)"
+       "jp": "コーヒーじゃないです。",
+       "r": "koohii janai desu.",
+       "en": "It's not coffee."
+      },
+      {
+       "jp": "がくせいじゃないです。",
+       "r": "gakusee janai desu.",
+       "en": "I'm not a student."
+      },
+      {
+       "jp": "ビールじゃないです。",
+       "r": "biiru janai desu.",
+       "en": "It's not beer."
       }
-     ],
-     "name": {
-      "jp": "じゃないです",
-      "r": "janai desu",
-      "en": "is not (polite, spoken)",
-      "body": "ない is the “not” ending you'll meet on many words later."
-     }
+     ]
     }
    ]
   },
   {
-   "id": "ko-kosoa",
-   "title": "これ・それ・あれ",
-   "goal": "Point at things by whose side they're on.",
-   "minutes": 3,
-   "unit": "point",
+   "id": "j-fix",
+   "title": "Not X, it's Y",
+   "goal": "Correct someone.",
+   "minutes": 2,
+   "unit": "is",
    "steps": [
     {
-     "type": "scene",
-     "place": "At a bakery",
-     "lines": [
+     "type": "card",
+     "title": "Fix it in two steps",
+     "body": "Say what it isn't, then what it is.",
+     "show": [
       {
-       "who": "You",
-       "jp": "すみません、それ、なんですか。",
-       "r": "sumimasen, sore, nan desu ka.",
-       "en": "Excuse me, what's that?"
-      },
-      {
-       "who": "Staff",
-       "jp": "これですか。メロンパンです。",
-       "r": "kore desu ka. meronpan desu.",
-       "en": "This? It's melon bread."
-      },
-      {
-       "who": "You",
-       "jp": "じゃあ、それ、ください。",
-       "r": "jaa, sore, kudasai.",
-       "en": "Then I'll have that, please."
+       "jp": "いいえ、ビールじゃないです。ジュースです。",
+       "r": "iie, biiru janai desu. juusu desu.",
+       "en": "No, it's not beer. It's juice."
       }
      ]
     },
     {
      "type": "card",
-     "title": "これ: near me",
-     "zones": [
+     "title": "You'll also hear ではありません",
+     "body": "Same meaning, more formal: writing, announcements, textbooks. じゃないです is what most people say.",
+     "show": [
       {
-       "word": "これ",
-       "r": "kore",
-       "where": "near me"
-      },
-      {
-       "word": "それ",
-       "r": "sore",
-       "where": "near you"
-      },
-      {
-       "word": "あれ",
-       "r": "are",
-       "where": "over there"
+       "jp": "ではありません",
+       "r": "dewa arimasen",
+       "en": "is not (formal)"
       }
-     ],
-     "focus": 0,
-     "body": "Anything in your own space: in your hand, on your desk, on your plate."
+     ]
     },
     {
      "type": "card",
-     "title": "それ: near you",
-     "zones": [
-      {
-       "word": "これ",
-       "r": "kore",
-       "where": "near me"
-      },
-      {
-       "word": "それ",
-       "r": "sore",
-       "where": "near you"
-      },
-      {
-       "word": "あれ",
-       "r": "are",
-       "where": "over there"
-      }
-     ],
-     "focus": 1,
-     "body": "Anything in the other person's space, even if they are standing right next to you."
-    },
-    {
-     "type": "card",
-     "title": "あれ: far from us both",
-     "zones": [
-      {
-       "word": "これ",
-       "r": "kore",
-       "where": "near me"
-      },
-      {
-       "word": "それ",
-       "r": "sore",
-       "where": "near you"
-      },
-      {
-       "word": "あれ",
-       "r": "are",
-       "where": "over there"
-      }
-     ],
-     "focus": 2,
-     "body": "Anything in neither space: across the room, across the street, in the sky."
-    },
-    {
-     "type": "card",
-     "title": "Whose side is it on?",
-     "tag": "diff",
-     "diff": {
-      "english": "“This” and “that” are about distance from me.",
-      "japanese": "これ・それ・あれ are about territory: mine, yours, or nobody's. The same bread is それ to you and これ to the clerk holding it."
-     }
-    },
-    {
-     "type": "card",
-     "title": "The clerk holds the bread",
+     "title": "Fix it",
      "check": {
-      "prompt": "You ask about it with…",
+      "prompt": "Your order is tea, but they bring coffee. You say…",
       "choices": [
        {
-        "jp": "これ",
-        "r": "kore"
+        "jp": "コーヒーじゃないです。おちゃです。",
+        "r": "koohii janai desu. ocha desu."
        },
        {
-        "jp": "それ",
-        "r": "sore"
-       },
-       {
-        "jp": "あれ",
-        "r": "are"
-       }
-      ],
-      "answer": 1,
-      "explain": "It's on the clerk's side: それ."
-     }
-    },
-    {
-     "type": "card",
-     "title": "A sign across the street",
-     "check": {
-      "prompt": "You point at it with…",
-      "choices": [
-       {
-        "jp": "これ",
-        "r": "kore"
-       },
-       {
-        "jp": "それ",
-        "r": "sore"
-       },
-       {
-        "jp": "あれ",
-        "r": "are"
-       }
-      ],
-      "answer": 2,
-      "explain": "Away from both of you: あれ."
-     }
-    },
-    {
-     "type": "card",
-     "title": "A cake in your hand",
-     "check": {
-      "prompt": "You say…",
-      "choices": [
-       {
-        "jp": "これ",
-        "r": "kore"
-       },
-       {
-        "jp": "それ",
-        "r": "sore"
-       },
-       {
-        "jp": "あれ",
-        "r": "are"
+        "jp": "コーヒーです。おちゃじゃないです。",
+        "r": "koohii desu. ocha janai desu."
        }
       ],
       "answer": 0,
-      "explain": "Your side: これ."
+      "explain": "What it isn't, then what it is."
      }
     },
     {
@@ -15097,91 +15235,196 @@
      "type": "wrap",
      "canSay": [
       {
-       "jp": "これ",
-       "r": "kore",
-       "en": "this (near me)"
-      },
-      {
-       "jp": "それ",
-       "r": "sore",
-       "en": "that (near you)"
-      },
-      {
-       "jp": "あれ",
-       "r": "are",
-       "en": "that over there"
+       "jp": "ではありません",
+       "r": "dewa arimasen",
+       "en": "is not (formal)"
       }
-     ]
+     ],
+     "name": {
+      "jp": "じゃないです",
+      "r": "janai desu",
+      "en": "is not (polite, spoken)",
+      "body": "ない is the “not” ending you'll meet on many words later."
+     }
     }
    ]
   },
   {
-   "id": "ko-nan",
-   "title": "What is it?",
-   "goal": "Ask what something is.",
-   "minutes": 2,
+   "id": "ko-kosoa",
+   "title": "これ・それ・あれ",
+   "goal": "Point at things by whose side they're on.",
+   "minutes": 3,
    "unit": "point",
    "steps": [
     {
-     "type": "card",
-     "title": "What is it? なんですか",
-     "body": "なん means “what”.",
-     "show": [
+     "type": "scene",
+     "place": "At a bakery",
+     "lines": [
       {
-       "jp": "それ、なんですか。",
-       "r": "sore, nan desu ka.",
-       "en": "What's that?"
-      }
-     ],
-     "say": "それ、なんですか。"
-    },
-    {
-     "type": "card",
-     "title": "Point and ask",
-     "body": "No need to know the name. Works in every shop.",
-     "show": [
+       "who": "You",
+       "jp": "すみません、それ、なんですか。",
+       "r": "sumimasen, sore, nan desu ka.",
+       "en": "Excuse me, what's that?"
+      },
       {
-       "jp": "これ、ください。",
-       "r": "kore, kudasai.",
-       "en": "This one, please."
+       "who": "Staff",
+       "jp": "これですか。メロンパンです。",
+       "r": "kore desu ka. meronpan desu.",
+       "en": "This? It's melon bread."
+      },
+      {
+       "who": "You",
+       "jp": "じゃあ、それ、ください。",
+       "r": "jaa, sore, kudasai.",
+       "en": "Then I'll have that, please."
       }
      ]
     },
     {
-     "type": "build",
-     "prompt": "Ask what that thing over there is.",
-     "tiles": [
+     "type": "card",
+     "title": "これ: near me",
+     "zones": [
       {
-       "jp": "か",
-       "r": "ka"
+       "word": "これ",
+       "r": "kore",
+       "where": "near me"
       },
       {
-       "jp": "あれ",
-       "r": "are"
+       "word": "それ",
+       "r": "sore",
+       "where": "near you"
       },
       {
-       "jp": "これ",
-       "r": "kore"
-      },
-      {
-       "jp": "です",
-       "r": "desu"
-      },
-      {
-       "jp": "なん",
-       "r": "nan"
+       "word": "あれ",
+       "r": "are",
+       "where": "over there"
       }
      ],
-     "answer": [
-      "あれ",
-      "なん",
-      "です",
-      "か"
+     "focus": 0,
+     "body": "Anything in your own space: in your hand, on your desk, on your plate."
+    },
+    {
+     "type": "card",
+     "title": "それ: near you",
+     "zones": [
+      {
+       "word": "これ",
+       "r": "kore",
+       "where": "near me"
+      },
+      {
+       "word": "それ",
+       "r": "sore",
+       "where": "near you"
+      },
+      {
+       "word": "あれ",
+       "r": "are",
+       "where": "over there"
+      }
      ],
-     "full": {
-      "jp": "あれ、なんですか。",
-      "r": "are, nan desu ka.",
-      "en": "What's that over there?"
+     "focus": 1,
+     "body": "Anything in the other person's space, even if they are standing right next to you."
+    },
+    {
+     "type": "card",
+     "title": "あれ: far from us both",
+     "zones": [
+      {
+       "word": "これ",
+       "r": "kore",
+       "where": "near me"
+      },
+      {
+       "word": "それ",
+       "r": "sore",
+       "where": "near you"
+      },
+      {
+       "word": "あれ",
+       "r": "are",
+       "where": "over there"
+      }
+     ],
+     "focus": 2,
+     "body": "Anything in neither space: across the room, across the street, in the sky."
+    },
+    {
+     "type": "card",
+     "title": "Whose side is it on?",
+     "tag": "diff",
+     "diff": {
+      "english": "“This” and “that” are about distance from me.",
+      "japanese": "これ・それ・あれ are about territory: mine, yours, or nobody's. The same bread is それ to you and これ to the clerk holding it."
+     }
+    },
+    {
+     "type": "card",
+     "title": "The clerk holds the bread",
+     "check": {
+      "prompt": "You ask about it with…",
+      "choices": [
+       {
+        "jp": "これ",
+        "r": "kore"
+       },
+       {
+        "jp": "それ",
+        "r": "sore"
+       },
+       {
+        "jp": "あれ",
+        "r": "are"
+       }
+      ],
+      "answer": 1,
+      "explain": "It's on the clerk's side: それ."
+     }
+    },
+    {
+     "type": "card",
+     "title": "A sign across the street",
+     "check": {
+      "prompt": "You point at it with…",
+      "choices": [
+       {
+        "jp": "これ",
+        "r": "kore"
+       },
+       {
+        "jp": "それ",
+        "r": "sore"
+       },
+       {
+        "jp": "あれ",
+        "r": "are"
+       }
+      ],
+      "answer": 2,
+      "explain": "Away from both of you: あれ."
+     }
+    },
+    {
+     "type": "card",
+     "title": "A cake in your hand",
+     "check": {
+      "prompt": "You say…",
+      "choices": [
+       {
+        "jp": "これ",
+        "r": "kore"
+       },
+       {
+        "jp": "それ",
+        "r": "sore"
+       },
+       {
+        "jp": "あれ",
+        "r": "are"
+       }
+      ],
+      "answer": 0,
+      "explain": "Your side: これ."
      }
     },
     {
@@ -15412,6 +15655,216 @@
      "type": "wrap",
      "canSay": [
       {
+       "jp": "これ",
+       "r": "kore",
+       "en": "this (near me)"
+      },
+      {
+       "jp": "それ",
+       "r": "sore",
+       "en": "that (near you)"
+      },
+      {
+       "jp": "あれ",
+       "r": "are",
+       "en": "that over there"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ko-nan",
+   "title": "What is it?",
+   "goal": "Ask what something is.",
+   "minutes": 2,
+   "unit": "point",
+   "steps": [
+    {
+     "type": "card",
+     "title": "What is it? なんですか",
+     "body": "なん means “what”.",
+     "show": [
+      {
+       "jp": "それ、なんですか。",
+       "r": "sore, nan desu ka.",
+       "en": "What's that?"
+      }
+     ],
+     "say": "それ、なんですか。"
+    },
+    {
+     "type": "card",
+     "title": "Point and ask",
+     "body": "No need to know the name. Works in every shop.",
+     "show": [
+      {
+       "jp": "これ、ください。",
+       "r": "kore, kudasai.",
+       "en": "This one, please."
+      }
+     ]
+    },
+    {
+     "type": "build",
+     "prompt": "Ask what that thing over there is.",
+     "tiles": [
+      {
+       "jp": "か",
+       "r": "ka"
+      },
+      {
+       "jp": "あれ",
+       "r": "are"
+      },
+      {
+       "jp": "これ",
+       "r": "kore"
+      },
+      {
+       "jp": "です",
+       "r": "desu"
+      },
+      {
+       "jp": "なん",
+       "r": "nan"
+      }
+     ],
+     "answer": [
+      "あれ",
+      "なん",
+      "です",
+      "か"
+     ],
+     "full": {
+      "jp": "あれ、なんですか。",
+      "r": "are, nan desu ka.",
+      "en": "What's that over there?"
+     }
+    },
+    {
+     "type": "write",
+     "kana": "る",
+     "r": "ru",
+     "tip": "One stroke: a zigzag at the top, then round with a small loop at the end. ろ has no loop.",
+     "strokes": [
+      {
+       "d": "M34.31,20.38c1.75,1.25,4.62,2.62,8.5,1.5c3.88-1.12,9.62-2.5,15.62-4.62c6-2.12,7.5-0.12,4.38,4.25c-3.12,4.37-18.89,24.62-27.75,34c-8.5,9-13.09,11.89,0.75,3.25c15.62-9.75,43-10.88,43,13.38c0,22.5-40.88,24.5-40.88,12.62c0-11.25,18.12-8.75,24.38-0.38",
+       "p": [
+        [
+         34.3,
+         20.4
+        ],
+        [
+         44.4,
+         21.4
+        ],
+        [
+         54.5,
+         18.6
+        ],
+        [
+         64.3,
+         17.5
+        ],
+        [
+         59.1,
+         26.4
+        ],
+        [
+         52.6,
+         34.7
+        ],
+        [
+         45.9,
+         43.0
+        ],
+        [
+         39.1,
+         51.0
+        ],
+        [
+         31.9,
+         58.8
+        ],
+        [
+         30.0,
+         62.3
+        ],
+        [
+         39.1,
+         56.9
+        ],
+        [
+         49.0,
+         53.4
+        ],
+        [
+         59.5,
+         52.3
+        ],
+        [
+         69.7,
+         54.9
+        ],
+        [
+         76.8,
+         62.4
+        ],
+        [
+         78.8,
+         72.7
+        ],
+        [
+         75.2,
+         82.4
+        ],
+        [
+         66.8,
+         88.7
+        ],
+        [
+         56.7,
+         91.6
+        ],
+        [
+         46.2,
+         91.4
+        ],
+        [
+         38.1,
+         85.6
+        ],
+        [
+         43.3,
+         77.7
+        ],
+        [
+         53.7,
+         78.5
+        ],
+        [
+         62.3,
+         84.4
+        ]
+       ],
+       "n": [
+        28.9,
+        18.6
+       ]
+      }
+     ],
+     "word": {
+      "jp": "るす",
+      "r": "rusu",
+      "en": "not at home"
+     },
+     "lead": "る starts"
+    },
+    {
+     "type": "wrap",
+     "canSay": [
+      {
        "jp": "それ、なんですか。",
        "r": "sore, nan desu ka.",
        "en": "What's that?"
@@ -15556,195 +16009,6 @@
       "jp": "わたしのかさです。",
       "r": "watashi no kasa desu.",
       "en": "It's my umbrella."
-     }
-    },
-    {
-     "type": "write",
-     "kana": "る",
-     "r": "ru",
-     "tip": "One stroke: a zigzag at the top, then round with a small loop at the end. ろ has no loop.",
-     "strokes": [
-      {
-       "d": "M34.31,20.38c1.75,1.25,4.62,2.62,8.5,1.5c3.88-1.12,9.62-2.5,15.62-4.62c6-2.12,7.5-0.12,4.38,4.25c-3.12,4.37-18.89,24.62-27.75,34c-8.5,9-13.09,11.89,0.75,3.25c15.62-9.75,43-10.88,43,13.38c0,22.5-40.88,24.5-40.88,12.62c0-11.25,18.12-8.75,24.38-0.38",
-       "p": [
-        [
-         34.3,
-         20.4
-        ],
-        [
-         44.4,
-         21.4
-        ],
-        [
-         54.5,
-         18.6
-        ],
-        [
-         64.3,
-         17.5
-        ],
-        [
-         59.1,
-         26.4
-        ],
-        [
-         52.6,
-         34.7
-        ],
-        [
-         45.9,
-         43.0
-        ],
-        [
-         39.1,
-         51.0
-        ],
-        [
-         31.9,
-         58.8
-        ],
-        [
-         30.0,
-         62.3
-        ],
-        [
-         39.1,
-         56.9
-        ],
-        [
-         49.0,
-         53.4
-        ],
-        [
-         59.5,
-         52.3
-        ],
-        [
-         69.7,
-         54.9
-        ],
-        [
-         76.8,
-         62.4
-        ],
-        [
-         78.8,
-         72.7
-        ],
-        [
-         75.2,
-         82.4
-        ],
-        [
-         66.8,
-         88.7
-        ],
-        [
-         56.7,
-         91.6
-        ],
-        [
-         46.2,
-         91.4
-        ],
-        [
-         38.1,
-         85.6
-        ],
-        [
-         43.3,
-         77.7
-        ],
-        [
-         53.7,
-         78.5
-        ],
-        [
-         62.3,
-         84.4
-        ]
-       ],
-       "n": [
-        28.9,
-        18.6
-       ]
-      }
-     ],
-     "word": {
-      "jp": "るす",
-      "r": "rusu",
-      "en": "not at home"
-     },
-     "lead": "る starts"
-    },
-    {
-     "type": "wrap",
-     "canSay": [
-      {
-       "jp": "わたしのかさ",
-       "r": "watashi no kasa",
-       "en": "my umbrella"
-      },
-      {
-       "jp": "キムさんのかさ",
-       "r": "kimu-san no kasa",
-       "en": "Kim's umbrella"
-      },
-      {
-       "jp": "だれのかさ",
-       "r": "dare no kasa",
-       "en": "whose umbrella"
-      },
-      {
-       "jp": "わたしのです。",
-       "r": "watashi no desu.",
-       "en": "It's mine."
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "no-link",
-   "title": "の links nouns",
-   "goal": "Describe one noun with another.",
-   "minutes": 2,
-   "unit": "whose",
-   "steps": [
-    {
-     "type": "card",
-     "title": "の links two nouns",
-     "body": "Not only owning: the first noun describes the second.",
-     "show": [
-      {
-       "jp": "にほんのビール",
-       "r": "nihon no biiru",
-       "en": "Japanese beer"
-      },
-      {
-       "jp": "コーヒーのケーキ",
-       "r": "koohii no keeki",
-       "en": "coffee cake"
-      }
-     ]
-    },
-    {
-     "type": "card",
-     "title": "Which one?",
-     "check": {
-      "prompt": "“Japanese beer” is…",
-      "choices": [
-       {
-        "jp": "にほんのビール",
-        "r": "nihon no biiru"
-       },
-       {
-        "jp": "ビールのにほん",
-        "r": "biiru no nihon"
-       }
-      ],
-      "answer": 0,
-      "explain": "The describing word comes first."
      }
     },
     {
@@ -15975,6 +16239,42 @@
      "type": "wrap",
      "canSay": [
       {
+       "jp": "わたしのかさ",
+       "r": "watashi no kasa",
+       "en": "my umbrella"
+      },
+      {
+       "jp": "キムさんのかさ",
+       "r": "kimu-san no kasa",
+       "en": "Kim's umbrella"
+      },
+      {
+       "jp": "だれのかさ",
+       "r": "dare no kasa",
+       "en": "whose umbrella"
+      },
+      {
+       "jp": "わたしのです。",
+       "r": "watashi no desu.",
+       "en": "It's mine."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "no-link",
+   "title": "の links nouns",
+   "goal": "Describe one noun with another.",
+   "minutes": 2,
+   "unit": "whose",
+   "steps": [
+    {
+     "type": "card",
+     "title": "の links two nouns",
+     "body": "Not only owning: the first noun describes the second.",
+     "show": [
+      {
        "jp": "にほんのビール",
        "r": "nihon no biiru",
        "en": "Japanese beer"
@@ -15985,42 +16285,24 @@
        "en": "coffee cake"
       }
      ]
-    }
-   ]
-  },
-  {
-   "id": "no-you",
-   "title": "Names, not “you”",
-   "goal": "Talk to someone without あなた.",
-   "minutes": 2,
-   "unit": "whose",
-   "steps": [
-    {
-     "type": "card",
-     "title": "Names, not “you”",
-     "tag": "diff",
-     "diff": {
-      "english": "“You” works for everyone, all the time.",
-      "japanese": "あなた can sound cold or even rude. People use the name with さん, or leave the person out entirely."
-     }
     },
     {
      "type": "card",
-     "title": "Which is natural?",
+     "title": "Which one?",
      "check": {
-      "prompt": "Asking Kim if it's Kim's umbrella:",
+      "prompt": "“Japanese beer” is…",
       "choices": [
        {
-        "jp": "キムさんのかさですか。",
-        "r": "kimu-san no kasa desu ka."
+        "jp": "にほんのビール",
+        "r": "nihon no biiru"
        },
        {
-        "jp": "あなたのかさですか。",
-        "r": "anata no kasa desu ka."
+        "jp": "ビールのにほん",
+        "r": "biiru no nihon"
        }
       ],
       "answer": 0,
-      "explain": "Use the name with さん."
+      "explain": "The describing word comes first."
      }
     },
     {
@@ -16144,176 +16426,54 @@
     },
     {
      "type": "wrap",
-     "canSay": [],
-     "name": {
-      "jp": "の",
-      "r": "no",
-      "en": "the linking particle",
-      "body": "One little word for “'s”, “of” and “from”: A の B, where A tells you which B."
-     }
+     "canSay": [
+      {
+       "jp": "にほんのビール",
+       "r": "nihon no biiru",
+       "en": "Japanese beer"
+      },
+      {
+       "jp": "コーヒーのケーキ",
+       "r": "koohii no keeki",
+       "en": "coffee cake"
+      }
+     ]
     }
    ]
   },
   {
-   "id": "mo-mo",
-   "title": "Word + も",
-   "goal": "Say “too”.",
+   "id": "no-you",
+   "title": "Names, not “you”",
+   "goal": "Talk to someone without あなた.",
    "minutes": 2,
    "unit": "whose",
    "steps": [
     {
-     "type": "scene",
-     "place": "Ordering with a friend",
-     "lines": [
-      {
-       "who": "Aki",
-       "jp": "コーヒー、ください。",
-       "r": "koohii, kudasai.",
-       "en": "A coffee, please."
-      },
-      {
-       "who": "You",
-       "jp": "わたしも！",
-       "r": "watashi mo!",
-       "en": "Me too!"
-      },
-      {
-       "who": "Aki",
-       "jp": "あと、ケーキも。",
-       "r": "ato, keeki mo.",
-       "en": "And cake too."
-      }
-     ]
+     "type": "card",
+     "title": "Names, not “you”",
+     "tag": "diff",
+     "diff": {
+      "english": "“You” works for everyone, all the time.",
+      "japanese": "あなた can sound cold or even rude. People use the name with さん, or leave the person out entirely."
+     }
     },
     {
      "type": "card",
-     "title": "Word + も = that too",
-     "body": "Put も right after the word it adds.",
-     "show": [
-      {
-       "jp": "わたしも。",
-       "r": "watashi mo.",
-       "en": "Me too."
-      }
-     ],
-     "say": "わたしも。"
-    },
-    {
-     "type": "card",
-     "title": "Same shape: cake too",
-     "show": [
-      {
-       "jp": "ケーキもください。",
-       "r": "keeki mo kudasai.",
-       "en": "Cake too, please."
-      }
-     ]
-    },
-    {
-     "type": "card",
-     "title": "Same shape: this too",
-     "show": [
-      {
-       "jp": "これもください。",
-       "r": "kore mo kudasai.",
-       "en": "This one too, please."
-      }
-     ],
+     "title": "Which is natural?",
      "check": {
-      "prompt": "Listen. What did they say?",
+      "prompt": "Asking Kim if it's Kim's umbrella:",
       "choices": [
        {
-        "en": "This one too, please."
+        "jp": "キムさんのかさですか。",
+        "r": "kimu-san no kasa desu ka."
        },
        {
-        "en": "This one, please."
-       },
-       {
-        "en": "What is this?"
+        "jp": "あなたのかさですか。",
+        "r": "anata no kasa desu ka."
        }
       ],
       "answer": 0,
-      "explain": "も after これ: this one too.",
-      "play": "これもください。"
-     }
-    },
-    {
-     "type": "card",
-     "title": "Same shape: student too",
-     "show": [
-      {
-       "jp": "わたしもがくせいです。",
-       "r": "watashi mo gakusee desu.",
-       "en": "I'm a student too."
-      }
-     ]
-    },
-    {
-     "type": "card",
-     "title": "Little words go after",
-     "tag": "diff",
-     "diff": {
-      "english": "Small linking words go in front: “to Tokyo”, “of Japan”.",
-      "japanese": "They go after the word they belong to: わたしも, わたしの. These after-words are particles, and they do most of the work in Japanese grammar."
-     },
-     "order": {
-      "en": [
-       [
-        "of",
-        1
-       ],
-       [
-        "Japan",
-        0
-       ]
-      ],
-      "jp": [
-       [
-        "にほん",
-        0
-       ],
-       [
-        "の",
-        1
-       ]
-      ]
-     }
-    },
-    {
-     "type": "build",
-     "prompt": "Say: I'm an engineer too.",
-     "tiles": [
-      {
-       "jp": "エンジニア",
-       "r": "enjinia"
-      },
-      {
-       "jp": "の",
-       "r": "no"
-      },
-      {
-       "jp": "わたし",
-       "r": "watashi"
-      },
-      {
-       "jp": "です",
-       "r": "desu"
-      },
-      {
-       "jp": "も",
-       "r": "mo"
-      }
-     ],
-     "answer": [
-      "わたし",
-      "も",
-      "エンジニア",
-      "です"
-     ],
-     "full": {
-      "jp": "わたしもエンジニアです。",
-      "r": "watashi mo enjinia desu.",
-      "en": "I'm an engineer too."
+      "explain": "Use the name with さん."
      }
     },
     {
@@ -16542,138 +16702,177 @@
     },
     {
      "type": "wrap",
-     "canSay": [
-      {
-       "jp": "わたしも。",
-       "r": "watashi mo.",
-       "en": "Me too."
-      },
-      {
-       "jp": "ケーキもください。",
-       "r": "keeki mo kudasai.",
-       "en": "Cake too, please."
-      },
-      {
-       "jp": "これもください。",
-       "r": "kore mo kudasai.",
-       "en": "This one too, please."
-      },
-      {
-       "jp": "わたしもがくせいです。",
-       "r": "watashi mo gakusee desu.",
-       "en": "I'm a student too."
-      }
-     ],
+     "canSay": [],
      "name": {
-      "jp": "も",
-      "r": "mo",
-      "en": "“too / also”",
-      "body": "A particle, like の and か. Particles are the glue of Japanese."
+      "jp": "の",
+      "r": "no",
+      "en": "the linking particle",
+      "body": "One little word for “'s”, “of” and “from”: A の B, where A tells you which B."
      }
     }
    ]
   },
   {
-   "id": "i-ikura",
-   "title": "いくらですか",
-   "goal": "Ask the price.",
+   "id": "mo-mo",
+   "title": "Word + も",
+   "goal": "Say “too”.",
    "minutes": 2,
-   "unit": "price",
+   "unit": "whose",
    "steps": [
     {
      "type": "scene",
-     "place": "A market stall",
+     "place": "Ordering with a friend",
      "lines": [
       {
-       "who": "You",
-       "jp": "すみません、これ、いくらですか。",
-       "r": "sumimasen, kore, ikura desu ka.",
-       "en": "Excuse me, how much is this?"
-      },
-      {
-       "who": "Staff",
-       "jp": "ひゃくえんです。",
-       "r": "hyaku en desu.",
-       "en": "It's 100 yen."
+       "who": "Aki",
+       "jp": "コーヒー、ください。",
+       "r": "koohii, kudasai.",
+       "en": "A coffee, please."
       },
       {
        "who": "You",
-       "jp": "じゃあ、これ、ください。",
-       "r": "jaa, kore, kudasai.",
-       "en": "Then I'll take this, please."
+       "jp": "わたしも！",
+       "r": "watashi mo!",
+       "en": "Me too!"
+      },
+      {
+       "who": "Aki",
+       "jp": "あと、ケーキも。",
+       "r": "ato, keeki mo.",
+       "en": "And cake too."
       }
      ]
     },
     {
      "type": "card",
-     "title": "いくらですか = how much?",
-     "body": "Point with これ, then ask.",
+     "title": "Word + も = that too",
+     "body": "Put も right after the word it adds.",
      "show": [
       {
-       "jp": "これ、いくらですか。",
-       "r": "kore, ikura desu ka.",
-       "en": "How much is this?"
+       "jp": "わたしも。",
+       "r": "watashi mo.",
+       "en": "Me too."
       }
      ],
-     "say": "これ、いくらですか。"
+     "say": "わたしも。"
+    },
+    {
+     "type": "card",
+     "title": "Same shape: cake too",
+     "show": [
+      {
+       "jp": "ケーキもください。",
+       "r": "keeki mo kudasai.",
+       "en": "Cake too, please."
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Same shape: this too",
+     "show": [
+      {
+       "jp": "これもください。",
+       "r": "kore mo kudasai.",
+       "en": "This one too, please."
+      }
+     ],
+     "check": {
+      "prompt": "Listen. What did they say?",
+      "choices": [
+       {
+        "en": "This one too, please."
+       },
+       {
+        "en": "This one, please."
+       },
+       {
+        "en": "What is this?"
+       }
+      ],
+      "answer": 0,
+      "explain": "も after これ: this one too.",
+      "play": "これもください。"
+     }
+    },
+    {
+     "type": "card",
+     "title": "Same shape: student too",
+     "show": [
+      {
+       "jp": "わたしもがくせいです。",
+       "r": "watashi mo gakusee desu.",
+       "en": "I'm a student too."
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Little words go after",
+     "tag": "diff",
+     "diff": {
+      "english": "Small linking words go in front: “to Tokyo”, “of Japan”.",
+      "japanese": "They go after the word they belong to: わたしも, わたしの. These after-words are particles, and they do most of the work in Japanese grammar."
+     },
+     "order": {
+      "en": [
+       [
+        "of",
+        1
+       ],
+       [
+        "Japan",
+        0
+       ]
+      ],
+      "jp": [
+       [
+        "にほん",
+        0
+       ],
+       [
+        "の",
+        1
+       ]
+      ]
+     }
     },
     {
      "type": "build",
-     "prompt": "Ask how much this is.",
+     "prompt": "Say: I'm an engineer too.",
      "tiles": [
       {
-       "jp": "なん",
-       "r": "nan"
+       "jp": "エンジニア",
+       "r": "enjinia"
       },
       {
-       "jp": "か",
-       "r": "ka"
+       "jp": "の",
+       "r": "no"
       },
       {
-       "jp": "いくら",
-       "r": "ikura"
-      },
-      {
-       "jp": "これ",
-       "r": "kore"
+       "jp": "わたし",
+       "r": "watashi"
       },
       {
        "jp": "です",
        "r": "desu"
+      },
+      {
+       "jp": "も",
+       "r": "mo"
       }
      ],
      "answer": [
-      "これ",
-      "いくら",
-      "です",
-      "か"
+      "わたし",
+      "も",
+      "エンジニア",
+      "です"
      ],
      "full": {
-      "jp": "これ、いくらですか。",
-      "r": "kore, ikura desu ka.",
-      "en": "How much is this?"
-     },
-     "alts": [
-      {
-       "a": [
-        "これ",
-        "いくら",
-        "なん",
-        "です",
-        "か"
-       ],
-       "note": "いくらなんですか works too. The なん (from のです) makes it softer, like “so how much is it?”"
-      },
-      {
-       "a": [
-        "いくら",
-        "です",
-        "か",
-        "これ"
-       ],
-       "note": "いくらですか、これ works too in speech: the thing you're pointing at can come last, as an afterthought."
-      }
-     ]
+      "jp": "わたしもエンジニアです。",
+      "r": "watashi mo enjinia desu.",
+      "en": "I'm an engineer too."
+     }
     },
     {
      "type": "write",
@@ -17008,122 +17207,136 @@
      "type": "wrap",
      "canSay": [
       {
-       "jp": "これ、いくらですか。",
-       "r": "kore, ikura desu ka.",
-       "en": "How much is this?"
+       "jp": "わたしも。",
+       "r": "watashi mo.",
+       "en": "Me too."
+      },
+      {
+       "jp": "ケーキもください。",
+       "r": "keeki mo kudasai.",
+       "en": "Cake too, please."
+      },
+      {
+       "jp": "これもください。",
+       "r": "kore mo kudasai.",
+       "en": "This one too, please."
+      },
+      {
+       "jp": "わたしもがくせいです。",
+       "r": "watashi mo gakusee desu.",
+       "en": "I'm a student too."
       }
-     ]
+     ],
+     "name": {
+      "jp": "も",
+      "r": "mo",
+      "en": "“too / also”",
+      "body": "A particle, like の and か. Particles are the glue of Japanese."
+     }
     }
    ]
   },
   {
-   "id": "i-ten",
-   "title": "1 to 10",
-   "goal": "Count from 1 to 10.",
+   "id": "i-ikura",
+   "title": "いくらですか",
+   "goal": "Ask the price.",
    "minutes": 2,
    "unit": "price",
    "steps": [
     {
-     "type": "card",
-     "title": "1 to 5",
-     "show": [
+     "type": "scene",
+     "place": "A market stall",
+     "lines": [
       {
-       "jp": "いち",
-       "r": "ichi",
-       "en": "1"
+       "who": "You",
+       "jp": "すみません、これ、いくらですか。",
+       "r": "sumimasen, kore, ikura desu ka.",
+       "en": "Excuse me, how much is this?"
       },
       {
-       "jp": "に",
-       "r": "ni",
-       "en": "2"
+       "who": "Staff",
+       "jp": "ひゃくえんです。",
+       "r": "hyaku en desu.",
+       "en": "It's 100 yen."
       },
       {
-       "jp": "さん",
-       "r": "san",
-       "en": "3"
-      },
-      {
-       "jp": "よん",
-       "r": "yon",
-       "en": "4"
-      },
-      {
-       "jp": "ご",
-       "r": "go",
-       "en": "5"
+       "who": "You",
+       "jp": "じゃあ、これ、ください。",
+       "r": "jaa, kore, kudasai.",
+       "en": "Then I'll take this, please."
       }
-     ],
-     "check": {
-      "prompt": "Listen. Which number?",
-      "choices": [
-       {
-        "en": "3"
-       },
-       {
-        "en": "4"
-       },
-       {
-        "en": "5"
-       }
-      ],
-      "answer": 0,
-      "explain": "さん: 3.",
-      "play": "さん"
-     }
+     ]
     },
     {
      "type": "card",
-     "title": "6 to 10",
+     "title": "いくらですか = how much?",
+     "body": "Point with これ, then ask.",
      "show": [
       {
-       "jp": "ろく",
-       "r": "roku",
-       "en": "6"
-      },
-      {
-       "jp": "なな",
-       "r": "nana",
-       "en": "7"
-      },
-      {
-       "jp": "はち",
-       "r": "hachi",
-       "en": "8"
-      },
-      {
-       "jp": "きゅう",
-       "r": "kyuu",
-       "en": "9"
-      },
-      {
-       "jp": "じゅう",
-       "r": "juu",
-       "en": "10"
+       "jp": "これ、いくらですか。",
+       "r": "kore, ikura desu ka.",
+       "en": "How much is this?"
       }
      ],
-     "check": {
-      "prompt": "Listen. Which number?",
-      "choices": [
-       {
-        "en": "8"
-       },
-       {
-        "en": "6"
-       },
-       {
-        "en": "9"
-       }
-      ],
-      "answer": 0,
-      "explain": "はち: 8.",
-      "play": "はち"
-     }
+     "say": "これ、いくらですか。"
     },
     {
-     "type": "card",
-     "title": "4 and 7 have two names",
-     "tag": "why",
-     "body": "4 is し or よん, and 7 is しち or なな. し sounds like the word for death, and し and しち are easy to mix up, so in prices people say よん and なな."
+     "type": "build",
+     "prompt": "Ask how much this is.",
+     "tiles": [
+      {
+       "jp": "なん",
+       "r": "nan"
+      },
+      {
+       "jp": "か",
+       "r": "ka"
+      },
+      {
+       "jp": "いくら",
+       "r": "ikura"
+      },
+      {
+       "jp": "これ",
+       "r": "kore"
+      },
+      {
+       "jp": "です",
+       "r": "desu"
+      }
+     ],
+     "answer": [
+      "これ",
+      "いくら",
+      "です",
+      "か"
+     ],
+     "full": {
+      "jp": "これ、いくらですか。",
+      "r": "kore, ikura desu ka.",
+      "en": "How much is this?"
+     },
+     "alts": [
+      {
+       "a": [
+        "これ",
+        "いくら",
+        "なん",
+        "です",
+        "か"
+       ],
+       "note": "いくらなんですか works too. The なん (from のです) makes it softer, like “so how much is it?”"
+      },
+      {
+       "a": [
+        "いくら",
+        "です",
+        "か",
+        "これ"
+       ],
+       "note": "いくらですか、これ works too in speech: the thing you're pointing at can come last, as an afterthought."
+      }
+     ]
     },
     {
      "type": "write",
@@ -17248,6 +17461,127 @@
      "type": "wrap",
      "canSay": [
       {
+       "jp": "これ、いくらですか。",
+       "r": "kore, ikura desu ka.",
+       "en": "How much is this?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "i-ten",
+   "title": "1 to 10",
+   "goal": "Count from 1 to 10.",
+   "minutes": 1,
+   "unit": "price",
+   "steps": [
+    {
+     "type": "card",
+     "title": "1 to 5",
+     "show": [
+      {
+       "jp": "いち",
+       "r": "ichi",
+       "en": "1"
+      },
+      {
+       "jp": "に",
+       "r": "ni",
+       "en": "2"
+      },
+      {
+       "jp": "さん",
+       "r": "san",
+       "en": "3"
+      },
+      {
+       "jp": "よん",
+       "r": "yon",
+       "en": "4"
+      },
+      {
+       "jp": "ご",
+       "r": "go",
+       "en": "5"
+      }
+     ],
+     "check": {
+      "prompt": "Listen. Which number?",
+      "choices": [
+       {
+        "en": "3"
+       },
+       {
+        "en": "4"
+       },
+       {
+        "en": "5"
+       }
+      ],
+      "answer": 0,
+      "explain": "さん: 3.",
+      "play": "さん"
+     }
+    },
+    {
+     "type": "card",
+     "title": "6 to 10",
+     "show": [
+      {
+       "jp": "ろく",
+       "r": "roku",
+       "en": "6"
+      },
+      {
+       "jp": "なな",
+       "r": "nana",
+       "en": "7"
+      },
+      {
+       "jp": "はち",
+       "r": "hachi",
+       "en": "8"
+      },
+      {
+       "jp": "きゅう",
+       "r": "kyuu",
+       "en": "9"
+      },
+      {
+       "jp": "じゅう",
+       "r": "juu",
+       "en": "10"
+      }
+     ],
+     "check": {
+      "prompt": "Listen. Which number?",
+      "choices": [
+       {
+        "en": "8"
+       },
+       {
+        "en": "6"
+       },
+       {
+        "en": "9"
+       }
+      ],
+      "answer": 0,
+      "explain": "はち: 8.",
+      "play": "はち"
+     }
+    },
+    {
+     "type": "card",
+     "title": "4 and 7 have two names",
+     "tag": "why",
+     "body": "4 is し or よん, and 7 is しち or なな. し sounds like the word for death, and し and しち are easy to mix up, so in prices people say よん and なな."
+    },
+    {
+     "type": "wrap",
+     "canSay": [
+      {
        "jp": "いち",
        "r": "ichi",
        "en": "1"
@@ -17360,6 +17694,35 @@
      }
     },
     {
+     "type": "card",
+     "title": "At the register",
+     "body": "Hear the price, then put the money in the tray and pay.",
+     "register": {
+      "rounds": [
+       {
+        "yen": 100,
+        "say": "ひゃくえんです。",
+        "r": "hyaku en desu."
+       },
+       {
+        "yen": 120,
+        "say": "ひゃくにじゅうえんです。",
+        "r": "hyaku nijuu en desu."
+       },
+       {
+        "yen": 350,
+        "say": "さんびゃくごじゅうえんです。",
+        "r": "sanbyaku gojuu en desu."
+       },
+       {
+        "yen": 680,
+        "say": "ろっぴゃくはちじゅうえんです。",
+        "r": "roppyaku hachijuu en desu."
+       }
+      ]
+     }
+    },
+    {
      "type": "wrap",
      "canSay": [
       {
@@ -17441,6 +17804,30 @@
      "diff": {
       "english": "Big numbers go in thousands: ten thousand, a hundred thousand.",
       "japanese": "There's a word for 10,000: まん. ¥10,000 is いちまんえん, ¥100,000 is じゅうまんえん."
+     }
+    },
+    {
+     "type": "card",
+     "title": "A bigger bill",
+     "body": "Now with せん. Listen for the thousands first.",
+     "register": {
+      "rounds": [
+       {
+        "yen": 1200,
+        "say": "せんにひゃくえんです。",
+        "r": "sen nihyaku en desu."
+       },
+       {
+        "yen": 1580,
+        "say": "せんごひゃくはちじゅうえんです。",
+        "r": "sen gohyaku hachijuu en desu."
+       },
+       {
+        "yen": 3000,
+        "say": "さんぜんえんです。",
+        "r": "sanzen en desu."
+       }
+      ]
      }
     },
     {

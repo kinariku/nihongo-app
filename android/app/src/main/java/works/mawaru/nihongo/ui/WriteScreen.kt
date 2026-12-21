@@ -300,7 +300,7 @@ internal fun WriteView(step: LessonStep.Write, audio: LessonAudio, player: Playe
 }
 
 @Composable
-private fun SmallPill(text: String, primary: Boolean, onClick: () -> Unit) {
+internal fun SmallPill(text: String, primary: Boolean, onClick: () -> Unit) {
     Text(
         text,
         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),

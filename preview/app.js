@@ -15,6 +15,69 @@ const st2=(jp,size)=>`<button class="stx" data-say="${esc(jp)}"><span class="jp"
 const pb=(t,big)=>`<button class="play${big?' big':''}" data-say="${esc(t)}" aria-label="Play">${PLAY}</button>`;
 const exRow=x=>`<div class="row"><div class="ex">${st2(x.jp)}<span class="r">${esc(x.r)}</span>${x.en?`<span class="en">${esc(x.en)}</span>`:''}</div></div>`;
 const KIND={scene:'Scene',point:'Notice',why:'How it works',diff:'Not like English',card:'Learn',say:'Say it',pick:'Try it',build:'Build it',wrap:'You can now say'};
+// ===== 触って試す画面：メトロノーム（拍を叩く）・ピッチをなぞる・レジで払う =====
+let AC=null;const actx=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(_){}return AC};
+function click(at,hi){const a=actx();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.frequency.value=hi?1320:880;g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(hi?.35:.22,at+.004);g.gain.exponentialRampToValueAtTime(0.0001,at+.07);o.connect(g).connect(a.destination);o.start(at);o.stop(at+.08)}
+// --- メトロノーム ---
+function tapHtml(t){const w=t.words[st.tw||0],r=st.tr||{},run=r.phase==='run',res=r.phase==='done';
+ const chips=t.words.length>1?`<div class="mtc">${t.words.map((x,i)=>`<button class="chip${i===(st.tw||0)?' on':''}" data-tw="${i}" ${run?'disabled':''}>${esc(x.label)}</button>`).join('')}</div>`:'';
+ const boxes=w.m.map(([k,rr,hl],i)=>{const hit=r.hits&&r.hits[i];return `<span class="bx mtx${k==='っ'?' tsu':hl?' hold':''}${res?(hit?' ok':' miss'):''}" data-mi="${i}"><b>${esc(k)}</b><i>${esc(rr)}</i></span>`}).join('');
+ const n=w.m.length,ok=r.hits?r.hits.filter(Boolean).length:0;
+ const msg=run?'Tap on every beat, the quiet ones too.':res?`${ok} of ${n} on the beat. ${w.note||''}`:`${n} beats. Press start, wait for two clicks, then tap along.`;
+ return `<div class="mt">${chips}<div class="mtrow"><svg viewBox="0 0 64 84" class="mtm" aria-hidden="true"><path d="M20 80h24l-6-62h-12z" class="mtbody"/><g class="mtarm" id="mtarm"><line x1="32" y1="72" x2="32" y2="10"/><circle cx="32" cy="26" r="4.5"/></g><circle cx="32" cy="72" r="3" class="mtpin"/></svg><div class="bxs mtbs">${boxes}</div></div>
+ <button class="mtpad${run?' run':''}" id="mtpad">${run?'Tap':res?'Again':'Start'}</button><div class="mtmsg${res&&ok===n?' good':''}">${res&&ok===n?'✓ ':''}${esc(msg)}</div>
+ <button class="stx mtsay" data-say="${esc(w.label)}"><span class="jp">${esc(w.label)}</span></button><span class="r mten">${esc(w.en)}</span></div>`}
+function tapBind(){const pad=document.getElementById('mtpad');if(!pad)return;const s=L[li].steps[si],t=s.tap;
+ pad.onpointerdown=e=>{e.preventDefault();const r=st.tr||{};
+  if(r.phase==='run'){r.taps.push(performance.now());pad.classList.remove('hit');void pad.offsetWidth;pad.classList.add('hit');return}
+  const w=t.words[st.tw||0],bpm=t.bpm||96,iv=60000/bpm,n=w.m.length,a=actx(),t0=performance.now()+250,at0=a?a.currentTime+.25:0;
+  st.tr={phase:'run',taps:[],t0,iv};render();
+  const arm=document.getElementById("mtarm"),boxes=[...document.querySelectorAll(".mtx")];arm&&arm.style.setProperty("--iv",iv+"ms");
+  for(let i=0;i<n+2;i++){const due=t0+i*iv;if(a)click(at0+i*iv/1000,i<2);
+   setTimeout(()=>{if(st.tr!==r2())return;arm&&(arm.style.transform=`rotate(${i%2?24:-24}deg)`);boxes.forEach(b=>b.classList.remove('on'));if(i>=2&&boxes[i-2])boxes[i-2].classList.add('on')},Math.max(0,due-performance.now()))}
+  const cur=st.tr;function r2(){return cur}
+  setTimeout(()=>{if(st.tr!==cur)return;const beats=[...Array(n)].map((_,i)=>t0+(i+2)*iv),used=new Set();
+   cur.hits=beats.map(b=>{let best=-1,bd=1e9;cur.taps.forEach((x,j)=>{const d=Math.abs(x-b);if(!used.has(j)&&d<bd){bd=d;best=j}});if(best>=0&&bd<=Math.min(180,iv*.4)){used.add(best);return true}return false});
+   cur.phase='done';render()},t0+(n+2)*iv-performance.now()+200)}}
+// --- ピッチをなぞる ---
+function traceSvg(tr){const n=tr.m.length,W=Math.max(220,n*40),cx=i=>34+(i+.5)*(W-34)/n,Y=[78,30],mine=st.th||[],ck=st.tck;
+ let g=`<rect x="34" y="12" width="${W-34}" height="42" rx="8" class="trhi"/><rect x="34" y="58" width="${W-34}" height="42" rx="8" class="trlo"/><text x="26" y="37" class="trax">high</text><text x="26" y="83" class="trax">low</text>`;
+ if(ck)g+=`<polyline class="trtarget" points="${tr.h.map((h,i)=>`${cx(i)},${Y[h]}`).join(' ')}"/>`;
+ const pts=mine.map((h,i)=>h==null?null:[cx(i),Y[h]]);let seg=[];const segs=[];pts.forEach(p=>{if(p)seg.push(p);else{if(seg.length)segs.push(seg);seg=[]}});if(seg.length)segs.push(seg);
+ g+=segs.map(sg=>`<polyline class="trmine" points="${sg.map(p=>p.join(',')).join(' ')}"/>`).join('');
+ g+=pts.map((p,i)=>p?`<circle cx="${p[0]}" cy="${p[1]}" r="5.5" class="trdot${ck?(mine[i]===tr.h[i]?' ok':' no'):''}"/>`:'').join('');
+ g+=tr.m.map(([k,r],i)=>`<text x="${cx(i)}" y="122" class="trk">${esc(k)}</text><text x="${cx(i)}" y="142" class="trr">${esc(r)}</text>`).join('');
+ return {g,W}}
+function traceHtml(tr){const {g,W}=traceSvg(tr),mine=st.th||[],full=tr.m.every((_,i)=>mine[i]!=null),ck=st.tck,ok=ck&&tr.h.every((h,i)=>mine[i]===h);
+ return `<div class="tr"><div class="trtop"><button class="stx" data-say="${esc(tr.label)}"><span class="jp" style="font-size:20px">${esc(tr.label)}</span></button><span class="r">${esc(tr.r)} · ${esc(tr.en)}</span></div>
+ <svg viewBox="0 0 ${W} 148" class="trs" id="trs">${g}</svg>
+ <div class="trmsg${ok?' good':''}">${ck?(ok?'✓ '+esc(tr.explain):esc(tr.explain)):full?'Done? Check it against the real melody.':'Listen, then drag your finger across the boxes: up for high, down for low.'}</div>
+ <div class="wact">${ck?'<button class="btn sec sm" data-trclear>Try again</button>':`<button class="btn sec sm" data-trclear>Clear</button><button class="btn sm" data-trcheck ${full?'':'disabled'}>Check</button>`}</div></div>`}
+function traceBind(){const sv=document.getElementById('trs');if(!sv)return;const tr=L[li].steps[si].trace,n=tr.m.length;
+ const at=e=>{const b=sv.getBoundingClientRect(),vb=sv.viewBox.baseVal,x=(e.clientX-b.left)/b.width*vb.width,y=(e.clientY-b.top)/b.height*vb.height;const cw=(vb.width-34)/n,fx=(x-34)/cw,i=Math.floor(fx),off=fx-i;if(i<0||i>=n||y<6||y>106||off<.2||off>.8)return;const h=y<56?1:0;st.th=st.th||[];if(st.th[i]!==h){st.th[i]=h;const {g}=traceSvg(tr);sv.innerHTML=g;const full=tr.m.every((_,k)=>st.th[k]!=null);const c=document.querySelector('[data-trcheck]');if(c)c.disabled=!full;const m=document.querySelector('.trmsg');if(m&&full)m.textContent='Done? Check it against the real melody.'}};
+ let down=false;sv.onpointerdown=e=>{if(st.tck)return;down=true;sv.setPointerCapture(e.pointerId);at(e)};sv.onpointermove=e=>{if(down)at(e)};sv.onpointerup=sv.onpointercancel=()=>{down=false}}
+// --- レジ ---
+const MONEY=[1000,500,100,50,10,5,1];
+function coin(v,sm){const big=v===1000;if(big)return `<span class="bill${sm?' sm':''}"><b>1000</b></span>`;return `<span class="coin c${v}${sm?' sm':''}"><b>${v}</b></span>`}
+function regHtml(rg){const k=Math.min(st.rk||0,rg.rounds.length-1),rd=rg.rounds[k],tray=st.tray||[],sum=tray.reduce((a,b)=>a+b,0),res=st.rres;
+ return `<div class="rg"><div class="rgtop"><span class="small">Customer ${k+1} of ${rg.rounds.length}</span><button class="rgplay" data-say="${esc(rd.say)}" aria-label="Hear the price">${PLAY}</button><span class="rghint">Tap to hear the price</span></div>
+ <div class="rgtray${res==='ok'?' ok':''}">${tray.length?tray.map((v,i)=>`<button class="rgt" data-rgout="${i}" ${res==='ok'?'disabled':''}>${coin(v,1)}</button>`).join(''):'<span class="rgempty">Your tray</span>'}</div>
+ <div class="rgpal">${MONEY.map(v=>`<button class="rgm" data-rgin="${v}" ${res==='ok'?'disabled':''}>${coin(v)}</button>`).join('')}</div>
+ ${res==='ok'?`<div class="fb good">✓ ${esc(rd.r)} · ${rd.yen.toLocaleString()} yen<br><span class="jp">${esc(rd.say)}</span></div><div class="wact">${k<rg.rounds.length-1?'<button class="btn sm" data-rgnext>Next customer</button>':'<button class="btn sec sm" data-rgagain>Play again</button>'}</div>`
+ :res==='no'?`<div class="fb">That's ${sum.toLocaleString()} yen. Listen again and fix your tray.</div><div class="wact"><button class="btn sm" data-rgpay ${tray.length?'':'disabled'}>Pay</button></div>`
+ :`<div class="wact"><button class="btn sec sm" data-rgclear ${tray.length?'':'disabled'}>Clear</button><button class="btn sm" data-rgpay ${tray.length?'':'disabled'}>Pay</button></div>`}</div>`}
+function playClick(b,d){const s=L[li].steps[si];
+ if(d.tw!=null){st.tw=+d.tw;st.tr=null;render();return true}
+ if(d.trclear!=null){st.th=[];st.tck=0;render();return true}
+ if(d.trcheck!=null){st.tck=1;render();return true}
+ if(d.rgin!=null){st.tray=(st.tray||[]).concat(+d.rgin).sort((a,b)=>b-a);if(st.rres==='no')st.rres=null;render();return true}
+ if(d.rgout!=null){st.tray.splice(+d.rgout,1);st.rres=null;render();return true}
+ if(d.rgclear!=null){st.tray=[];st.rres=null;render();return true}
+ if(d.rgpay!=null){const rd=s.register.rounds[st.rk||0],sum=(st.tray||[]).reduce((a,b)=>a+b,0);st.rres=sum===rd.yen?'ok':'no';render();return true}
+ if(d.rgnext!=null){st.rk=(st.rk||0)+1;st.tray=[];st.rres=null;render();const p=document.querySelector('.rgplay');p&&say(p.dataset.say,p);return true}
+ if(d.rgagain!=null){st.rk=0;st.tray=[];st.rres=null;render();return true}
+ return false}
+
 function stepHtml(s){
  switch(s.type){
  case'write':return writeHtml(s);
@@ -27,7 +90,7 @@ function stepHtml(s){
   ${s.examples?`<div class="card" style="display:flex;flex-direction:column;gap:12px">${s.examples.map(exRow).join('')}</div>`:''}`;
  case'card':{const c=s.check,p=st.picked,tl=s.tag==='diff'?'Not like English':s.tag==='why'?'How it works':'';
   const items=(s.show||[]).map(x=>`<div class="row"><div class="ex">${st2(x.jp,19)}<span class="r">${esc(x.r)}${x.en?' · '+esc(x.en):''}</span></div></div>`).join('');
-  const parts=[s.body?`<p class="body">${esc(s.body)}</p>`:'',s.vmap?vmapHtml(s.vmap):'',s.beats?beatsHtml(s.beats):'',s.pitch?pitchHtml(s.pitch):'',s.morph?morphHtml(s.morph):'',s.quiet?morphHtml(s.quiet,1):'',s.scripts?scriptsHtml(s.scripts):'',s.order?orderHtml(s.order):'',s.zones?zonesHtml(s.zones,s.focus):'',s.compare?`<div class="cmp">${s.compare.map(r=>`<div class="crow"><div class="ck">${st2(r.jp,22)} <span class="r">${esc(r.r)}</span></div><div class="cw"><div><span class="lk">like</span> ${esc(r.like)}</div><div class="nt"><span class="lk">not</span> ${esc(r.unlike)}</div></div></div>`).join('')}</div>`:'',s.diff?`<div class="dl"><b>EN</b> ${esc(s.diff.english)}</div><div class="dl jpl"><b>JP</b> ${esc(s.diff.japanese)}</div>`:'',items,
+  const parts=[s.body?`<p class="body">${esc(s.body)}</p>`:'',s.vmap?vmapHtml(s.vmap):'',s.beats?beatsHtml(s.beats):'',s.pitch?pitchHtml(s.pitch):'',s.morph?morphHtml(s.morph):'',s.quiet?morphHtml(s.quiet,1):'',s.scripts?scriptsHtml(s.scripts):'',s.order?orderHtml(s.order):'',s.zones?zonesHtml(s.zones,s.focus):'',s.tap?tapHtml(s.tap):'',s.trace?traceHtml(s.trace):'',s.register?regHtml(s.register):'',s.compare?`<div class="cmp">${s.compare.map(r=>`<div class="crow"><div class="ck">${st2(r.jp,22)} <span class="r">${esc(r.r)}</span></div><div class="cw"><div><span class="lk">like</span> ${esc(r.like)}</div><div class="nt"><span class="lk">not</span> ${esc(r.unlike)}</div></div></div>`).join('')}</div>`:'',s.diff?`<div class="dl"><b>EN</b> ${esc(s.diff.english)}</div><div class="dl jpl"><b>JP</b> ${esc(s.diff.japanese)}</div>`:'',items,
    c?`<div class="row" style="margin-top:4px"><div class="body" style="font-weight:700">${esc(c.prompt)}</div>${c.play?pb(c.play,1):''}</div>
    ${c.choices.map((x,i)=>{const cls=p==null?'':i===c.answer?' ok':' no';return `<button class="choice in${cls}" data-pick="${i}" ${p!=null?'disabled':''}>${x.jp?`<span class="jp" style="font-size:18px">${esc(x.jp)}</span> <span class="r">${esc(x.r)}</span>`:esc(x.en)}</button>`}).join('')}
    ${p!=null?`<div class="fb${p===c.answer?' good':''}">${p===c.answer?'✓ ':''}${esc(c.explain)}</div>`:''}`:''].filter(Boolean).join('');
@@ -220,7 +283,7 @@ function render(){
   ft.innerHTML=`<div class="dock"><span class="on"><i class="di"></i><small>Lessons</small></span><span><i class="di"></i><small>My 100</small></span></div>`;
  } else {
   bar.innerHTML=`<button class="x" data-close aria-label="Close">✕</button><div class="track"><i style="width:${(si+1)/les.steps.length*100}%"></i></div><span class="count">${si+1} / ${les.steps.length}</span>`;
-  const keep=s.type==='write'?sc.scrollTop:0;sc.innerHTML=stepHtml(s);sc.scrollTop=keep;wBind();micBind();
+  const keep=s.type==='write'?sc.scrollTop:0;sc.innerHTML=stepHtml(s);sc.scrollTop=keep;wBind();micBind();tapBind();traceBind();
   const need=((s.type==='pick'||(s.type==='card'&&s.check))&&st.picked==null)||(s.type==='build'&&st.ok==null)||(s.type==='write'&&st.phase!=='done');
   const last=si===les.steps.length-1;
   ft.innerHTML=last?`<button class="btn sec" data-close-done>Back to lessons</button>${li<L.length-1?'<button class="btn" data-next-lesson>Next lesson</button>':''}`:
@@ -232,7 +295,7 @@ function render(){
 }
 const go=(l,s)=>{li=l;si=s;st={};view='lesson';render()};
 document.addEventListener('click',e=>{
- const b=e.target.closest('button,[data-say]');if(!b)return;const d=b.dataset,s=L[li].steps[si];
+ const b=e.target.closest('button,[data-say]');if(!b)return;const d=b.dataset,s=L[li].steps[si];if(view==='lesson'&&playClick(b,d))return;
  if(d.say!=null)return say(d.say,b);
  if(d.les!=null)return go(+d.les,0);
  if(d.close!=null){view='list';try{speechSynthesis.cancel()}catch(e){}return render()}

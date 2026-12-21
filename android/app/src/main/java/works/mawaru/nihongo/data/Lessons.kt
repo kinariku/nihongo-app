@@ -89,6 +89,12 @@ sealed interface LessonStep {
         val scripts: List<ScriptPart> = emptyList(),
         /** 語順：英語と日本語を並べ、見てほしい語（on）を光らせる */
         val order: WordOrder? = null,
+        /** メトロノームに合わせて拍を叩く */
+        val tap: TapSet? = null,
+        /** 指で高低の線をなぞる */
+        val trace: TraceLine? = null,
+        /** レジで金額を聞いて払う */
+        val register: List<Price> = emptyList(),
     ) : LessonStep
 
     /** 先に声を作っておく文 */
@@ -101,7 +107,7 @@ sealed interface LessonStep {
         is Build -> listOf(full.jp)
         is Wrap -> canSay.map { it.jp }
         is Write -> listOfNotNull(kana, word?.jp)
-        is Card -> show.map { it.jp } + beats.map { it.label } + pitch.map { it.label } + morph.map { it.jp } + zones.map { it.word } + quiet.map { it.jp } + scripts.map { it.text } + compare.map { it.jp } + vowelMap?.japanese?.map { it.label }.orEmpty() + listOfNotNull(check?.play, say) + check?.choices?.map { it.jp }?.filter { it.isNotBlank() }.orEmpty()
+        is Card -> show.map { it.jp } + beats.map { it.label } + pitch.map { it.label } + morph.map { it.jp } + zones.map { it.word } + quiet.map { it.jp } + scripts.map { it.text } + compare.map { it.jp } + vowelMap?.japanese?.map { it.label }.orEmpty() + tap?.words?.map { it.label }.orEmpty() + listOfNotNull(trace?.label) + register.map { it.say } + listOfNotNull(check?.play, say) + check?.choices?.map { it.jp }?.filter { it.isNotBlank() }.orEmpty()
     }
 }
 
@@ -115,6 +121,10 @@ data class VowelMap(val english: List<VPoint>, val japanese: List<VPoint>)
 data class MoraBox(val kana: String, val r: String, val mark: Boolean)
 
 data class Beats(val label: String, val en: String, val morae: List<MoraBox>)
+data class TapWord(val label: String, val en: String, val morae: List<MoraBox>, val note: String)
+data class TapSet(val bpm: Int, val words: List<TapWord>)
+data class TraceLine(val label: String, val r: String, val en: String, val morae: List<MoraBox>, val highs: List<Int>, val explain: String)
+data class Price(val yen: Int, val say: String, val r: String)
 data class Pitch(val label: String, val en: String, val morae: List<MoraBox>, val highs: List<Int>)
 data class Morph(val en: String, val jp: String, val r: String)
 data class ScriptPart(val text: String, val r: String, val kind: String)
@@ -233,6 +243,14 @@ private fun stepFrom(o: JSONObject): LessonStep? = when (o.optString("type")) {
                 WordOrder(chips("en"), chips("jp"))
             },
             zones = o.optJSONArray("zones").objs { Zone(it.optString("word"), it.optString("r"), it.optString("where")) },
+            tap = o.optJSONObject("tap")?.let { t ->
+                TapSet(t.optInt("bpm", 92), t.optJSONArray("words").objs { TapWord(it.optString("label"), it.optString("en"), it.optJSONArray("m").morae(), it.optString("note")) })
+            },
+            trace = o.optJSONObject("trace")?.let { t ->
+                val h = t.optJSONArray("h")
+                TraceLine(t.optString("label"), t.optString("r"), t.optString("en"), t.optJSONArray("m").morae(), List(h?.length() ?: 0) { h!!.optInt(it) }, t.optString("explain"))
+            },
+            register = o.optJSONObject("register")?.optJSONArray("rounds").objs { Price(it.optInt("yen"), it.optString("say"), it.optString("r")) },
             compare = o.optJSONArray("compare")?.let { a ->
                 List(a.length()) { i -> a.getJSONObject(i).let { CompareRow(it.optString("jp"), it.optString("r"), it.optString("like"), it.optString("unlike")) } }
             } ?: emptyList(),

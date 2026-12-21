@@ -468,6 +468,9 @@ private fun CardView(step: LessonStep.Card, app: AppState, audio: LessonAudio, p
             if (step.scripts.isNotEmpty()) ScriptsRow(step.scripts, audio, player)
             step.order?.let { OrderBox(it) }
             if (step.zones.isNotEmpty()) ZonesRow(step.zones, step.focus, audio, player)
+            step.tap?.let { TapBlock(it, audio, player) }
+            step.trace?.let { TraceBlock(it, audio, player) }
+            if (step.register.isNotEmpty()) RegisterBlock(step.register, audio, player)
             if (step.compare.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 step.compare.forEach { row ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
