@@ -11,6 +11,8 @@ python3 -I split.py "$TMP/base.json" "$OUT" >/dev/null
 python3 -I vowels.py "$OUT" >/dev/null
 python3 -I visuals.py "$OUT" >/dev/null
 python3 -I play.py "$OUT" >/dev/null
+python3 -I newlessons.py "$OUT" >/dev/null
+python3 -I reorder.py "$OUT"
 python3 -I writing.py "$OUT" "$KVG"
 python3 -I romaji.py "$OUT" >/dev/null
 python3 ../../preview/build.py

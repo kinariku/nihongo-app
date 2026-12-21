@@ -262,6 +262,48 @@ h2 .wr{font-size:16px;font-weight:400;color:var(--sub);margin-left:4px}
 .c50.sm b,.c5.sm b{transform:translateY(-10px);font-size:9px}
 .bill{width:74px;height:40px;border-radius:6px;background:#D9E4D6;color:#3F5A3A;display:grid;place-items:center;font-size:13px;font-weight:700;box-shadow:inset 0 0 0 2px rgba(0,0,0,.06)}
 .bill.sm{width:60px;height:32px;font-size:11px}
+.dk{display:flex;flex-direction:column;align-items:center;gap:12px}
+.dkn{font-size:12px;color:#A3A3A3}
+.dkstack{position:relative;width:100%;height:190px}
+.dkback{position:absolute;inset:10px 14px -6px;border-radius:20px;background:var(--in)}
+.dkcard{position:absolute;inset:0;border-radius:20px;background:var(--card);box-shadow:0 0 0 1.5px #EAEAEA,0 6px 16px rgba(0,0,0,.06);display:grid;place-items:center;touch-action:none;user-select:none;cursor:pointer;transition:transform .22s,opacity .22s}
+.dkf,.dkb{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:0 18px}
+.dkf .jp{font-size:30px;font-weight:700}
+.dkb .jp.sm{font-size:16px;font-weight:700;color:var(--sub)}
+.dkb b{font-size:22px;color:var(--coralD)}
+.dkh{font-size:11px;color:#A3A3A3;margin-top:4px}
+.dkcard .dkb,.dkcard.flip .dkf{display:none}
+.dkcard.flip .dkb{display:flex}
+.dkbtns{display:flex;gap:10px}
+.dkend{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0}
+.dkend b{font-size:28px}
+.dkend span{font-size:14px;color:var(--sub)}
+.dkmiss{display:flex;flex-direction:column;gap:6px;width:100%}
+.dkm{background:var(--in);border-radius:12px;padding:8px 12px;text-align:left;font-size:13px;color:var(--sub)}
+.dkm b{font-size:15px;color:var(--ink);margin-right:6px}
+.sgs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sg{min-height:86px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;padding:10px 6px;transition:transform .15s}
+.sg:active{transform:scale(.97)}
+.sgk{font-size:24px;font-weight:700;letter-spacing:2px}
+.sg.open .sgk{font-size:18px}
+.sgr{font-size:11px;opacity:.95}
+.sgr b{font-size:13px}
+.sge{font-size:12px;font-weight:700;background:rgba(255,255,255,.22);border-radius:999px;padding:1px 9px}
+.t-green{background:#3E8E6A}.t-blue{background:#3D6FA8}.t-red{background:#D9654B}.t-gray{background:#6B6B6B}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--in);border-radius:14px;padding:4px;gap:4px}
+.seg button{border-radius:11px;padding:8px 6px;font-weight:700;font-size:15px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px}
+.seg button span{font-size:10px;font-weight:400}
+.seg button.on{background:var(--card);color:var(--coralD);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tw{display:flex;flex-direction:column;gap:12px}
+.twr{display:flex;flex-direction:column;gap:6px;animation:twin .25s}
+@keyframes twin{from{opacity:0;transform:translateY(4px)}}
+.fs{display:flex;flex-direction:column;gap:12px}
+.fsh{display:grid;grid-template-columns:1fr 18px 1fr;font-size:10px;font-weight:700;letter-spacing:.4px;color:#A3A3A3;text-transform:uppercase}
+.fsr{display:grid;grid-template-columns:1fr 18px 1fr;row-gap:4px;align-items:start}
+.fsr>div{display:flex;flex-direction:column;gap:5px}
+.fsa{color:#C9C9C9;padding-top:2px}
+.fse{grid-column:1/-1;font-size:12px;color:var(--sub)}
+.fsh2 .stx .jp{color:var(--coralD)}
 </style></head><body>
 <div class="wrap">
 <h1>基本のレッスン、1回＝1テーマ</h1>

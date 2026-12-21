@@ -95,6 +95,14 @@ sealed interface LessonStep {
         val trace: TraceLine? = null,
         /** レジで金額を聞いて払う */
         val register: List<Price> = emptyList(),
+        /** カタカナ語のカード：めくって左右に振り分ける */
+        val deck: List<DeckCard> = emptyList(),
+        /** 街の看板：さわるとめくれる */
+        val signs: List<SignPlate> = emptyList(),
+        /** ていねい／くだけた の組 */
+        val twins: List<Twin> = emptyList(),
+        /** 書くとこう／聞くとこう */
+        val fast: List<FastPair> = emptyList(),
     ) : LessonStep
 
     /** 先に声を作っておく文 */
@@ -107,7 +115,7 @@ sealed interface LessonStep {
         is Build -> listOf(full.jp)
         is Wrap -> canSay.map { it.jp }
         is Write -> listOfNotNull(kana, word?.jp)
-        is Card -> show.map { it.jp } + beats.map { it.label } + pitch.map { it.label } + morph.map { it.jp } + zones.map { it.word } + quiet.map { it.jp } + scripts.map { it.text } + compare.map { it.jp } + vowelMap?.japanese?.map { it.label }.orEmpty() + tap?.words?.map { it.label }.orEmpty() + listOfNotNull(trace?.label) + register.map { it.say } + listOfNotNull(check?.play, say) + check?.choices?.map { it.jp }?.filter { it.isNotBlank() }.orEmpty()
+        is Card -> show.map { it.jp } + beats.map { it.label } + pitch.map { it.label } + morph.map { it.jp } + zones.map { it.word } + quiet.map { it.jp } + scripts.map { it.text } + compare.map { it.jp } + vowelMap?.japanese?.map { it.label }.orEmpty() + tap?.words?.map { it.label }.orEmpty() + listOfNotNull(trace?.label) + register.map { it.say } + deck.map { it.jp } + signs.map { it.kana } + twins.flatMap { listOf(it.polite.jp, it.casual.jp) } + fast.flatMap { listOf(it.full.jp, it.fast.jp) } + listOfNotNull(check?.play, say) + check?.choices?.map { it.jp }?.filter { it.isNotBlank() }.orEmpty()
     }
 }
 
@@ -125,6 +133,11 @@ data class TapWord(val label: String, val en: String, val morae: List<MoraBox>, 
 data class TapSet(val bpm: Int, val words: List<TapWord>)
 data class TraceLine(val label: String, val r: String, val en: String, val morae: List<MoraBox>, val highs: List<Int>, val explain: String)
 data class Price(val yen: Int, val say: String, val r: String)
+data class DeckCard(val jp: String, val r: String, val en: String, val note: String)
+data class SignPlate(val text: String, val kana: String, val r: String, val en: String, val tone: String)
+data class JpR(val jp: String, val r: String)
+data class Twin(val polite: JpR, val casual: JpR, val en: String)
+data class FastPair(val full: JpR, val fast: JpR, val en: String)
 data class Pitch(val label: String, val en: String, val morae: List<MoraBox>, val highs: List<Int>)
 data class Morph(val en: String, val jp: String, val r: String)
 data class ScriptPart(val text: String, val r: String, val kind: String)
@@ -159,6 +172,8 @@ private fun JSONArray?.morae(): List<MoraBox> =
         val a = optJSONArray(i)
         if (a != null) MoraBox(a.optString(0), a.optString(1), a.optInt(2) == 1) else MoraBox(optString(i), "", false)
     }
+
+private fun JSONObject?.jpr(): JpR = JpR(this?.optString("jp").orEmpty(), this?.optString("r").orEmpty())
 
 private fun JSONArray?.strings(): List<String> =
     if (this == null) emptyList() else List(length()) { optString(it) }
@@ -251,6 +266,10 @@ private fun stepFrom(o: JSONObject): LessonStep? = when (o.optString("type")) {
                 TraceLine(t.optString("label"), t.optString("r"), t.optString("en"), t.optJSONArray("m").morae(), List(h?.length() ?: 0) { h!!.optInt(it) }, t.optString("explain"))
             },
             register = o.optJSONObject("register")?.optJSONArray("rounds").objs { Price(it.optInt("yen"), it.optString("say"), it.optString("r")) },
+            deck = o.optJSONArray("deck").objs { DeckCard(it.optString("jp"), it.optString("r"), it.optString("en"), it.optString("note")) },
+            signs = o.optJSONArray("signs").objs { SignPlate(it.optString("text"), it.optString("kana"), it.optString("r"), it.optString("en"), it.optString("tone")) },
+            twins = o.optJSONArray("twins").objs { Twin(it.optJSONObject("polite").jpr(), it.optJSONObject("casual").jpr(), it.optString("en")) },
+            fast = o.optJSONArray("fast").objs { FastPair(it.optJSONObject("full").jpr(), it.optJSONObject("fast").jpr(), it.optString("en")) },
             compare = o.optJSONArray("compare")?.let { a ->
                 List(a.length()) { i -> a.getJSONObject(i).let { CompareRow(it.optString("jp"), it.optString("r"), it.optString("like"), it.optString("unlike")) } }
             } ?: emptyList(),

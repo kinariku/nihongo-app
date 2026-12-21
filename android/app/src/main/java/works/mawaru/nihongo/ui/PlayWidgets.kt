@@ -1,5 +1,7 @@
 package works.mawaru.nihongo.ui
 
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.layout.fillMaxSize
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.os.SystemClock
@@ -423,5 +425,190 @@ private fun MoneyPiece(v: Int, small: Boolean) {
             color = fg,
             modifier = if (holed) Modifier.offset(y = -(d / 3.6f)) else Modifier,
         )
+    }
+}
+
+/** カタカナ語：表を押すとめくれて英語。右へ払う＝わかった、左へ＝わからなかった */
+@Composable
+internal fun DeckBlock(deck: List<works.mawaru.nihongo.data.DeckCard>, audio: LessonAudio, player: Player) {
+    var i by remember(deck) { mutableStateOf(0) }
+    var flipped by remember(deck, i) { mutableStateOf(false) }
+    val res = remember(deck) { mutableStateListOf<Boolean>() }
+    val scope = rememberCoroutineScope()
+    val dx = remember(deck, i) { Animatable(0f) }
+    fun answer(ok: Boolean) {
+        scope.launch {
+            dx.animateTo(if (ok) 1400f else -1400f, tween(220))
+            res.add(ok); i += 1
+        }
+    }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (i >= deck.size) {
+            val ok = res.count { it }
+            Text("$ok of ${deck.size}", style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
+            Text(
+                if (ok == deck.size) "All of them. Nice." else if (ok * 2 >= deck.size) "Most of them. The traps get everyone." else "The sound is the key: say them out loud.",
+                style = MaterialTheme.typography.bodyMedium, color = AppColors.SubText,
+            )
+            deck.forEachIndexed { k, c ->
+                if (res.getOrNull(k) == false) {
+                    val s = rememberPlay(c.jp, audio, player)
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(AppColors.Inside).clickable(onClick = s.toggle).padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(c.jp, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = if (s.playing) AppColors.CoralDark else Mw.colors.ink)
+                        Text(c.en, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
+                    }
+                }
+            }
+            SmallPill("Again", primary = false) { res.clear(); i = 0 }
+            return@Column
+        }
+        val c = deck[i]
+        Text("${i + 1} / ${deck.size}", style = MaterialTheme.typography.labelSmall, color = Color(0xFFA3A3A3))
+        val model = rememberPlay(c.jp, audio, player)
+        Box(Modifier.fillMaxWidth().height(190.dp)) {
+            if (i + 1 < deck.size) Box(Modifier.fillMaxSize().padding(start = 14.dp, end = 14.dp, top = 10.dp).offset(y = 6.dp).clip(RoundedCornerShape(20.dp)).background(AppColors.Inside))
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { translationX = dx.value; rotationZ = dx.value / 18f / density }
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Color.White)
+                    .border(1.5.dp, Color(0xFFEAEAEA), RoundedCornerShape(20.dp))
+                    .pointerInput(i, flipped) {
+                        awaitEachGesture {
+                            val d = awaitFirstDown()
+                            var moved = 0f
+                            while (true) {
+                                val e = awaitPointerEvent()
+                                val ch = e.changes.firstOrNull() ?: break
+                                if (!ch.pressed) break
+                                moved = ch.position.x - d.position.x
+                                if (flipped) scope.launch { dx.snapTo(moved) }
+                                ch.consume()
+                            }
+                            if (!flipped) { if (kotlin.math.abs(moved) < 8 * density) { flipped = true; model.toggle() } }
+                            else if (kotlin.math.abs(moved) > 70 * density) answer(moved > 0)
+                            else scope.launch { dx.animateTo(0f, tween(160)) }
+                        }
+                    }
+                    .padding(horizontal = 18.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+            ) {
+                if (!flipped) {
+                    Text(c.jp, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
+                    Text(c.r, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
+                    Text("Tap to check", style = MaterialTheme.typography.labelSmall, color = Color(0xFFA3A3A3))
+                } else {
+                    Text(c.jp, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = AppColors.SubText)
+                    Text(c.en, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = AppColors.CoralDark, textAlign = TextAlign.Center)
+                    if (c.note.isNotBlank()) Text(c.note, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText, textAlign = TextAlign.Center)
+                }
+            }
+        }
+        if (flipped) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SmallPill("← Missed", primary = false) { answer(false) }
+            SmallPill("Got it →", primary = true) { answer(true) }
+        }
+    }
+}
+
+/** 看板：押すと読み方と意味が出て、声が鳴る */
+@Composable
+internal fun SignsGrid(signs: List<works.mawaru.nihongo.data.SignPlate>, audio: LessonAudio, player: Player) {
+    val open = remember(signs) { mutableStateListOf<Int>() }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        signs.chunked(2).forEachIndexed { row, pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                pair.forEachIndexed { j, s ->
+                    val idx = row * 2 + j
+                    val play = rememberPlay(s.kana, audio, player)
+                    val on = idx in open
+                    val bg = when (s.tone) { "green" -> Color(0xFF3E8E6A); "blue" -> Color(0xFF3D6FA8); "red" -> Color(0xFFD9654B); else -> Color(0xFF6B6B6B) }
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = 86.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(bg)
+                            .clickable { if (!on) open.add(idx); play.toggle() }
+                            .padding(horizontal = 6.dp, vertical = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+                    ) {
+                        Text(s.text, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold, fontSize = if (on) 18.sp else 24.sp, letterSpacing = 2.sp), color = Color.White)
+                        if (on) {
+                            Text("${s.kana}  ${s.r}", style = MaterialTheme.typography.labelSmall, color = Color.White)
+                            Text(
+                                s.en,
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                color = Color.White,
+                                modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.22f)).padding(horizontal = 9.dp, vertical = 1.dp),
+                            )
+                        }
+                    }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+/** ていねい／くだけた：上のスイッチで全部の行が入れ替わる */
+@Composable
+internal fun TwinsBlock(twins: List<works.mawaru.nihongo.data.Twin>, audio: LessonAudio, player: Player) {
+    var casual by remember(twins) { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(AppColors.Inside).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            listOf(false to ("Polite" to "shops, work"), true to ("Casual" to "friends, family")).forEach { (c, lab) ->
+                val on = c == casual
+                Column(
+                    Modifier.weight(1f).clip(RoundedCornerShape(11.dp)).background(if (on) Color.White else Color.Transparent).clickable { casual = c }.padding(vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(lab.first, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = if (on) AppColors.CoralDark else AppColors.SubText)
+                    Text(lab.second, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp), color = if (on) AppColors.CoralDark else AppColors.SubText)
+                }
+            }
+        }
+        twins.forEach { t ->
+            val f = if (casual) t.casual else t.polite
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                SayText(f.jp, audio, player)
+                Text("${f.r} · ${t.en}", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
+            }
+        }
+    }
+}
+
+/** 書くとこう → 聞くとこう */
+@Composable
+internal fun FastRows(rows: List<works.mawaru.nihongo.data.FastPair>, audio: LessonAudio, player: Player) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row {
+            val st = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 0.4.sp)
+            Text("WRITTEN", style = st, color = Color(0xFFA3A3A3), modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(18.dp))
+            Text("HEARD", style = st, color = Color(0xFFA3A3A3), modifier = Modifier.weight(1f))
+        }
+        rows.forEach { x ->
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        SayText(x.full.jp, audio, player, style = MaterialTheme.typography.titleSmall)
+                        Text(x.full.r, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
+                    }
+                    Text("→", color = Color(0xFFC9C9C9), modifier = Modifier.width(18.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        SayText(x.fast.jp, audio, player, style = MaterialTheme.typography.titleSmall)
+                        Text(x.fast.r, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
+                    }
+                }
+                Text(x.en, style = MaterialTheme.typography.labelSmall, color = AppColors.SubText)
+            }
+        }
     }
 }

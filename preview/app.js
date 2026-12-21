@@ -78,6 +78,38 @@ function playClick(b,d){const s=L[li].steps[si];
  if(d.rgagain!=null){st.rk=0;st.tray=[];st.rres=null;render();return true}
  return false}
 
+// --- カタカナ語：めくって、左右に振り分ける ---
+function deckHtml(dk){const i=st.dk||0,res=st.dres||[];
+ if(i>=dk.length){const ok=res.filter(Boolean).length;return `<div class="dk"><div class="dkend"><b>${ok} of ${dk.length}</b><span>${ok===dk.length?'All of them. Nice.':ok>=dk.length/2?'Most of them. The traps get everyone.':'The sound is the key: say them out loud.'}</span></div>
+  <div class="dkmiss">${dk.map((c,k)=>res[k]?'':`<button class="dkm" data-say="${esc(c.jp)}"><b>${esc(c.jp)}</b> ${esc(c.en)}</button>`).join('')}</div><div class="wact"><button class="btn sec sm" data-dkagain>Again</button></div></div>`}
+ const c=dk[i],f=st.dflip;
+ return `<div class="dk"><div class="dkn">${i+1} / ${dk.length}</div><div class="dkstack">${i+1<dk.length?'<div class="dkback"></div>':''}
+ <div class="dkcard${f?' flip':''}" id="dkcard"><div class="dkf"><span class="jp">${esc(c.jp)}</span><span class="r">${esc(c.r)}</span><span class="dkh">Tap to check</span></div>
+ <div class="dkb"><span class="jp sm">${esc(c.jp)}</span><b>${esc(c.en)}</b>${c.note?`<span class="r">${esc(c.note)}</span>`:''}</div></div></div>
+ <div class="wact dkbtns"><button class="btn sec sm" data-dk="0" ${f?'':'disabled'}>← Missed</button><button class="btn sm" data-dk="1" ${f?'':'disabled'}>Got it →</button></div></div>`}
+function deckBind(){const el=document.getElementById('dkcard');if(!el)return;let x0=null,dx=0;
+ el.onpointerdown=e=>{x0=e.clientX;dx=0;el.setPointerCapture(e.pointerId);el.style.transition='none'};
+ el.onpointermove=e=>{if(x0==null||!st.dflip)return;dx=e.clientX-x0;el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`};
+ el.onpointerup=e=>{el.style.transition='';if(x0==null)return;const d=dx;x0=null;
+  if(!st.dflip){if(Math.abs(d)<8){st.dflip=1;const c=L[li].steps[si].deck[st.dk||0];say(c.jp);render()}return}
+  if(Math.abs(d)>70){deckAnswer(d>0?1:0,d>0?1:-1)}else el.style.transform=''}}
+function deckAnswer(ok,dir){const el=document.getElementById('dkcard');st.dres=st.dres||[];st.dres[st.dk||0]=!!ok;
+ if(el){el.style.transform=`translateX(${(dir||(ok?1:-1))*420}px) rotate(${(dir||(ok?1:-1))*18}deg)`;el.style.opacity='0'}
+ setTimeout(()=>{st.dk=(st.dk||0)+1;st.dflip=0;render()},220)}
+// --- 看板：さわるとめくれる ---
+function signsHtml(sg){const fl=st.sf||[];return `<div class="sgs">${sg.map((x,i)=>`<button class="sg t-${x.tone}${fl[i]?' open':''}" data-sg="${i}"><span class="sgk">${esc(x.text)}</span>${fl[i]?`<span class="sgr"><b>${esc(x.kana)}</b> ${esc(x.r)}</span><span class="sge">${esc(x.en)}</span>`:''}</button>`).join('')}</div>`}
+// --- ていねい／くだけた ---
+function twinsHtml(tw){const c=!!st.casual;return `<div class="tw"><div class="seg"><button class="${c?'':'on'}" data-tw2="0">Polite<span>shops, work</span></button><button class="${c?'on':''}" data-tw2="1">Casual<span>friends, family</span></button></div>
+ ${tw.map(x=>{const f=c?x.casual:x.polite;return `<div class="twr${c?' cas':''}">${st2(f.jp,19)}<span class="r">${esc(f.r)} · ${esc(x.en)}</span></div>`}).join('')}</div>`}
+// --- 本当の速さ ---
+function fastHtml(fs){return `<div class="fs"><div class="fsh"><span>Written</span><span></span><span>Heard</span></div>${fs.map(x=>`<div class="fsr"><div>${st2(x.full.jp,16)}<span class="r">${esc(x.full.r)}</span></div><span class="fsa">→</span><div class="fsh2">${st2(x.fast.jp,16)}<span class="r">${esc(x.fast.r)}</span></div><div class="fse">${esc(x.en)}</div></div>`).join('')}</div>`}
+function play2Click(b,d){
+ if(d.dk!=null){deckAnswer(+d.dk);return true}
+ if(d.dkagain!=null){st.dk=0;st.dres=[];st.dflip=0;render();return true}
+ if(d.sg!=null){const s=L[li].steps[si],i=+d.sg;st.sf=st.sf||[];st.sf[i]=1;say(s.signs[i].kana);render();return true}
+ if(d.tw2!=null){st.casual=+d.tw2;render();return true}
+ return false}
+
 function stepHtml(s){
  switch(s.type){
  case'write':return writeHtml(s);
@@ -90,7 +122,7 @@ function stepHtml(s){
   ${s.examples?`<div class="card" style="display:flex;flex-direction:column;gap:12px">${s.examples.map(exRow).join('')}</div>`:''}`;
  case'card':{const c=s.check,p=st.picked,tl=s.tag==='diff'?'Not like English':s.tag==='why'?'How it works':'';
   const items=(s.show||[]).map(x=>`<div class="row"><div class="ex">${st2(x.jp,19)}<span class="r">${esc(x.r)}${x.en?' · '+esc(x.en):''}</span></div></div>`).join('');
-  const parts=[s.body?`<p class="body">${esc(s.body)}</p>`:'',s.vmap?vmapHtml(s.vmap):'',s.beats?beatsHtml(s.beats):'',s.pitch?pitchHtml(s.pitch):'',s.morph?morphHtml(s.morph):'',s.quiet?morphHtml(s.quiet,1):'',s.scripts?scriptsHtml(s.scripts):'',s.order?orderHtml(s.order):'',s.zones?zonesHtml(s.zones,s.focus):'',s.tap?tapHtml(s.tap):'',s.trace?traceHtml(s.trace):'',s.register?regHtml(s.register):'',s.compare?`<div class="cmp">${s.compare.map(r=>`<div class="crow"><div class="ck">${st2(r.jp,22)} <span class="r">${esc(r.r)}</span></div><div class="cw"><div><span class="lk">like</span> ${esc(r.like)}</div><div class="nt"><span class="lk">not</span> ${esc(r.unlike)}</div></div></div>`).join('')}</div>`:'',s.diff?`<div class="dl"><b>EN</b> ${esc(s.diff.english)}</div><div class="dl jpl"><b>JP</b> ${esc(s.diff.japanese)}</div>`:'',items,
+  const parts=[s.body?`<p class="body">${esc(s.body)}</p>`:'',s.vmap?vmapHtml(s.vmap):'',s.beats?beatsHtml(s.beats):'',s.pitch?pitchHtml(s.pitch):'',s.morph?morphHtml(s.morph):'',s.quiet?morphHtml(s.quiet,1):'',s.scripts?scriptsHtml(s.scripts):'',s.order?orderHtml(s.order):'',s.zones?zonesHtml(s.zones,s.focus):'',s.tap?tapHtml(s.tap):'',s.trace?traceHtml(s.trace):'',s.register?regHtml(s.register):'',s.deck?deckHtml(s.deck):'',s.signs?signsHtml(s.signs):'',s.twins?twinsHtml(s.twins):'',s.fast?fastHtml(s.fast):'',s.compare?`<div class="cmp">${s.compare.map(r=>`<div class="crow"><div class="ck">${st2(r.jp,22)} <span class="r">${esc(r.r)}</span></div><div class="cw"><div><span class="lk">like</span> ${esc(r.like)}</div><div class="nt"><span class="lk">not</span> ${esc(r.unlike)}</div></div></div>`).join('')}</div>`:'',s.diff?`<div class="dl"><b>EN</b> ${esc(s.diff.english)}</div><div class="dl jpl"><b>JP</b> ${esc(s.diff.japanese)}</div>`:'',items,
    c?`<div class="row" style="margin-top:4px"><div class="body" style="font-weight:700">${esc(c.prompt)}</div>${c.play?pb(c.play,1):''}</div>
    ${c.choices.map((x,i)=>{const cls=p==null?'':i===c.answer?' ok':' no';return `<button class="choice in${cls}" data-pick="${i}" ${p!=null?'disabled':''}>${x.jp?`<span class="jp" style="font-size:18px">${esc(x.jp)}</span> <span class="r">${esc(x.r)}</span>`:esc(x.en)}</button>`}).join('')}
    ${p!=null?`<div class="fb${p===c.answer?' good':''}">${p===c.answer?'✓ ':''}${esc(c.explain)}</div>`:''}`:''].filter(Boolean).join('');
@@ -283,7 +315,7 @@ function render(){
   ft.innerHTML=`<div class="dock"><span class="on"><i class="di"></i><small>Lessons</small></span><span><i class="di"></i><small>My 100</small></span></div>`;
  } else {
   bar.innerHTML=`<button class="x" data-close aria-label="Close">✕</button><div class="track"><i style="width:${(si+1)/les.steps.length*100}%"></i></div><span class="count">${si+1} / ${les.steps.length}</span>`;
-  const keep=s.type==='write'?sc.scrollTop:0;sc.innerHTML=stepHtml(s);sc.scrollTop=keep;wBind();micBind();tapBind();traceBind();
+  const keep=s.type==='write'?sc.scrollTop:0;sc.innerHTML=stepHtml(s);sc.scrollTop=keep;wBind();micBind();tapBind();traceBind();deckBind();
   const need=((s.type==='pick'||(s.type==='card'&&s.check))&&st.picked==null)||(s.type==='build'&&st.ok==null)||(s.type==='write'&&st.phase!=='done');
   const last=si===les.steps.length-1;
   ft.innerHTML=last?`<button class="btn sec" data-close-done>Back to lessons</button>${li<L.length-1?'<button class="btn" data-next-lesson>Next lesson</button>':''}`:
@@ -295,7 +327,7 @@ function render(){
 }
 const go=(l,s)=>{li=l;si=s;st={};view='lesson';render()};
 document.addEventListener('click',e=>{
- const b=e.target.closest('button,[data-say]');if(!b)return;const d=b.dataset,s=L[li].steps[si];if(view==='lesson'&&playClick(b,d))return;
+ const b=e.target.closest('button,[data-say]');if(!b)return;const d=b.dataset,s=L[li].steps[si];if(view==='lesson'&&(playClick(b,d)||play2Click(b,d)))return;
  if(d.say!=null)return say(d.say,b);
  if(d.les!=null)return go(+d.les,0);
  if(d.close!=null){view='list';try{speechSynthesis.cancel()}catch(e){}return render()}
