@@ -129,7 +129,7 @@ fun LessonScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp)
                     .navigationBarsPadding(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 when (step) {
                     is LessonStep.Scene -> SceneView(step, audio, player)
@@ -415,47 +415,68 @@ private fun CardView(step: LessonStep.Card, app: AppState, audio: LessonAudio, p
     when (step.tag) {
         "why" -> Kind("How it works", why = true)
         "diff" -> Kind("Not like English")
-        "say" -> Kind("Say it")
-        else -> Kind("Learn")
     }
     StepTitle(step.title)
-    if (step.body.isNotBlank()) {
-        WhiteCard { Text(step.body, style = MaterialTheme.typography.bodyLarge, color = Mw.colors.ink) }
-    }
-    if (step.english.isNotBlank() || step.japanese.isNotBlank()) {
+    val hasDiff = step.english.isNotBlank() || step.japanese.isNotBlank()
+    if (step.body.isNotBlank() || hasDiff || step.show.isNotEmpty()) {
         WhiteCard {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                DiffSide("English", step.english, AppColors.Inside, AppColors.SubText)
-                DiffSide("Japanese", step.japanese, AppColors.Peach, AppColors.CoralDark)
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (step.body.isNotBlank()) Text(step.body, style = MaterialTheme.typography.bodyLarge, color = Mw.colors.ink)
+                if (hasDiff) {
+                    DiffLine("EN", step.english, AppColors.Inside, AppColors.SubText)
+                    DiffLine("JP", step.japanese, AppColors.Peach, AppColors.CoralDark)
+                }
+                step.show.forEach { line ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SayButton(line.jp, audio, player)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(line.jp, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
+                            val sub = listOf(line.r, line.en).filter { it.isNotBlank() }.joinToString(" · ")
+                            if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
+                        }
+                    }
+                }
             }
         }
     }
-    Examples(step.show, audio, player)
     step.say?.let { SayBlock(it, app, audio, player) }
     step.check?.let { CheckBlock(it, audio, player, onAnswered) }
 }
 
-/** 言ってみる：お手本を聞いて、押している間だけ録音。離すと お手本 → 自分の声 */
+/** 英語との違いの1行（EN・JP の小さな札＋文） */
+@Composable
+private fun DiffLine(label: String, text: String, bg: Color, labelColor: Color) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(bg).padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Text(label, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = labelColor, modifier = Modifier.padding(top = 3.dp, end = 8.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = Mw.colors.ink)
+    }
+}
+
+/** 言ってみる：お手本・自分の声を1行に。マイクは押している間だけ録音、離すと お手本 → 自分の声 */
 @Composable
 private fun SayBlock(text: String, app: AppState, audio: LessonAudio, player: Player) {
     val recorder = rememberRecorder()
     val scope = rememberCoroutineScope()
     var mine by remember(text) { mutableStateOf<File?>(null) }
-    WhiteCard(padding = 20.dp) {
-        Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SayButton(text, audio, player, size = 44.dp, filled = true)
-                Text("Model", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 8.dp))
-            }
-            if (mine != null) {
+    if (mine != null) {
+        WhiteCard(padding = 12.dp) {
+            Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    PlayButton(mine, player, size = 44.dp, label = "You")
+                    SayButton(text, audio, player, size = 40.dp)
+                    Text("Model", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 8.dp))
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PlayButton(mine, player, size = 40.dp, label = "You")
                     Text("You", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 8.dp))
                 }
             }
         }
     }
-    HoldToSpeak(app, recorder, player, onRecorded = { f ->
+    HoldToSpeak(app, recorder, player, label = "Hold to say it", onRecorded = { f ->
         mine = f
         scope.launch {
             val model = audio.get(text)
@@ -464,7 +485,7 @@ private fun SayBlock(text: String, app: AppState, audio: LessonAudio, player: Pl
     })
 }
 
-/** カードの中の1問：play があれば声だけで出す。答えると正解をミント、選んだまちがいは灰色 */
+/** 問題：1行の問い（声の問題なら横に再生ボタン）、選択肢、答えたら短いひと言 */
 @Composable
 private fun CheckBlock(check: Check, audio: LessonAudio, player: Player, onAnswered: () -> Unit) {
     var picked by remember(check) { mutableStateOf<Int?>(null) }
@@ -473,14 +494,12 @@ private fun CheckBlock(check: Check, audio: LessonAudio, player: Player, onAnswe
     if (play != null) {
         LaunchedEffect(check) { audio.get(play)?.let { player.play(it) } }
     }
-    Kind("Try it")
-    Text(check.prompt, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink, modifier = Modifier.padding(horizontal = 4.dp))
-    if (play != null) {
-        WhiteCard(padding = 20.dp) {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                SayButton(play, audio, player, size = 64.dp, filled = true)
-                Spacer(Modifier.height(8.dp))
-                Text("Sound only · tap to hear again", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
+    WhiteCard(padding = 14.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(check.prompt, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink, modifier = Modifier.weight(1f))
+            if (play != null) {
+                Spacer(Modifier.width(12.dp))
+                SayButton(play, audio, player, size = 48.dp, filled = true)
             }
         }
     }
@@ -491,13 +510,12 @@ private fun CheckBlock(check: Check, audio: LessonAudio, player: Player, onAnswe
         scope.launch { audio.get(say)?.let { player.play(it) } }
     }
     picked?.let { p ->
-        WhiteCard {
-            Text(
-                (if (p == check.answer) "Yes! " else "Not quite. ") + check.explain,
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (p == check.answer) AppColors.MintDark else Mw.colors.ink,
-            )
-        }
+        Text(
+            (if (p == check.answer) "✓ " else "") + check.explain,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (p == check.answer) AppColors.MintDark else AppColors.SubText,
+            modifier = Modifier.padding(horizontal = 6.dp),
+        )
     }
 }
 
@@ -520,12 +538,12 @@ private fun ChoiceList(choices: List<JpLine>, answer: Int, picked: Int?, onPick:
         Column(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .heightIn(min = 48.dp)
+                .clip(RoundedCornerShape(18.dp))
                 .background(bg)
-                .then(if (answered && isAnswer) Modifier.border(1.5.dp, AppColors.MintLine, RoundedCornerShape(20.dp)) else Modifier)
+                .then(if (answered && isAnswer) Modifier.border(1.5.dp, AppColors.MintLine, RoundedCornerShape(18.dp)) else Modifier)
                 .clickable(enabled = !answered) { onPick(i) }
-                .padding(horizontal = 20.dp, vertical = 14.dp),
+                .padding(horizontal = 18.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.Center,
         ) {
             if (choice.jp.isNotBlank()) {
