@@ -43,6 +43,8 @@ sealed interface LessonStep {
     data class Point(val title: String, val body: String, val blocks: List<JpLine>, val examples: List<JpLine>, val beats: Boolean = false) : LessonStep
     /** 仕組み：ちゃんとした知識をひと言で */
     data class Why(val title: String, val body: String, val examples: List<JpLine>) : LessonStep
+    /** 英語とここが違う：英語ならこう・日本語ならこう、を並べる */
+    data class Diff(val title: String, val english: String, val japanese: String, val examples: List<JpLine>) : LessonStep
     /** 選ぶ：play があれば声だけで出す */
     data class Pick(val prompt: String, val play: String?, val choices: List<JpLine>, val answer: Int, val explain: String) : LessonStep
     /** 並べる：札を順に押して文を作る */
@@ -55,6 +57,7 @@ sealed interface LessonStep {
         is Scene -> lines.map { it.jp }
         is Point -> examples.map { it.jp }
         is Why -> examples.map { it.jp }
+        is Diff -> examples.map { it.jp }
         is Pick -> listOfNotNull(play) + choices.map { it.jp }.filter { it.isNotBlank() }
         is Build -> listOf(full.jp)
         is Wrap -> canSay.map { it.jp }
@@ -73,6 +76,7 @@ private fun stepFrom(o: JSONObject): LessonStep? = when (o.optString("type")) {
     "scene" -> LessonStep.Scene(o.optString("place"), o.optString("emoji"), o.optJSONArray("lines").lines())
     "point" -> LessonStep.Point(o.optString("title"), o.optString("body"), o.optJSONArray("blocks").lines(), o.optJSONArray("examples").lines(), o.optBoolean("beats", false))
     "why" -> LessonStep.Why(o.optString("title"), o.optString("body"), o.optJSONArray("examples").lines())
+    "diff" -> LessonStep.Diff(o.optString("title"), o.optString("english"), o.optString("japanese"), o.optJSONArray("examples").lines())
     "pick" -> LessonStep.Pick(
         prompt = o.optString("prompt"),
         play = o.optString("play").takeIf { it.isNotBlank() },

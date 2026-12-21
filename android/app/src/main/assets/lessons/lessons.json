@@ -110,6 +110,12 @@
      ]
     },
     {
+     "type": "diff",
+     "title": "Five sounds, not fifteen",
+     "english": "English has around 15 vowel sounds, and spelling hides them: the a in cat, cake, car and about are all different.",
+     "japanese": "Japanese has five, and each kana always says the same one. あ is always “a”, wherever you see it."
+    },
+    {
      "type": "pick",
      "prompt": "Listen. Which word was it?",
      "choices": [
@@ -402,6 +408,19 @@
      ]
     },
     {
+     "type": "diff",
+     "title": "Every slot gets its time",
+     "english": "English squeezes weak syllables: “chocolate” comes out as “choc-lit”, and the stressed part carries the word.",
+     "japanese": "Japanese gives every slot the same time and squeezes nothing: チョコレート is cho-ko-ree-to, five even slots.",
+     "examples": [
+      {
+       "jp": "チョコレート",
+       "r": "chokoreeto",
+       "en": "chocolate: 5 slots"
+      }
+     ]
+    },
+    {
      "type": "pick",
      "prompt": "Listen. Building or beer?",
      "choices": [
@@ -631,6 +650,24 @@
      ]
     },
     {
+     "type": "diff",
+     "title": "Pitch, not stress",
+     "english": "English marks the important part of a word by making it louder and longer: REcord (a thing) vs reCORD (to do it).",
+     "japanese": "Japanese keeps the loudness flat and moves the pitch up or down instead. In Tokyo speech, 雨 (rain) goes high-low and 飴 (candy) goes low-high.",
+     "examples": [
+      {
+       "jp": "雨",
+       "r": "ame",
+       "en": "rain: high → low"
+      },
+      {
+       "jp": "飴",
+       "r": "ame",
+       "en": "candy: low → high"
+      }
+     ]
+    },
+    {
      "type": "pick",
      "prompt": "Which English word has the ら sound in it?",
      "choices": [
@@ -818,6 +855,29 @@
      "body": "Long borrowed words are often cut down to their first parts: convenience store → konbini, remote control → rimokon, smartphone → sumaho."
     },
     {
+     "type": "diff",
+     "title": "Same word, new meaning",
+     "english": "A borrowed word keeps its English meaning, you'd think.",
+     "japanese": "Many shift once they arrive. マンション is an apartment block, not a mansion. スマート means slim. クレーム is a complaint, not a claim.",
+     "examples": [
+      {
+       "jp": "マンション",
+       "r": "manshon",
+       "en": "apartment block"
+      },
+      {
+       "jp": "スマート",
+       "r": "sumaato",
+       "en": "slim"
+      },
+      {
+       "jp": "クレーム",
+       "r": "kureemu",
+       "en": "complaint"
+      }
+     ]
+    },
+    {
      "type": "pick",
      "prompt": "Listen. What is it?",
      "choices": [
@@ -987,6 +1047,12 @@
      ]
     },
     {
+     "type": "diff",
+     "title": "No spaces between words",
+     "english": "English marks every word with a space.",
+     "japanese": "Japanese writes words side by side with no spaces. The switch between scripts is what shows you where words start: 日本のコーヒー breaks into 日本 / の / コーヒー by itself."
+    },
+    {
      "type": "pick",
      "prompt": "Which script is コーヒー written in?",
      "choices": [
@@ -1128,6 +1194,24 @@
      "type": "why",
      "title": "Why Japanese avoids a flat no",
      "body": "A direct no can feel like rejecting the person. So Japanese often says no by saying something else is fine: だいじょうぶです, or ちょっと… (“it's a bit…”) and letting the sentence trail off."
+    },
+    {
+     "type": "diff",
+     "title": "はい agrees with what was said",
+     "english": "In English you answer the fact: “Don't you need a bag?” “No, I don't.”",
+     "japanese": "In Japanese you answer the question: ふくろ、いりませんか。“Don't you need a bag?” はい means “Right, I don't.”",
+     "examples": [
+      {
+       "jp": "ふくろ、いりませんか。",
+       "r": "fukuro, irimasen ka.",
+       "en": "Don't you need a bag?"
+      },
+      {
+       "jp": "はい、だいじょうぶです。",
+       "r": "hai, daijoubu desu.",
+       "en": "Right, I'm fine without one."
+      }
+     ]
     },
     {
      "type": "pick",
@@ -1328,6 +1412,19 @@
      "type": "why",
      "title": "The idea behind すみません",
      "body": "It comes from すむ, “to be settled”. すみません is “this isn't settled”: you know you've put someone out. That one feeling covers sorry, excuse me and a humble thank-you."
+    },
+    {
+     "type": "diff",
+     "title": "No “How are you?”",
+     "english": "English greetings come with a check-in: “Hi, how are you?” “Good, you?”",
+     "japanese": "Japanese greetings stand alone. おげんきですか (“are you well?”) is for someone you haven't seen in a while, not for every day.",
+     "examples": [
+      {
+       "jp": "おげんきですか。",
+       "r": "ogenki desu ka.",
+       "en": "Have you been well? (after a long time)"
+      }
+     ]
     },
     {
      "type": "pick",
@@ -1541,6 +1638,12 @@
        "en": "Excuse me, a beer, please."
       }
      ]
+    },
+    {
+     "type": "diff",
+     "title": "No “a”, no “the”, no plural",
+     "english": "English has to choose: a coffee, the coffee, two coffees.",
+     "japanese": "Japanese just says コーヒー. One cup or five, new or already mentioned, the word stays the same and the situation fills in the rest."
     },
     {
      "type": "pick",
@@ -1781,6 +1884,12 @@
      "body": "The u in です is usually so soft you barely hear it: “dess”. ですか sounds like “dess-ka”."
     },
     {
+     "type": "diff",
+     "title": "Polite is built into the verb",
+     "english": "English shows politeness with extra words: “please”, “sir”, “would you mind”.",
+     "japanese": "Japanese builds it into the ending of the sentence. です is the polite form; with close friends people drop it or say だ. You start with です because it's safe with everyone."
+    },
+    {
      "type": "pick",
      "prompt": "Listen. What did they ask?",
      "choices": [
@@ -1970,6 +2079,12 @@
      ]
     },
     {
+     "type": "diff",
+     "title": "The “not” comes last",
+     "english": "English puts “not” early, so you know it's a no right away: “It's not coffee.”",
+     "japanese": "Japanese puts it at the very end: コーヒーじゃないです. You only know it's a no when the sentence finishes, so Japanese listeners wait for the end."
+    },
+    {
      "type": "pick",
      "prompt": "Listen. What did they say?",
      "choices": [
@@ -2151,6 +2266,12 @@
        "en": "This one, please."
       }
      ]
+    },
+    {
+     "type": "diff",
+     "title": "Which side, not how far",
+     "english": "English “this” and “that” are about distance from me.",
+     "japanese": "Japanese これ・それ・あれ are about territory: mine, yours, or nobody's. The same bread is それ to you and これ to the clerk holding it."
     },
     {
      "type": "pick",
@@ -2371,6 +2492,19 @@
      ]
     },
     {
+     "type": "diff",
+     "title": "Names, not “you”",
+     "english": "English uses “you” for everyone, all the time.",
+     "japanese": "Japanese avoids あなた (“you”). It can sound cold or even rude. People use the name with さん, or leave the person out of the sentence entirely.",
+     "examples": [
+      {
+       "jp": "キムさんの",
+       "r": "kimu-san no",
+       "en": "Kim's (instead of “your”)"
+      }
+     ]
+    },
+    {
      "type": "pick",
      "prompt": "Listen. What did they ask?",
      "choices": [
@@ -2534,6 +2668,19 @@
        "jp": "これもください。",
        "r": "kore mo kudasai.",
        "en": "This one too, please."
+      }
+     ]
+    },
+    {
+     "type": "diff",
+     "title": "Little words go after",
+     "english": "English puts small linking words in front: “to Tokyo”, “me too”.",
+     "japanese": "Japanese puts them after the word they belong to: とうきょうへ, わたしも. Once you expect it, sentences start to make sense in order.",
+     "examples": [
+      {
+       "jp": "わたしも",
+       "r": "watashi mo",
+       "en": "me too"
       }
      ]
     },
@@ -2805,6 +2952,24 @@
        "jp": "ごひゃくえん",
        "r": "gohyaku en",
        "en": "¥500"
+      }
+     ]
+    },
+    {
+     "type": "diff",
+     "title": "Counting in ten-thousands",
+     "english": "English counts big numbers in thousands: ten thousand, a hundred thousand.",
+     "japanese": "Japanese has its own word for 10,000: まん. ¥10,000 is いちまんえん, and ¥100,000 is じゅうまんえん (ten まん).",
+     "examples": [
+      {
+       "jp": "いちまんえん",
+       "r": "ichiman en",
+       "en": "¥10,000"
+      },
+      {
+       "jp": "じゅうまんえん",
+       "r": "juuman en",
+       "en": "¥100,000"
       }
      ]
     },

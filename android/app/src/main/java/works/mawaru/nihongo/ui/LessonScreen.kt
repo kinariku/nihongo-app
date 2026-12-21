@@ -130,6 +130,7 @@ fun LessonScreen(
                     is LessonStep.Scene -> SceneView(step, audio, player)
                     is LessonStep.Point -> PointView(step, audio, player)
                     is LessonStep.Why -> WhyView(step, audio, player)
+                    is LessonStep.Diff -> DiffView(step, audio, player)
                     is LessonStep.Pick -> PickView(step, audio, player, onAnswered = { answered = true })
                     is LessonStep.Build -> BuildView(step, audio, player, onAnswered = { answered = true })
                     is LessonStep.Wrap -> WrapView(step, app, voice, audio, player)
@@ -368,6 +369,35 @@ private fun WhyView(step: LessonStep.Why, audio: LessonAudio, player: Player) {
         }
     }
     Examples(step.examples, audio, player)
+}
+
+/** 英語とここが違う：上に英語の考え方（灰色）、下に日本語（ピーチ） */
+@Composable
+private fun DiffView(step: LessonStep.Diff, audio: LessonAudio, player: Player) {
+    Kind("Not like English")
+    StepTitle(step.title)
+    WhiteCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            DiffSide("English", step.english, AppColors.Inside, AppColors.SubText)
+            DiffSide("Japanese", step.japanese, AppColors.Peach, AppColors.CoralDark)
+        }
+    }
+    Examples(step.examples, audio, player)
+}
+
+@Composable
+private fun DiffSide(label: String, text: String, bg: Color, labelColor: Color) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(bg)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    ) {
+        Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = labelColor)
+        Spacer(Modifier.height(4.dp))
+        Text(text, style = MaterialTheme.typography.bodyLarge, color = Mw.colors.ink)
+    }
 }
 
 /** 選ぶ：play があれば声だけ。答えると正解をミント、選んだまちがいは灰色 */
