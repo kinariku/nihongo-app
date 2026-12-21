@@ -49,8 +49,23 @@ sealed interface LessonStep {
     data class Pick(val prompt: String, val play: String?, val choices: List<JpLine>, val answer: Int, val explain: String) : LessonStep
     /** 並べる：札を順に押して文を作る */
     data class Build(val prompt: String, val tiles: List<JpLine>, val answer: List<String>, val full: JpLine) : LessonStep
-    /** まとめ：これで言えること＋呼び名 */
-    data class Wrap(val canSay: List<JpLine>, val name: JpLine, val nameBody: String) : LessonStep
+    /** まとめ：これで言えること＋呼び名（呼び名はない回もある） */
+    data class Wrap(val canSay: List<JpLine>, val name: JpLine?, val nameBody: String) : LessonStep
+
+    /**
+     * 1枚のカード：ひと言の説明＋聞く音（show）＋すぐ1問（check）＋言ってみる（say）。どれも無い枚もある。
+     * tag は見出しの種類（why＝仕組み、diff＝英語との違い、say＝言ってみる）。diff のときは english／japanese を並べる。
+     */
+    data class Card(
+        val title: String,
+        val tag: String,
+        val body: String,
+        val show: List<JpLine>,
+        val english: String,
+        val japanese: String,
+        val check: Check?,
+        val say: String?,
+    ) : LessonStep
 
     /** 先に声を作っておく文 */
     fun texts(): List<String> = when (this) {
@@ -61,13 +76,19 @@ sealed interface LessonStep {
         is Pick -> listOfNotNull(play) + choices.map { it.jp }.filter { it.isNotBlank() }
         is Build -> listOf(full.jp)
         is Wrap -> canSay.map { it.jp }
+        is Card -> show.map { it.jp } + listOfNotNull(check?.play, say) + check?.choices?.map { it.jp }?.filter { it.isNotBlank() }.orEmpty()
     }
 }
 
+/** カードの中の1問 */
+data class Check(val prompt: String, val play: String?, val choices: List<JpLine>, val answer: Int, val explain: String)
+
 data class Lesson(val id: String, val title: String, val goal: String, val minutes: Int, val steps: List<LessonStep>, val unit: String = "")
 
-/** レッスンのまとまり（Start from zero・First conversations） */
-data class LessonUnit(val id: String, val title: String, val goal: String)
+/** テーマ（母音・長さ…）。part は大きなまとまり（Start from zero・First conversations） */
+data class LessonUnit(val id: String, val title: String, val goal: String, val part: String = "")
+
+data class LessonPart(val id: String, val title: String)
 
 private fun JSONArray?.lines(): List<JpLine> =
     if (this == null) emptyList() else List(length()) { JpLine.fromJson(getJSONObject(it)) }
@@ -91,8 +112,29 @@ private fun stepFrom(o: JSONObject): LessonStep? = when (o.optString("type")) {
         full = o.optJSONObject("full")?.let { JpLine.fromJson(it) } ?: JpLine(""),
     )
     "wrap" -> {
-        val n = o.optJSONObject("name") ?: JSONObject()
-        LessonStep.Wrap(o.optJSONArray("canSay").lines(), JpLine.fromJson(n), n.optString("body"))
+        val n = o.optJSONObject("name")
+        LessonStep.Wrap(o.optJSONArray("canSay").lines(), n?.let { JpLine.fromJson(it) }, n?.optString("body").orEmpty())
+    }
+    "card" -> {
+        val d = o.optJSONObject("diff")
+        LessonStep.Card(
+            title = o.optString("title"),
+            tag = o.optString("tag"),
+            body = o.optString("body"),
+            show = o.optJSONArray("show").lines(),
+            english = d?.optString("english").orEmpty(),
+            japanese = d?.optString("japanese").orEmpty(),
+            check = o.optJSONObject("check")?.let { c ->
+                Check(
+                    prompt = c.optString("prompt"),
+                    play = c.optString("play").takeIf { it.isNotBlank() },
+                    choices = c.optJSONArray("choices").lines(),
+                    answer = c.optInt("answer"),
+                    explain = c.optString("explain"),
+                )
+            },
+            say = o.optString("say").takeIf { it.isNotBlank() },
+        )
     }
     else -> null
 }
@@ -106,7 +148,11 @@ class LessonBook(context: Context) {
     }.getOrDefault(JSONObject())
 
     val units: List<LessonUnit> = root.optJSONArray("units")?.let { a ->
-        List(a.length()) { i -> a.getJSONObject(i).let { LessonUnit(it.optString("id"), it.optString("title"), it.optString("goal")) } }
+        List(a.length()) { i -> a.getJSONObject(i).let { LessonUnit(it.optString("id"), it.optString("title"), it.optString("goal"), it.optString("part")) } }
+    } ?: emptyList()
+
+    val parts: List<LessonPart> = root.optJSONArray("parts")?.let { a ->
+        List(a.length()) { i -> a.getJSONObject(i).let { LessonPart(it.optString("id"), it.optString("title")) } }
     } ?: emptyList()
 
     val lessons: List<Lesson> = runCatching {

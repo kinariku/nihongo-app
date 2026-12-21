@@ -50,8 +50,10 @@ import works.mawaru.nihongo.audio.ChibiVoice
 import works.mawaru.nihongo.audio.LessonAudio
 import works.mawaru.nihongo.audio.Player
 import works.mawaru.nihongo.audio.rememberPlayer
+import works.mawaru.nihongo.audio.rememberRecorder
 import works.mawaru.nihongo.data.AppState
 import works.mawaru.nihongo.data.Card
+import works.mawaru.nihongo.data.Check
 import works.mawaru.nihongo.data.JpLine
 import works.mawaru.nihongo.data.Kana
 import works.mawaru.nihongo.data.LessonBook
@@ -62,6 +64,7 @@ import works.mawaru.uikit.containers.MawaruFrame
 import works.mawaru.uikit.theme.MawaruIcons
 import works.mawaru.uikit.theme.Mw
 import works.mawaru.uikit.ui.BarIcon
+import java.io.File
 
 /** 「仕組み」の札の色（butter の濃い方。知識のメモだけに使う） */
 private val WhyInk = Color(0xFF7A5F1A)
@@ -117,7 +120,9 @@ fun LessonScreen(
         }
         AnimatedContent(targetState = index, label = "step") { i ->
             val step = steps[i]
-            var answered by remember(lessonId, i) { mutableStateOf(step !is LessonStep.Pick && step !is LessonStep.Build) }
+            var answered by remember(lessonId, i) {
+                mutableStateOf(step !is LessonStep.Pick && step !is LessonStep.Build && !(step is LessonStep.Card && step.check != null))
+            }
             Column(
                 Modifier
                     .fillMaxSize()
@@ -134,6 +139,7 @@ fun LessonScreen(
                     is LessonStep.Pick -> PickView(step, audio, player, onAnswered = { answered = true })
                     is LessonStep.Build -> BuildView(step, audio, player, onAnswered = { answered = true })
                     is LessonStep.Wrap -> WrapView(step, app, voice, audio, player)
+                    is LessonStep.Card -> CardView(step, app, audio, player, onAnswered = { answered = true })
                 }
                 Spacer(Modifier.height(4.dp))
                 val last = i == steps.lastIndex
@@ -400,6 +406,138 @@ private fun DiffSide(label: String, text: String, bg: Color, labelColor: Color) 
     }
 }
 
+/**
+ * 1枚のカード：見出し、ひと言の説明、英語との違い、聞く音、言ってみる、すぐ1問。
+ * あるものだけを上から並べる。
+ */
+@Composable
+private fun CardView(step: LessonStep.Card, app: AppState, audio: LessonAudio, player: Player, onAnswered: () -> Unit) {
+    when (step.tag) {
+        "why" -> Kind("How it works", why = true)
+        "diff" -> Kind("Not like English")
+        "say" -> Kind("Say it")
+        else -> Kind("Learn")
+    }
+    StepTitle(step.title)
+    if (step.body.isNotBlank()) {
+        WhiteCard { Text(step.body, style = MaterialTheme.typography.bodyLarge, color = Mw.colors.ink) }
+    }
+    if (step.english.isNotBlank() || step.japanese.isNotBlank()) {
+        WhiteCard {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                DiffSide("English", step.english, AppColors.Inside, AppColors.SubText)
+                DiffSide("Japanese", step.japanese, AppColors.Peach, AppColors.CoralDark)
+            }
+        }
+    }
+    Examples(step.show, audio, player)
+    step.say?.let { SayBlock(it, app, audio, player) }
+    step.check?.let { CheckBlock(it, audio, player, onAnswered) }
+}
+
+/** 言ってみる：お手本を聞いて、押している間だけ録音。離すと お手本 → 自分の声 */
+@Composable
+private fun SayBlock(text: String, app: AppState, audio: LessonAudio, player: Player) {
+    val recorder = rememberRecorder()
+    val scope = rememberCoroutineScope()
+    var mine by remember(text) { mutableStateOf<File?>(null) }
+    WhiteCard(padding = 20.dp) {
+        Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SayButton(text, audio, player, size = 44.dp, filled = true)
+                Text("Model", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 8.dp))
+            }
+            if (mine != null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PlayButton(mine, player, size = 44.dp, label = "You")
+                    Text("You", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 8.dp))
+                }
+            }
+        }
+    }
+    HoldToSpeak(app, recorder, player, onRecorded = { f ->
+        mine = f
+        scope.launch {
+            val model = audio.get(text)
+            player.playAll(listOfNotNull(model, f))
+        }
+    })
+}
+
+/** カードの中の1問：play があれば声だけで出す。答えると正解をミント、選んだまちがいは灰色 */
+@Composable
+private fun CheckBlock(check: Check, audio: LessonAudio, player: Player, onAnswered: () -> Unit) {
+    var picked by remember(check) { mutableStateOf<Int?>(null) }
+    val scope = rememberCoroutineScope()
+    val play = check.play
+    if (play != null) {
+        LaunchedEffect(check) { audio.get(play)?.let { player.play(it) } }
+    }
+    Kind("Try it")
+    Text(check.prompt, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink, modifier = Modifier.padding(horizontal = 4.dp))
+    if (play != null) {
+        WhiteCard(padding = 20.dp) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                SayButton(play, audio, player, size = 64.dp, filled = true)
+                Spacer(Modifier.height(8.dp))
+                Text("Sound only · tap to hear again", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
+            }
+        }
+    }
+    ChoiceList(check.choices, check.answer, picked) { i ->
+        picked = i
+        onAnswered()
+        val say = play ?: check.choices[check.answer].jp
+        scope.launch { audio.get(say)?.let { player.play(it) } }
+    }
+    picked?.let { p ->
+        WhiteCard {
+            Text(
+                (if (p == check.answer) "Yes! " else "Not quite. ") + check.explain,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (p == check.answer) AppColors.MintDark else Mw.colors.ink,
+            )
+        }
+    }
+}
+
+/** 選択肢の列。答えたら正解をミントのふち、選んだまちがいは灰色 */
+@Composable
+private fun ChoiceList(choices: List<JpLine>, answer: Int, picked: Int?, onPick: (Int) -> Unit) {
+    choices.forEachIndexed { i, choice ->
+        val answered = picked != null
+        val isAnswer = i == answer
+        val bg = when {
+            answered && isAnswer -> AppColors.Mint
+            answered && i == picked -> AppColors.Inside
+            else -> Mw.colors.card
+        }
+        val ink = when {
+            answered && isAnswer -> AppColors.MintDark
+            answered -> AppColors.SubText
+            else -> Mw.colors.ink
+        }
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(bg)
+                .then(if (answered && isAnswer) Modifier.border(1.5.dp, AppColors.MintLine, RoundedCornerShape(20.dp)) else Modifier)
+                .clickable(enabled = !answered) { onPick(i) }
+                .padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            if (choice.jp.isNotBlank()) {
+                Text(choice.jp, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = ink)
+                if (choice.r.isNotBlank()) Text(choice.r, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
+            } else {
+                Text(choice.en, style = MaterialTheme.typography.titleMedium.copy(fontWeight = if (answered && isAnswer) FontWeight.Bold else FontWeight.Normal), color = ink)
+            }
+        }
+    }
+}
+
 /** 選ぶ：play があれば声だけ。答えると正解をミント、選んだまちがいは灰色 */
 @Composable
 private fun PickView(step: LessonStep.Pick, audio: LessonAudio, player: Player, onAnswered: () -> Unit) {
@@ -562,10 +700,10 @@ private fun WrapView(step: LessonStep.Wrap, app: AppState, voice: ChibiVoice, au
                 Icon(MawaruIcons.Check, contentDescription = null, tint = AppColors.MintDark, modifier = Modifier.size(28.dp))
             }
             Spacer(Modifier.height(10.dp))
-            Text("You can now say", style = MaterialTheme.typography.headlineSmall, color = Mw.colors.ink)
+            Text(if (step.canSay.isNotEmpty()) "You can now say" else "Done", style = MaterialTheme.typography.headlineSmall, color = Mw.colors.ink)
         }
     }
-    WhiteCard {
+    if (step.canSay.isNotEmpty()) WhiteCard {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             step.canSay.forEach { line ->
                 val inBox = app.box.any { it.phrase == line.jp }
@@ -599,6 +737,7 @@ private fun WrapView(step: LessonStep.Wrap, app: AppState, voice: ChibiVoice, au
             }
         }
     }
+    val name = step.name ?: return
     WhiteCard {
         Row(verticalAlignment = Alignment.Top) {
             Box(Modifier.size(32.dp).clip(CircleShape).background(WhyBg), contentAlignment = Alignment.Center) {
@@ -607,8 +746,8 @@ private fun WrapView(step: LessonStep.Wrap, app: AppState, voice: ChibiVoice, au
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 FieldLabel("The proper name")
-                Text(step.name.jp, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
-                Text("${step.name.r} · ${step.name.en}", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
+                Text(name.jp, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
+                Text("${name.r} · ${name.en}", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
                 if (step.nameBody.isNotBlank()) {
                     Spacer(Modifier.height(6.dp))
                     Text(step.nameBody, style = MaterialTheme.typography.bodyLarge, color = Mw.colors.ink)

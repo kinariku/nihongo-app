@@ -175,7 +175,7 @@ private fun ListenRepeat(app: AppState, card: Card, player: Player, next: (Boole
 
 /** 押している間だけ録音するボタン */
 @Composable
-private fun HoldToSpeak(app: AppState, recorder: Recorder, player: Player, onRecorded: (File) -> Unit, label: String = "Hold to speak · let go to compare") {
+internal fun HoldToSpeak(app: AppState, recorder: Recorder, player: Player, onRecorded: (File) -> Unit, label: String = "Hold to speak · let go to compare") {
     val mic = rememberMicPermission()
     // 録音中の表示が変わっても押している指を見失わないよう、ジェスチャーは作り直さず、最新の処理だけ差し替える
     val latestOnRecorded by rememberUpdatedState(onRecorded)

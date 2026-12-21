@@ -93,11 +93,25 @@ fun LessonsScreen(
             // まとまり（Start from zero など）ごとに見出しをつけて並べる。まとまりがなければ全部を1つに
             val groups = if (book.units.isEmpty()) listOf(null to lessons)
             else book.units.map { u -> u to lessons.filter { it.unit == u.id } }.filter { it.second.isNotEmpty() }
+            var lastPart: String? = null
             groups.forEach { (unit, list) ->
+                val partId = unit?.part.orEmpty()
+                val part = book.parts.firstOrNull { it.id == partId }
+                if (part != null && partId != lastPart) {
+                    item(key = "part-" + part.id) {
+                        Text(
+                            part.title,
+                            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                            color = Mw.colors.ink,
+                            modifier = Modifier.padding(start = 4.dp, top = 20.dp),
+                        )
+                    }
+                }
+                lastPart = partId
                 if (unit != null) {
                     item(key = "unit-" + unit.id) {
                         Column(Modifier.padding(start = 4.dp, top = 12.dp, bottom = 4.dp)) {
-                            Text(unit.title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
+                            Text(unit.title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = AppColors.CoralDark)
                             Text(unit.goal, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
                         }
                     }
