@@ -113,107 +113,94 @@
     {
      "type": "card",
      "title": "English has about 15. Japanese has 5.",
-     "body": "A rough map of where your tongue sits. Gray: English vowels, by key word. Coral: the five Japanese vowels. Tap a coral one to hear it.",
+     "body": "Where your tongue sits for each vowel. Gray: English, by a word that has it. Coral: Japanese. Tap one to hear it.",
      "vmap": {
       "en": [
        {
         "w": "see",
-        "x": 0.08,
-        "y": 0.08
+        "x": 58,
+        "y": 33,
+        "at": "b"
        },
        {
         "w": "sit",
-        "x": 0.2,
-        "y": 0.24
+        "x": 112,
+        "y": 62,
+        "at": "r"
        },
        {
-        "w": "day",
-        "x": 0.14,
-        "y": 0.4,
-        "slide": true
-       },
-       {
-        "w": "pet",
-        "x": 0.26,
-        "y": 0.56
+        "w": "bed",
+        "x": 94,
+        "y": 138,
+        "at": "r"
        },
        {
         "w": "cat",
-        "x": 0.16,
-        "y": 0.8
-       },
-       {
-        "w": "bird",
-        "x": 0.47,
-        "y": 0.42
-       },
-       {
-        "w": "about",
-        "x": 0.48,
-        "y": 0.58
+        "x": 124,
+        "y": 188,
+        "at": "r"
        },
        {
         "w": "cup",
-        "x": 0.63,
-        "y": 0.7
+        "x": 214,
+        "y": 136,
+        "at": "r"
        },
        {
         "w": "father",
-        "x": 0.56,
-        "y": 0.93
+        "x": 288,
+        "y": 196,
+        "at": "l"
        },
        {
         "w": "thought",
-        "x": 0.88,
-        "y": 0.76
-       },
-       {
-        "w": "go",
-        "x": 0.9,
-        "y": 0.44,
-        "slide": true
+        "x": 293,
+        "y": 152,
+        "at": "l"
        },
        {
         "w": "put",
-        "x": 0.74,
-        "y": 0.26
+        "x": 262,
+        "y": 62,
+        "at": "b"
        },
        {
         "w": "food",
-        "x": 0.9,
-        "y": 0.08
+        "x": 294,
+        "y": 32,
+        "at": "l"
        }
       ],
       "jp": [
        {
         "k": "い",
         "r": "i",
-        "x": 0.13,
-        "y": 0.13
+        "x": 90,
+        "y": 46
        },
        {
         "k": "え",
         "r": "e",
-        "x": 0.3,
-        "y": 0.47
+        "x": 106,
+        "y": 104
        },
        {
         "k": "あ",
         "r": "a",
-        "x": 0.45,
-        "y": 0.86
+        "x": 196,
+        "y": 184
        },
        {
         "k": "お",
         "r": "o",
-        "x": 0.8,
-        "y": 0.52
+        "x": 272,
+        "y": 108
        },
        {
         "k": "う",
         "r": "u",
-        "x": 0.66,
-        "y": 0.16
+        "x": 226,
+        "y": 44
        }
       ]
      }
@@ -606,16 +593,78 @@
      "type": "card",
      "title": "Hold it, and it's a new word",
      "body": "Holding a vowel for one more slot changes the meaning. Katakana marks it with ー.",
-     "show": [
+     "beats": [
       {
-       "jp": "ビル",
-       "r": "biru",
-       "en": "building"
+       "label": "ビル",
+       "en": "building",
+       "m": [
+        [
+         "ビ",
+         "bi"
+        ],
+        [
+         "ル",
+         "ru"
+        ]
+       ]
       },
       {
-       "jp": "ビール",
-       "r": "biiru",
-       "en": "beer"
+       "label": "ビール",
+       "en": "beer",
+       "m": [
+        [
+         "ビ",
+         "bi"
+        ],
+        [
+         "ー",
+         "i"
+        ],
+        [
+         "ル",
+         "ru"
+        ]
+       ]
+      },
+      {
+       "label": "コピー",
+       "en": "copy",
+       "m": [
+        [
+         "コ",
+         "ko"
+        ],
+        [
+         "ピ",
+         "pi"
+        ],
+        [
+         "ー",
+         "i"
+        ]
+       ]
+      },
+      {
+       "label": "コーヒー",
+       "en": "coffee",
+       "m": [
+        [
+         "コ",
+         "ko"
+        ],
+        [
+         "ー",
+         "o"
+        ],
+        [
+         "ヒ",
+         "hi"
+        ],
+        [
+         "ー",
+         "i"
+        ]
+       ]
       }
      ]
     },
@@ -718,18 +767,6 @@
      "type": "card",
      "title": "Same idea in hiragana",
      "body": "Hiragana writes the extra slot as another vowel.",
-     "show": [
-      {
-       "jp": "おばさん",
-       "r": "obasan",
-       "en": "aunt"
-      },
-      {
-       "jp": "おばあさん",
-       "r": "obaasan",
-       "en": "grandmother"
-      }
-     ],
      "check": {
       "prompt": "Listen. Who is it?",
       "choices": [
@@ -743,7 +780,89 @@
       "answer": 0,
       "explain": "おばあさん holds the あ.",
       "play": "おばあさん"
-     }
+     },
+     "beats": [
+      {
+       "label": "おばさん",
+       "en": "aunt",
+       "m": [
+        [
+         "お",
+         "o"
+        ],
+        [
+         "ば",
+         "ba"
+        ],
+        [
+         "さ",
+         "sa"
+        ],
+        [
+         "ん",
+         "n"
+        ]
+       ]
+      },
+      {
+       "label": "おばあさん",
+       "en": "grandmother",
+       "m": [
+        [
+         "お",
+         "o"
+        ],
+        [
+         "ば",
+         "ba"
+        ],
+        [
+         "あ",
+         "a"
+        ],
+        [
+         "さ",
+         "sa"
+        ],
+        [
+         "ん",
+         "n"
+        ]
+       ]
+      },
+      {
+       "label": "ゆき",
+       "en": "snow",
+       "m": [
+        [
+         "ゆ",
+         "yu"
+        ],
+        [
+         "き",
+         "ki"
+        ]
+       ]
+      },
+      {
+       "label": "ゆうき",
+       "en": "courage",
+       "m": [
+        [
+         "ゆ",
+         "yu"
+        ],
+        [
+         "う",
+         "u"
+        ],
+        [
+         "き",
+         "ki"
+        ]
+       ]
+      }
+     ]
     },
     {
      "type": "card",
@@ -934,16 +1053,70 @@
      "type": "card",
      "title": "っ is a held breath",
      "body": "A small っ isn't said. Get ready for the next sound, hold it for one slot, then let go: ki-(hold)-te.",
-     "show": [
+     "beats": [
       {
-       "jp": "きて",
-       "r": "kite",
-       "en": "come"
+       "label": "きて",
+       "en": "come",
+       "m": [
+        [
+         "き",
+         "ki"
+        ],
+        [
+         "て",
+         "te"
+        ]
+       ]
       },
       {
-       "jp": "きって",
-       "r": "kitte",
-       "en": "stamp"
+       "label": "きって",
+       "en": "stamp",
+       "m": [
+        [
+         "き",
+         "ki"
+        ],
+        [
+         "っ",
+         "hold"
+        ],
+        [
+         "て",
+         "te"
+        ]
+       ]
+      },
+      {
+       "label": "さか",
+       "en": "slope",
+       "m": [
+        [
+         "さ",
+         "sa"
+        ],
+        [
+         "か",
+         "ka"
+        ]
+       ]
+      },
+      {
+       "label": "さっか",
+       "en": "writer",
+       "m": [
+        [
+         "さ",
+         "sa"
+        ],
+        [
+         "っ",
+         "hold"
+        ],
+        [
+         "か",
+         "ka"
+        ]
+       ]
       }
      ]
     },
@@ -1109,11 +1282,52 @@
      "type": "card",
      "title": "One syllable, two slots",
      "body": "ほん sounds like one syllable, “hon”, and Japanese speakers hear it that way too. But the ん still holds its own slot of time.",
-     "show": [
+     "beats": [
       {
-       "jp": "ほん",
-       "r": "hon",
-       "en": "book"
+       "label": "こな",
+       "en": "flour",
+       "m": [
+        [
+         "こ",
+         "ko"
+        ],
+        [
+         "な",
+         "na"
+        ]
+       ]
+      },
+      {
+       "label": "こんな",
+       "en": "this kind of",
+       "m": [
+        [
+         "こ",
+         "ko"
+        ],
+        [
+         "ん",
+         "n"
+        ],
+        [
+         "な",
+         "na"
+        ]
+       ]
+      },
+      {
+       "label": "ほん",
+       "en": "book",
+       "m": [
+        [
+         "ほ",
+         "ho"
+        ],
+        [
+         "ん",
+         "n"
+        ]
+       ]
       }
      ]
     },
@@ -1901,16 +2115,42 @@
      "type": "card",
      "title": "Pitch, not stress",
      "body": "Japanese doesn't make syllables louder. It steps the pitch up or down, and that can change the word.",
-     "show": [
+     "pitch": [
       {
-       "jp": "雨",
-       "r": "ame",
-       "en": "rain: high → low"
+       "label": "雨",
+       "en": "rain",
+       "m": [
+        [
+         "あ",
+         "a"
+        ],
+        [
+         "め",
+         "me"
+        ]
+       ],
+       "h": [
+        1,
+        0
+       ]
       },
       {
-       "jp": "飴",
-       "r": "ame",
-       "en": "candy: low → high"
+       "label": "飴",
+       "en": "candy",
+       "m": [
+        [
+         "あ",
+         "a"
+        ],
+        [
+         "め",
+         "me"
+        ]
+       ],
+       "h": [
+        0,
+        1
+       ]
       }
      ]
     },
@@ -1986,18 +2226,6 @@
     {
      "type": "card",
      "title": "Chopsticks or bridge?",
-     "show": [
-      {
-       "jp": "箸",
-       "r": "hashi",
-       "en": "chopsticks: high → low"
-      },
-      {
-       "jp": "橋",
-       "r": "hashi",
-       "en": "bridge: low → high"
-      }
-     ],
      "check": {
       "prompt": "Listen.",
       "choices": [
@@ -2011,7 +2239,45 @@
       "answer": 0,
       "explain": "箸 drops after は.",
       "play": "箸"
-     }
+     },
+     "pitch": [
+      {
+       "label": "箸",
+       "en": "chopsticks",
+       "m": [
+        [
+         "は",
+         "ha"
+        ],
+        [
+         "し",
+         "shi"
+        ]
+       ],
+       "h": [
+        1,
+        0
+       ]
+      },
+      {
+       "label": "橋",
+       "en": "bridge",
+       "m": [
+        [
+         "は",
+         "ha"
+        ],
+        [
+         "し",
+         "shi"
+        ]
+       ],
+       "h": [
+        0,
+        1
+       ]
+      }
+     ]
     },
     {
      "type": "card",
@@ -2045,14 +2311,70 @@
     {
      "type": "card",
      "title": "Questions rise at the end",
-     "show": [
+     "say": "これですか",
+     "pitch": [
       {
-       "jp": "これですか",
-       "r": "kore desu ka",
-       "en": "is it this? (rises on か)"
+       "label": "これです。",
+       "en": "it's this",
+       "m": [
+        [
+         "こ",
+         "ko"
+        ],
+        [
+         "れ",
+         "re"
+        ],
+        [
+         "で",
+         "de"
+        ],
+        [
+         "す",
+         "su"
+        ]
+       ],
+       "h": [
+        0,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "label": "これですか？",
+       "en": "is it this?",
+       "m": [
+        [
+         "こ",
+         "ko"
+        ],
+        [
+         "れ",
+         "re"
+        ],
+        [
+         "で",
+         "de"
+        ],
+        [
+         "す",
+         "su"
+        ],
+        [
+         "か",
+         "ka"
+        ]
+       ],
+       "h": [
+        0,
+        1,
+        1,
+        1,
+        2
+       ]
       }
-     ],
-     "say": "これですか"
+     ]
     },
     {
      "type": "card",
@@ -2101,16 +2423,31 @@
      "type": "card",
      "title": "You already know thousands",
      "body": "Everyday Japanese is full of English, said with Japanese sounds.",
-     "show": [
+     "morph": [
       {
-       "jp": "タクシー",
-       "r": "takushii",
-       "en": "taxi"
+       "en": "bus",
+       "jp": "バス",
+       "r": "bas{u}"
       },
       {
-       "jp": "ホテル",
-       "r": "hoteru",
-       "en": "hotel"
+       "en": "ice",
+       "jp": "アイス",
+       "r": "ais{u}"
+      },
+      {
+       "en": "test",
+       "jp": "テスト",
+       "r": "tes{u}t{o}"
+      },
+      {
+       "en": "bed",
+       "jp": "ベッド",
+       "r": "be{d}d{o}"
+      },
+      {
+       "en": "taxi",
+       "jp": "タクシー",
+       "r": "tak{u}shii"
       }
      ]
     },
@@ -2238,18 +2575,6 @@
     {
      "type": "card",
      "title": "L and R become the ら tap",
-     "show": [
-      {
-       "jp": "ホテル",
-       "r": "hoteru",
-       "en": "hotel"
-      },
-      {
-       "jp": "ライス",
-       "r": "raisu",
-       "en": "rice"
-      }
-     ],
      "check": {
       "prompt": "How would “milk” sound?",
       "choices": [
@@ -2265,7 +2590,29 @@
       ],
       "answer": 0,
       "explain": "L → ら tap, and a vowel after each consonant: mi-ru-ku."
-     }
+     },
+     "morph": [
+      {
+       "en": "hotel",
+       "jp": "ホテル",
+       "r": "hote{ru}"
+      },
+      {
+       "en": "rice",
+       "jp": "ライス",
+       "r": "{r}ais{u}"
+      },
+      {
+       "en": "milk",
+       "jp": "ミルク",
+       "r": "mi{ru}k{u}"
+      },
+      {
+       "en": "video",
+       "jp": "ビデオ",
+       "r": "{b}ideo"
+      }
+     ]
     },
     {
      "type": "card",
@@ -2338,23 +2685,6 @@
      "type": "card",
      "title": "Long words get cut",
      "body": "Borrowed words are often shortened to their first parts.",
-     "show": [
-      {
-       "jp": "コンビニ",
-       "r": "konbini",
-       "en": "convenience store"
-      },
-      {
-       "jp": "スマホ",
-       "r": "sumaho",
-       "en": "smartphone"
-      },
-      {
-       "jp": "リモコン",
-       "r": "rimokon",
-       "en": "remote control"
-      }
-     ],
      "check": {
       "prompt": "Listen. What is it?",
       "choices": [
@@ -2371,7 +2701,24 @@
       "answer": 0,
       "explain": "スマホ: sumaho, from sumaatofon (smartphone).",
       "play": "スマホ"
-     }
+     },
+     "morph": [
+      {
+       "en": "convenience store",
+       "jp": "コンビニ",
+       "r": "konbini"
+      },
+      {
+       "en": "smartphone",
+       "jp": "スマホ",
+       "r": "sumaho"
+      },
+      {
+       "en": "remote control",
+       "jp": "リモコン",
+       "r": "rimokon"
+      }
+     ]
     },
     {
      "type": "card",
@@ -4196,35 +4543,71 @@
     {
      "type": "card",
      "title": "これ: near me",
-     "show": [
+     "zones": [
       {
-       "jp": "これ",
+       "word": "これ",
        "r": "kore",
-       "en": "this (near me)"
+       "where": "near me"
+      },
+      {
+       "word": "それ",
+       "r": "sore",
+       "where": "near you"
+      },
+      {
+       "word": "あれ",
+       "r": "are",
+       "where": "over there"
       }
-     ]
+     ],
+     "focus": 0,
+     "body": "Anything in your own space: in your hand, on your desk, on your plate."
     },
     {
      "type": "card",
      "title": "それ: near you",
-     "show": [
+     "zones": [
       {
-       "jp": "それ",
+       "word": "これ",
+       "r": "kore",
+       "where": "near me"
+      },
+      {
+       "word": "それ",
        "r": "sore",
-       "en": "that (near you)"
+       "where": "near you"
+      },
+      {
+       "word": "あれ",
+       "r": "are",
+       "where": "over there"
       }
-     ]
+     ],
+     "focus": 1,
+     "body": "Anything in the other person's space, even if they are standing right next to you."
     },
     {
      "type": "card",
      "title": "あれ: far from us both",
-     "show": [
+     "zones": [
       {
-       "jp": "あれ",
+       "word": "これ",
+       "r": "kore",
+       "where": "near me"
+      },
+      {
+       "word": "それ",
+       "r": "sore",
+       "where": "near you"
+      },
+      {
+       "word": "あれ",
        "r": "are",
-       "en": "that over there"
+       "where": "over there"
       }
-     ]
+     ],
+     "focus": 2,
+     "body": "Anything in neither space: across the room, across the street, in the sky."
     },
     {
      "type": "card",

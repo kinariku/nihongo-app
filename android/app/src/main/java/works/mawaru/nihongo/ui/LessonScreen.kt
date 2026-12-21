@@ -1,5 +1,12 @@
 package works.mawaru.nihongo.ui
 
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.layout.layout
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.RowScope
+import kotlin.math.roundToInt
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -60,6 +67,14 @@ import works.mawaru.nihongo.data.AppState
 import works.mawaru.nihongo.data.Card
 import works.mawaru.nihongo.data.Check
 import works.mawaru.nihongo.data.VowelMap
+import works.mawaru.nihongo.data.Beats
+import works.mawaru.nihongo.data.Pitch
+import works.mawaru.nihongo.data.Morph
+import works.mawaru.nihongo.data.Zone
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import works.mawaru.nihongo.data.JpLine
 import works.mawaru.nihongo.data.Kana
 import works.mawaru.nihongo.data.LessonBook
@@ -418,6 +433,10 @@ private fun CardView(step: LessonStep.Card, app: AppState, audio: LessonAudio, p
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (step.body.isNotBlank()) Text(step.body, style = MaterialTheme.typography.bodyLarge, color = Mw.colors.ink)
             step.vowelMap?.let { VowelMapView(it, audio, player) }
+            if (step.beats.isNotEmpty()) BeatsBlock(step.beats, audio, player)
+            if (step.pitch.isNotEmpty()) PitchBlock(step.pitch, audio, player)
+            if (step.morph.isNotEmpty()) MorphBlock(step.morph, audio, player)
+            if (step.zones.isNotEmpty()) ZonesRow(step.zones, step.focus, audio, player)
             step.compare.forEach { row ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     SayButton(row.jp, audio, player, size = 36.dp)
@@ -429,7 +448,7 @@ private fun CardView(step: LessonStep.Card, app: AppState, audio: LessonAudio, p
                     Column(Modifier.weight(1f)) {
                         Text(
                             buildAnnotatedString {
-                                withStyle(SpanStyle(color = AppColors.MintDark, fontWeight = FontWeight.Bold)) { append("like  ") }
+                                withStyle(SpanStyle(color = Color(0xFFA3A3A3), fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 0.4.sp)) { append("LIKE   ") }
                                 append(row.like)
                             },
                             style = MaterialTheme.typography.bodyMedium,
@@ -437,7 +456,7 @@ private fun CardView(step: LessonStep.Card, app: AppState, audio: LessonAudio, p
                         )
                         Text(
                             buildAnnotatedString {
-                                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("not  ") }
+                                withStyle(SpanStyle(color = Color(0xFFA3A3A3), fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 0.4.sp)) { append("NOT    ") }
                                 append(row.unlike)
                             },
                             style = MaterialTheme.typography.bodyMedium,
@@ -468,45 +487,301 @@ private fun CardView(step: LessonStep.Card, app: AppState, audio: LessonAudio, p
 }
 
 /**
- * 母音の地図：横は舌の前→後ろ、縦は高い→低い。英語の母音（灰色の単語）と日本語の5つ（コーラルの丸、押すと鳴る）
+ * 母音の地図：横は舌の前→後ろ、縦は閉じた→開いた。座標はページと同じ 320×232 の枠で、
+ * 英語は灰色の点＋単語（単語の置き場所 at は l/r/b を手で決めて重ならないようにしてある）、
+ * 日本語は白いふちのコーラルの丸で、押すと鳴る。
  */
 @Composable
 private fun VowelMapView(map: VowelMap, audio: LessonAudio, player: Player) {
     val scope = rememberCoroutineScope()
-    BoxWithConstraints(
-        Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(16.dp)).background(AppColors.Inside),
-    ) {
-        val w = maxWidth
-        val h = maxHeight
-        val pad = 22.dp
-        fun px(x: Float) = pad + (w - pad * 2) * x
-        fun py(y: Float) = pad + (h - pad * 2) * y
-        Text("tongue high", style = MaterialTheme.typography.labelSmall, color = AppColors.SubText, modifier = Modifier.align(Alignment.TopCenter).padding(top = 4.dp))
-        Text("tongue low", style = MaterialTheme.typography.labelSmall, color = AppColors.SubText, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp))
-        Text("front", style = MaterialTheme.typography.labelSmall, color = AppColors.SubText, modifier = Modifier.align(Alignment.CenterStart).padding(start = 4.dp))
-        Text("back", style = MaterialTheme.typography.labelSmall, color = AppColors.SubText, modifier = Modifier.align(Alignment.CenterEnd).padding(end = 4.dp))
-        map.english.forEach { p ->
-            Text(
-                p.label + if (p.slide) " ↗" else "",
-                style = MaterialTheme.typography.labelSmall,
-                color = Color(0xFF8A8A8A),
-                modifier = Modifier.offset(x = px(p.x) - 18.dp, y = py(p.y) - 8.dp),
-            )
+    val gray = Color(0xFFC4C4C4)
+    val label = Color(0xFF8F8F8F)
+    val axis = Color(0xFFB0B0B0)
+    val tz = Color(0xFFF5F5F5)
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(320f / 232f)) {
+            val s = maxWidth / 320f
+            Canvas(Modifier.matchParentSize()) {
+                val k = size.width / 320f
+                val path = Path().apply {
+                    moveTo(44 * k, 26 * k); lineTo(300 * k, 26 * k); lineTo(300 * k, 206 * k); lineTo(124 * k, 206 * k); close()
+                }
+                drawPath(path, tz, style = Stroke(width = 14 * k, join = StrokeJoin.Round))
+                drawPath(path, tz)
+                map.english.forEach { p -> drawCircle(gray, radius = 3 * k, center = Offset(p.x * k, p.y * k)) }
+            }
+            val small = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp)
+            Text("front  ←  tongue  →  back", style = small, color = axis, modifier = Modifier.anchor(s * 172, s * 11, 0.5f, 0.5f))
+            Text("closed", style = small, color = axis, modifier = Modifier.anchor(s * 38, s * 27, 1f, 0.5f))
+            Text("open", style = small, color = axis, modifier = Modifier.anchor(s * 116, s * 206, 1f, 0.5f))
+            val word = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, fontWeight = FontWeight.Normal)
+            map.english.forEach { p ->
+                val m = when (p.at) {
+                    "l" -> Modifier.anchor(s * (p.x - 7), s * p.y, 1f, 0.5f)
+                    "b" -> Modifier.anchor(s * p.x, s * (p.y + 6), 0.5f, 0f)
+                    "t" -> Modifier.anchor(s * p.x, s * (p.y - 6), 0.5f, 1f)
+                    else -> Modifier.anchor(s * (p.x + 7), s * p.y, 0f, 0.5f)
+                }
+                Text(p.label, style = word, color = label, modifier = m)
+            }
+            map.japanese.forEach { p ->
+                Box(
+                    Modifier
+                        .anchor(s * p.x, s * p.y, 0.5f, 0.5f)
+                        .size(s * 36)
+                        .clip(CircleShape)
+                        .background(Color.White)
+                        .padding(s * 2)
+                        .clip(CircleShape)
+                        .background(AppColors.Coral)
+                        .clickable(onClickLabel = "Play ${p.label}") { scope.launch { audio.get(p.label)?.let { player.play(it) } } },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(p.label, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Color.White)
+                }
+            }
         }
-        map.japanese.forEach { p ->
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Legend(gray, "English")
+            Legend(AppColors.Coral, "Japanese")
+        }
+    }
+}
+
+@Composable
+private fun Legend(c: Color, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(8.dp).clip(CircleShape).background(c))
+        Spacer(Modifier.width(5.dp))
+        Text(text, style = MaterialTheme.typography.labelSmall, color = Color(0xFF9A9A9A))
+    }
+}
+
+/** 親の中の (x, y) に、自分の幅・高さの (ax, ay) の点を合わせて置く */
+private fun Modifier.anchor(x: Dp, y: Dp, ax: Float, ay: Float): Modifier = layout { measurable, c ->
+    val p = measurable.measure(c.copy(minWidth = 0, minHeight = 0))
+    layout(0, 0) {
+        p.place((x.roundToPx() - p.width * ax).roundToInt(), (y.roundToPx() - p.height * ay).roundToInt())
+    }
+}
+
+/** 行全体を押すと鳴る。左の丸は鳴っている間は停止、読み込み中はくるくる */
+private class PlayState(val loading: Boolean, val playing: Boolean, val toggle: () -> Unit)
+
+@Composable
+private fun rememberPlay(text: String, audio: LessonAudio, player: Player): PlayState {
+    val scope = rememberCoroutineScope()
+    var loading by remember(text) { mutableStateOf(false) }
+    val file = audio.cached(text, audio.mainVoice)
+    val playing = file != null && player.playing == file.absolutePath
+    return PlayState(loading, playing) {
+        if (playing) {
+            player.stop()
+        } else if (!loading) {
+            scope.launch {
+                loading = true
+                val f = audio.get(text)
+                loading = false
+                if (f != null) player.play(f)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayDot(s: PlayState) {
+    Box(Modifier.size(32.dp).clip(CircleShape).background(AppColors.Peach), contentAlignment = Alignment.Center) {
+        if (s.loading) CircularProgressIndicator(Modifier.size(13.dp), strokeWidth = 2.dp, color = AppColors.CoralDark)
+        else Icon(if (s.playing) AppIcons.Stop else AppIcons.Play, contentDescription = null, tint = AppColors.CoralDark, modifier = Modifier.size(14.dp))
+    }
+}
+
+@Composable
+private fun VisRow(text: String, audio: LessonAudio, player: Player, content: @Composable RowScope.() -> Unit) {
+    val s = rememberPlay(text, audio, player)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClickLabel = "Play $text", onClick = s.toggle)
+            .padding(horizontal = 4.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        PlayDot(s)
+        content()
+    }
+}
+
+/** 右寄せの意味（太字の見出し＋灰色の英語） */
+@Composable
+private fun RowScope.Meaning(title: String?, en: String) {
+    Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+        if (title != null) Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
+        Text(en, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText, textAlign = TextAlign.End)
+    }
+}
+
+/** 拍の箱：1拍＝1マス（かな＋小さなローマ字）。ー と ん はピーチ、っ は細いふちの白いマス。2行ごとに区切る */
+@Composable
+private fun BeatsBlock(rows: List<Beats>, audio: LessonAudio, player: Player) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        rows.forEachIndexed { i, b ->
+            if (i > 0 && i % 2 == 0) Box(Modifier.fillMaxWidth().padding(vertical = 4.dp).height(1.dp).background(Color(0xFFEFEFEF)))
+            VisRow(b.label, audio, player) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    b.morae.forEach { (k, r) -> Mora(k, r) }
+                }
+                Meaning(null, b.en)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Mora(k: String, r: String) {
+    val hold = k == "ー" || k == "ん"
+    val tsu = k == "っ"
+    val shape = RoundedCornerShape(10.dp)
+    Column(
+        Modifier
+            .size(width = 36.dp, height = 46.dp)
+            .clip(shape)
+            .background(if (hold) AppColors.Peach else if (tsu) Color.White else AppColors.Inside)
+            .then(if (tsu) Modifier.border(1.5.dp, Color(0xFFE8A897), shape) else Modifier),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(k, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 20.sp), color = if (hold || tsu) AppColors.CoralDark else Mw.colors.ink)
+        Text(r, style = MaterialTheme.typography.labelSmall.copy(fontSize = if (tsu) 9.sp else 10.sp, lineHeight = 11.sp), color = if (hold || tsu) Color(0xFFD08A78) else Color(0xFF9A9A9A))
+    }
+}
+
+/** 音の高さの線：かなの列の真上に点。上がる（2）は点の代わりに矢じり。点線は「高い」「低い」の目安 */
+@Composable
+private fun PitchBlock(rows: List<Pitch>, audio: LessonAudio, player: Player) {
+    val coral = AppColors.Coral
+    val guide = Color(0xFFECECEC)
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        rows.forEach { p ->
+            VisRow(p.label, audio, player) {
+                val n = p.morae.size
+                Box(Modifier.size(width = 36.dp * n, height = 80.dp)) {
+                    Canvas(Modifier.matchParentSize()) {
+                        val u = 1.dp.toPx()
+                        fun y(h: Int) = u * when (h) { 0 -> 44f; 1 -> 22f; else -> 8f }
+                        val dash = PathEffect.dashPathEffect(floatArrayOf(3 * u, 3 * u))
+                        listOf(22f, 44f).forEach { gy -> drawLine(guide, Offset(2 * u, gy * u), Offset(size.width - 2 * u, gy * u), strokeWidth = u, pathEffect = dash) }
+                        val pts = List(n) { Offset(u * (18f + 36f * it), y(p.highs.getOrElse(it) { 0 })) }
+                        val line = Path().apply { pts.forEachIndexed { i, o -> if (i == 0) moveTo(o.x, o.y) else lineTo(o.x, o.y) } }
+                        drawPath(line, coral, style = Stroke(2.5f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                        pts.forEachIndexed { i, o ->
+                            if (p.highs.getOrElse(i) { 0 } == 2 && i > 0) {
+                                val d = o - pts[i - 1]
+                                val len = d.getDistance()
+                                val ux = d.x / len; val uy = d.y / len
+                                val tip = Offset(o.x + ux * 3 * u, o.y + uy * 3 * u)
+                                val base = Offset(o.x - ux * 7 * u, o.y - uy * 7 * u)
+                                val head = Path().apply {
+                                    moveTo(tip.x, tip.y)
+                                    lineTo(base.x - uy * 5 * u, base.y + ux * 5 * u)
+                                    lineTo(base.x + uy * 5 * u, base.y - ux * 5 * u)
+                                    close()
+                                }
+                                drawPath(head, coral)
+                                drawPath(head, coral, style = Stroke(1.5f * u, join = StrokeJoin.Round))
+                            } else drawCircle(coral, radius = 5 * u, center = o)
+                        }
+                    }
+                    Row(Modifier.align(Alignment.BottomStart).padding(bottom = 4.dp)) {
+                        p.morae.forEach { (k, _) ->
+                            Text(k, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal), color = Mw.colors.ink, textAlign = TextAlign.Center, modifier = Modifier.width(36.dp))
+                        }
+                    }
+                }
+                Meaning(p.label.trimEnd('。', '？'), p.en)
+            }
+        }
+    }
+}
+
+/** 英語→日本語：小さく英語、その下にカタカナと、足された・変わった音だけコーラルのローマ字 */
+@Composable
+private fun MorphBlock(rows: List<Morph>, audio: LessonAudio, player: Player) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        rows.forEach { m ->
+            VisRow(m.jp, audio, player) {
+                Column(Modifier.weight(1f)) {
+                    Text(m.en, style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp), color = Color(0xFF9A9A9A))
+                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(m.jp, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
+                        Text(
+                            buildAnnotatedString {
+                                var added = false
+                                for (ch in m.r) when (ch) {
+                                    '{' -> added = true
+                                    '}' -> added = false
+                                    else -> if (added) withStyle(SpanStyle(color = AppColors.CoralDark, fontWeight = FontWeight.Bold)) { append(ch) } else append(ch)
+                                }
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = AppColors.SubText,
+                            modifier = Modifier.padding(bottom = 3.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** これ・それ・あれ の縄張り：自分・相手・遠く の3マス。focus のマスだけピーチで、押すとその言葉が鳴る */
+@Composable
+private fun ZonesRow(zones: List<Zone>, focus: Int, audio: LessonAudio, player: Player) {
+    val scope = rememberCoroutineScope()
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        zones.forEachIndexed { i, z ->
+            val on = i == focus
+            val far = i == 2
+            val shape = RoundedCornerShape(16.dp)
             Column(
                 Modifier
-                    .offset(x = px(p.x) - 21.dp, y = py(p.y) - 21.dp)
-                    .size(42.dp)
-                    .clip(CircleShape)
-                    .background(AppColors.Coral)
-                    .clickable(onClickLabel = "Play") { scope.launch { audio.get(p.label)?.let { player.play(it) } } },
+                    .weight(1f)
+                    .clip(shape)
+                    .background(if (on) AppColors.Peach else if (far) Color.White else AppColors.Inside)
+                    .then(if (far && !on) Modifier.border(1.5.dp, Color(0xFFE6E6E6), shape) else Modifier)
+                    .clickable(onClickLabel = "Play ${z.word}") { scope.launch { audio.get(z.word)?.let { player.play(it) } } }
+                    .padding(top = 10.dp, bottom = 12.dp, start = 4.dp, end = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
             ) {
-                Text(p.label, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
-                Text(p.sub, style = MaterialTheme.typography.labelSmall, color = Mw.colors.ink)
+                Text(z.where, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 11.sp), color = if (on) AppColors.CoralDark else Color(0xFF9A9A9A))
+                Spacer(Modifier.height(6.dp))
+                ZoneIcon(far, if (on) AppColors.Coral else Color(0xFFCFCFCF))
+                Spacer(Modifier.height(4.dp))
+                Text(z.word, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = if (on) Mw.colors.ink else Color(0xFF8A8A8A))
+                Text(z.r, style = MaterialTheme.typography.labelSmall, color = Color(0xFF9A9A9A))
             }
+        }
+    }
+}
+
+/** 人（頭と肩）か、遠くの山。24 の枠で描く */
+@Composable
+private fun ZoneIcon(far: Boolean, c: Color) {
+    Canvas(Modifier.size(30.dp)) {
+        val k = size.width / 24f
+        if (far) {
+            val p = Path().apply { moveTo(2 * k, 21 * k); lineTo(9 * k, 9.5f * k); lineTo(13 * k, 15 * k); lineTo(16 * k, 11 * k); lineTo(22 * k, 21 * k); close() }
+            drawPath(p, c)
+        } else {
+            drawCircle(c, radius = 4.5f * k, center = Offset(12 * k, 7 * k))
+            val p = Path().apply {
+                moveTo(3.5f * k, 22 * k)
+                cubicTo(3.5f * k, 17 * k, 7.3f * k, 13.5f * k, 12 * k, 13.5f * k)
+                cubicTo(16.7f * k, 13.5f * k, 20.5f * k, 17 * k, 20.5f * k, 22 * k)
+                close()
+            }
+            drawPath(p, c)
         }
     }
 }

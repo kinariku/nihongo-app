@@ -69,6 +69,16 @@ sealed interface LessonStep {
         val vowelMap: VowelMap? = null,
         /** 近い英語・わなの英語を1行ずつ */
         val compare: List<CompareRow> = emptyList(),
+        /** 拍の箱：1拍＝1マス */
+        val beats: List<Beats> = emptyList(),
+        /** 音の高さの線：h は 0＝低い、1＝高い、2＝上がる（質問） */
+        val pitch: List<Pitch> = emptyList(),
+        /** 英語→日本語の変身：r の {…} が足された・変わった音 */
+        val morph: List<Morph> = emptyList(),
+        /** これ・それ・あれ の縄張り */
+        val zones: List<Zone> = emptyList(),
+        /** zones のうち、このカードで光らせるマス */
+        val focus: Int = 0,
     ) : LessonStep
 
     /** 先に声を作っておく文 */
@@ -80,14 +90,21 @@ sealed interface LessonStep {
         is Pick -> listOfNotNull(play) + choices.map { it.jp }.filter { it.isNotBlank() }
         is Build -> listOf(full.jp)
         is Wrap -> canSay.map { it.jp }
-        is Card -> show.map { it.jp } + listOfNotNull(check?.play, say) + check?.choices?.map { it.jp }?.filter { it.isNotBlank() }.orEmpty()
+        is Card -> show.map { it.jp } + beats.map { it.label } + pitch.map { it.label } + morph.map { it.jp } + zones.map { it.word } + compare.map { it.jp } + vowelMap?.japanese?.map { it.label }.orEmpty() + listOfNotNull(check?.play, say) + check?.choices?.map { it.jp }?.filter { it.isNotBlank() }.orEmpty()
     }
 }
 
 /** 地図の点。x は前→後ろ、y は高い→低い（0〜1）。slide は英語の滑る母音（day・go） */
-data class VPoint(val label: String, val sub: String, val x: Float, val y: Float, val slide: Boolean = false)
+/** x, y は 320×232 の枠での位置。at は英語の単語を点の l（左）r（右）b（下）t（上）のどこに置くか */
+data class VPoint(val label: String, val sub: String, val x: Float, val y: Float, val at: String = "r")
 
 data class VowelMap(val english: List<VPoint>, val japanese: List<VPoint>)
+
+/** morae は (かな, ローマ字) の組 */
+data class Beats(val label: String, val en: String, val morae: List<Pair<String, String>>)
+data class Pitch(val label: String, val en: String, val morae: List<Pair<String, String>>, val highs: List<Int>)
+data class Morph(val en: String, val jp: String, val r: String)
+data class Zone(val word: String, val r: String, val where: String)
 
 data class CompareRow(val jp: String, val r: String, val like: String, val unlike: String)
 
@@ -103,6 +120,19 @@ data class LessonPart(val id: String, val title: String)
 
 private fun JSONArray?.lines(): List<JpLine> =
     if (this == null) emptyList() else List(length()) { JpLine.fromJson(getJSONObject(it)) }
+
+private fun <T> JSONArray?.objs(f: (JSONObject) -> T): List<T> =
+    if (this == null) emptyList() else List(length()) { f(getJSONObject(it)) }
+
+/** [["ビ","bi"], ...] を (かな, ローマ字) の組に */
+private fun JSONArray?.morae(): List<Pair<String, String>> =
+    if (this == null) emptyList() else List(length()) { i ->
+        val a = optJSONArray(i)
+        if (a != null) a.optString(0) to a.optString(1) else optString(i) to ""
+    }
+
+private fun JSONArray?.strings(): List<String> =
+    if (this == null) emptyList() else List(length()) { optString(it) }
 
 private fun stepFrom(o: JSONObject): LessonStep? = when (o.optString("type")) {
     "scene" -> LessonStep.Scene(o.optString("place"), o.optString("emoji"), o.optJSONArray("lines").lines())
@@ -149,11 +179,18 @@ private fun stepFrom(o: JSONObject): LessonStep? = when (o.optString("type")) {
                 fun pts(key: String, label: String, sub: String) = m.optJSONArray(key)?.let { a ->
                     List(a.length()) { i ->
                         val p = a.getJSONObject(i)
-                        VPoint(p.optString(label), p.optString(sub), p.optDouble("x").toFloat(), p.optDouble("y").toFloat(), p.optBoolean("slide", false))
+                        VPoint(p.optString(label), p.optString(sub), p.optDouble("x").toFloat(), p.optDouble("y").toFloat(), p.optString("at", "r"))
                     }
                 } ?: emptyList()
                 VowelMap(pts("en", "w", "_"), pts("jp", "k", "r"))
             },
+            beats = o.optJSONArray("beats").objs { Beats(it.optString("label"), it.optString("en"), it.optJSONArray("m").morae()) },
+            pitch = o.optJSONArray("pitch").objs { p ->
+                Pitch(p.optString("label"), p.optString("en"), p.optJSONArray("m").morae(), p.optJSONArray("h")?.let { a -> List(a.length()) { a.optInt(it) } } ?: emptyList())
+            },
+            morph = o.optJSONArray("morph").objs { Morph(it.optString("en"), it.optString("jp"), it.optString("r")) },
+            focus = o.optInt("focus", 0),
+            zones = o.optJSONArray("zones").objs { Zone(it.optString("word"), it.optString("r"), it.optString("where")) },
             compare = o.optJSONArray("compare")?.let { a ->
                 List(a.length()) { i -> a.getJSONObject(i).let { CompareRow(it.optString("jp"), it.optString("r"), it.optString("like"), it.optString("unlike")) } }
             } ?: emptyList(),
