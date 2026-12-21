@@ -3696,14 +3696,19 @@
      "tag": "diff",
      "show": [
       {
-       "jp": "おげんきですか。",
-       "r": "ogenki desu ka.",
-       "en": "have you been well? (after a long time)"
+       "jp": "おひさしぶりです。",
+       "r": "ohisashiburi desu.",
+       "en": "It's been a while. (polite)"
+      },
+      {
+       "jp": "ひさしぶり！",
+       "r": "hisashiburi!",
+       "en": "Long time no see! (friends)"
       }
      ],
      "diff": {
       "english": "Greetings come with a check-in: “Hi, how are you?” “Good, you?”",
-      "japanese": "Greetings stand alone. おげんきですか is for someone you haven't seen in a while, not for every day."
+      "japanese": "Greetings stand alone, with no check-in. After a long time apart, people say it's been a while instead."
      }
     },
     {
@@ -3725,9 +3730,9 @@
        "en": "good evening"
       },
       {
-       "jp": "おげんきですか。",
-       "r": "ogenki desu ka.",
-       "en": "have you been well? (after a long time)"
+       "jp": "おひさしぶりです。",
+       "r": "ohisashiburi desu.",
+       "en": "It's been a while. (polite)"
       }
      ]
     }

@@ -1,5 +1,6 @@
 package works.mawaru.nihongo.ui
 
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.ui.draw.drawBehind
 import works.mawaru.nihongo.audio.PitchTrack
 import works.mawaru.nihongo.audio.PitchAnalyzer
@@ -325,18 +326,25 @@ private fun SceneView(step: LessonStep.Scene, audio: LessonAudio, player: Player
     WhiteCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (step.emoji.isNotBlank()) Text(step.emoji, fontSize = 40.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+            // チャットのように：相手は左、自分は右
             step.lines.forEach { line ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = if (line.isYou) Alignment.End else Alignment.Start) {
                     if (line.who.isNotBlank()) {
-                        Text(line.who, style = MaterialTheme.typography.labelMedium, color = AppColors.SubText, modifier = Modifier.width(44.dp))
+                        Text(line.who, style = MaterialTheme.typography.labelMedium, color = AppColors.SubText, modifier = Modifier.padding(horizontal = 6.dp))
+                        Spacer(Modifier.height(4.dp))
                     }
                     Box(
                         Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(if (line.isYou) AppColors.Peach else AppColors.Inside)
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                    ) { JpText(line, audio = audio, player = player, voiceName = if (line.isYou) audio.mainVoice else audio.otherVoice) }
+                            .fillMaxWidth(0.82f)
+                            .wrapContentWidth(if (line.isYou) Alignment.End else Alignment.Start),
+                    ) {
+                        Box(
+                            Modifier
+                                .clip(if (line.isYou) RoundedCornerShape(18.dp, 18.dp, 6.dp, 18.dp) else RoundedCornerShape(18.dp, 18.dp, 18.dp, 6.dp))
+                                .background(if (line.isYou) AppColors.Peach else AppColors.Inside)
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                        ) { JpText(line, audio = audio, player = player, voiceName = if (line.isYou) audio.mainVoice else audio.otherVoice) }
+                    }
                 }
             }
         }
