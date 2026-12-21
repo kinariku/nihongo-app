@@ -196,7 +196,12 @@ fun LessonScreen(
                         if (i > 0) {
                             MawaruButton("Back", onClick = { player.stop(); index = i - 1 }, kind = ButtonKind.Secondary)
                         }
-                        CoralButton("Next", onClick = { player.stop(); index = i + 1 }, enabled = answered, modifier = Modifier.weight(1f))
+                        // 答えるまで待たずに先へ進める：答える前は灰色の Skip、答えたらコーラルの Next
+                        if (answered) {
+                            CoralButton("Next", onClick = { player.stop(); index = i + 1 }, modifier = Modifier.weight(1f))
+                        } else {
+                            MawaruButton("Skip", onClick = { player.stop(); index = i + 1 }, kind = ButtonKind.Secondary, modifier = Modifier.weight(1f))
+                        }
                     }
                 }
             }
