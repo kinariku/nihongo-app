@@ -279,25 +279,14 @@ private fun Examples(lines: List<JpLine>, audio: LessonAudio, player: Player) {
 /** 場面：絵と場所、せりふの吹き出し */
 @Composable
 private fun SceneView(step: LessonStep.Scene, audio: LessonAudio, player: Player) {
-    Kind("Scene")
-    WhiteCard(padding = 20.dp) {
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(step.emoji, fontSize = 44.sp)
-            Spacer(Modifier.height(6.dp))
-            Text(step.place, style = MaterialTheme.typography.bodyMedium, color = AppColors.SubText)
-        }
-    }
+    StepTitle(step.place)
     WhiteCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(step.emoji, fontSize = 40.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
             step.lines.forEach { line ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (line.who.isNotBlank()) {
-                        Text(
-                            line.who,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = AppColors.SubText,
-                            modifier = Modifier.width(44.dp),
-                        )
+                        Text(line.who, style = MaterialTheme.typography.labelMedium, color = AppColors.SubText, modifier = Modifier.width(44.dp))
                     }
                     Box(
                         Modifier
@@ -418,30 +407,29 @@ private fun CardView(step: LessonStep.Card, app: AppState, audio: LessonAudio, p
     }
     StepTitle(step.title)
     val hasDiff = step.english.isNotBlank() || step.japanese.isNotBlank()
-    if (step.body.isNotBlank() || hasDiff || step.show.isNotEmpty()) {
-        WhiteCard {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (step.body.isNotBlank()) Text(step.body, style = MaterialTheme.typography.bodyLarge, color = Mw.colors.ink)
-                if (hasDiff) {
-                    DiffLine("EN", step.english, AppColors.Inside, AppColors.SubText)
-                    DiffLine("JP", step.japanese, AppColors.Peach, AppColors.CoralDark)
-                }
-                step.show.forEach { line ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        SayButton(line.jp, audio, player)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(line.jp, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
-                            val sub = listOf(line.r, line.en).filter { it.isNotBlank() }.joinToString(" · ")
-                            if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
-                        }
+    // タイトルの下は大きな白いカード1枚。説明・違い・音・言ってみる・問題を全部この中に
+    WhiteCard {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (step.body.isNotBlank()) Text(step.body, style = MaterialTheme.typography.bodyLarge, color = Mw.colors.ink)
+            if (hasDiff) {
+                DiffLine("EN", step.english, AppColors.Inside, AppColors.SubText)
+                DiffLine("JP", step.japanese, AppColors.Peach, AppColors.CoralDark)
+            }
+            step.show.forEach { line ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SayButton(line.jp, audio, player)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(line.jp, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
+                        val sub = listOf(line.r, line.en).filter { it.isNotBlank() }.joinToString(" · ")
+                        if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
                     }
                 }
             }
+            step.say?.let { SayBlock(it, app, audio, player) }
+            step.check?.let { CheckBlock(it, audio, player, onAnswered) }
         }
     }
-    step.say?.let { SayBlock(it, app, audio, player) }
-    step.check?.let { CheckBlock(it, audio, player, onAnswered) }
 }
 
 /** 英語との違いの1行（EN・JP の小さな札＋文） */
@@ -456,23 +444,21 @@ private fun DiffLine(label: String, text: String, bg: Color, labelColor: Color) 
     }
 }
 
-/** 言ってみる：お手本・自分の声を1行に。マイクは押している間だけ録音、離すと お手本 → 自分の声 */
+/** 言ってみる（カードの中）：録ったら お手本・自分の声 を1行で。マイクは押している間だけ録音 */
 @Composable
 private fun SayBlock(text: String, app: AppState, audio: LessonAudio, player: Player) {
     val recorder = rememberRecorder()
     val scope = rememberCoroutineScope()
     var mine by remember(text) { mutableStateOf<File?>(null) }
     if (mine != null) {
-        WhiteCard(padding = 12.dp) {
-            Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    SayButton(text, audio, player, size = 40.dp)
-                    Text("Model", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 8.dp))
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    PlayButton(mine, player, size = 40.dp, label = "You")
-                    Text("You", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 8.dp))
-                }
+        Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SayButton(text, audio, player, size = 36.dp)
+                Text("Model", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 8.dp))
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PlayButton(mine, player, size = 36.dp, label = "You")
+                Text("You", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 8.dp))
             }
         }
     }
@@ -485,7 +471,7 @@ private fun SayBlock(text: String, app: AppState, audio: LessonAudio, player: Pl
     })
 }
 
-/** 問題：1行の問い（声の問題なら横に再生ボタン）、選択肢、答えたら短いひと言 */
+/** 問題（カードの中）：1行の問い（声の問題なら横に再生）、選択肢、答えたら短いひと言 */
 @Composable
 private fun CheckBlock(check: Check, audio: LessonAudio, player: Player, onAnswered: () -> Unit) {
     var picked by remember(check) { mutableStateOf<Int?>(null) }
@@ -494,32 +480,31 @@ private fun CheckBlock(check: Check, audio: LessonAudio, player: Player, onAnswe
     if (play != null) {
         LaunchedEffect(check) { audio.get(play)?.let { player.play(it) } }
     }
-    WhiteCard(padding = 14.dp) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(check.prompt, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink, modifier = Modifier.weight(1f))
-            if (play != null) {
-                Spacer(Modifier.width(12.dp))
-                SayButton(play, audio, player, size = 48.dp, filled = true)
-            }
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+        Text(check.prompt, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink, modifier = Modifier.weight(1f))
+        if (play != null) {
+            Spacer(Modifier.width(12.dp))
+            SayButton(play, audio, player, size = 48.dp, filled = true)
         }
     }
-    ChoiceList(check.choices, check.answer, picked) { i ->
-        picked = i
-        onAnswered()
-        val say = play ?: check.choices[check.answer].jp
-        scope.launch { audio.get(say)?.let { player.play(it) } }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ChoiceList(check.choices, check.answer, picked) { i ->
+            picked = i
+            onAnswered()
+            val say = play ?: check.choices[check.answer].jp
+            scope.launch { audio.get(say)?.let { player.play(it) } }
+        }
     }
     picked?.let { p ->
         Text(
             (if (p == check.answer) "✓ " else "") + check.explain,
             style = MaterialTheme.typography.bodyMedium,
             color = if (p == check.answer) AppColors.MintDark else AppColors.SubText,
-            modifier = Modifier.padding(horizontal = 6.dp),
         )
     }
 }
 
-/** 選択肢の列。答えたら正解をミントのふち、選んだまちがいは灰色 */
+/** 選択肢の列（白いカードの中に置く薄いグレーの行）。答えたら正解をミント、選んだまちがいは少し濃い灰色 */
 @Composable
 private fun ChoiceList(choices: List<JpLine>, answer: Int, picked: Int?, onPick: (Int) -> Unit) {
     choices.forEachIndexed { i, choice ->
@@ -527,8 +512,8 @@ private fun ChoiceList(choices: List<JpLine>, answer: Int, picked: Int?, onPick:
         val isAnswer = i == answer
         val bg = when {
             answered && isAnswer -> AppColors.Mint
-            answered && i == picked -> AppColors.Inside
-            else -> Mw.colors.card
+            answered && i == picked -> PickedWrong
+            else -> AppColors.Inside
         }
         val ink = when {
             answered && isAnswer -> AppColors.MintDark
@@ -539,11 +524,11 @@ private fun ChoiceList(choices: List<JpLine>, answer: Int, picked: Int?, onPick:
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(16.dp))
                 .background(bg)
-                .then(if (answered && isAnswer) Modifier.border(1.5.dp, AppColors.MintLine, RoundedCornerShape(18.dp)) else Modifier)
+                .then(if (answered && isAnswer) Modifier.border(1.5.dp, AppColors.MintLine, RoundedCornerShape(16.dp)) else Modifier)
                 .clickable(enabled = !answered) { onPick(i) }
-                .padding(horizontal = 18.dp, vertical = 10.dp),
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.Center,
         ) {
             if (choice.jp.isNotBlank()) {
@@ -555,6 +540,9 @@ private fun ChoiceList(choices: List<JpLine>, answer: Int, picked: Int?, onPick:
         }
     }
 }
+
+/** 選んだまちがいの行（灰色を少し濃く。赤は使わない） */
+private val PickedWrong = Color(0xFFE3E3E3)
 
 /** 選ぶ：play があれば声だけ。答えると正解をミント、選んだまちがいは灰色 */
 @Composable
@@ -631,56 +619,58 @@ private fun BuildView(step: LessonStep.Build, audio: LessonAudio, player: Player
     var chosen by remember(step) { mutableStateOf(listOf<Int>()) }
     var result by remember(step) { mutableStateOf<Boolean?>(null) }
     val scope = rememberCoroutineScope()
-    Kind("Build it")
-    StepTitle(step.prompt)
     val ok = result == true
-    FlowRow(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 72.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(if (ok) AppColors.Mint else Mw.colors.card)
-            .then(if (ok) Modifier.border(1.5.dp, AppColors.MintLine, RoundedCornerShape(20.dp)) else Modifier)
-            .padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (chosen.isEmpty()) {
-            Text("Tap the pieces in order", style = MaterialTheme.typography.bodyMedium, color = AppColors.SubText, modifier = Modifier.padding(6.dp))
-        }
-        chosen.forEachIndexed { k, ti ->
-            Tile(step.tiles[ti].jp, inSlot = true, enabled = result == null) {
-                chosen = chosen.toMutableList().also { it.removeAt(k) }
+    StepTitle(step.prompt)
+    WhiteCard {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // 並べた札の枠（薄いグレー。正解ならミント）
+            FlowRow(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 64.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(if (ok) AppColors.Mint else AppColors.Inside)
+                    .then(if (ok) Modifier.border(1.5.dp, AppColors.MintLine, RoundedCornerShape(16.dp)) else Modifier)
+                    .padding(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (chosen.isEmpty()) {
+                    Text("Tap the pieces in order", style = MaterialTheme.typography.bodyMedium, color = AppColors.SubText, modifier = Modifier.padding(6.dp))
+                }
+                chosen.forEachIndexed { k, ti ->
+                    Tile(step.tiles[ti].jp, inSlot = true, enabled = result == null) {
+                        chosen = chosen.toMutableList().also { it.removeAt(k) }
+                    }
+                }
             }
-        }
-    }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        step.tiles.forEachIndexed { i, t ->
-            Tile(t.jp, inSlot = false, enabled = result == null && i !in chosen, used = i in chosen) {
-                chosen = chosen + i
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                step.tiles.forEachIndexed { i, t ->
+                    Tile(t.jp, inSlot = false, enabled = result == null && i !in chosen, used = i in chosen) {
+                        chosen = chosen + i
+                    }
+                }
             }
-        }
-    }
-    if (result == null) {
-        CoralButton("Check", onClick = {
-            result = chosen.map { step.tiles[it].jp } == step.answer
-            onAnswered()
-            scope.launch { audio.get(step.full.jp)?.let { player.play(it) } }
-        }, enabled = chosen.isNotEmpty(), modifier = Modifier.fillMaxWidth())
-    } else {
-        WhiteCard {
-            Text(
-                if (ok) "Yes!" else "Almost. Here's the answer:",
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (ok) AppColors.MintDark else Mw.colors.ink,
-            )
-            Spacer(Modifier.height(10.dp))
-            ExampleRow(step.full, audio, player)
+            if (result == null) {
+                CoralButton("Check", onClick = {
+                    result = chosen.map { step.tiles[it].jp } == step.answer
+                    onAnswered()
+                    scope.launch { audio.get(step.full.jp)?.let { player.play(it) } }
+                }, enabled = chosen.isNotEmpty(), modifier = Modifier.fillMaxWidth())
+            } else {
+                Text(
+                    if (ok) "✓ Yes!" else "Here's the answer:",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (ok) AppColors.MintDark else AppColors.SubText,
+                )
+                ExampleRow(step.full, audio, player)
+            }
         }
     }
 }
 
+/** 札：枠の中は白にコーラルの字、手もとの札はピーチ、使った札は薄く */
 @Composable
 private fun Tile(text: String, inSlot: Boolean, enabled: Boolean, used: Boolean = false, onClick: () -> Unit) {
     Text(
@@ -688,8 +678,7 @@ private fun Tile(text: String, inSlot: Boolean, enabled: Boolean, used: Boolean 
         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
         color = when {
             used -> AppColors.Inside
-            inSlot -> AppColors.CoralDark
-            else -> Mw.colors.ink
+            else -> AppColors.CoralDark
         },
         textAlign = TextAlign.Center,
         modifier = Modifier
@@ -698,8 +687,8 @@ private fun Tile(text: String, inSlot: Boolean, enabled: Boolean, used: Boolean 
             .background(
                 when {
                     used -> AppColors.Inside
-                    inSlot -> AppColors.Peach
-                    else -> Mw.colors.card
+                    inSlot -> Mw.colors.card
+                    else -> AppColors.Peach
                 },
             )
             .clickable(enabled = enabled, onClick = onClick)
@@ -712,17 +701,17 @@ private fun Tile(text: String, inSlot: Boolean, enabled: Boolean, used: Boolean 
 private fun WrapView(step: LessonStep.Wrap, app: AppState, voice: ChibiVoice, audio: LessonAudio, player: Player) {
     val scope = rememberCoroutineScope()
     var adding by remember(step) { mutableStateOf(setOf<String>()) }
-    WhiteCard(padding = 20.dp) {
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(56.dp).clip(CircleShape).background(AppColors.Mint), contentAlignment = Alignment.Center) {
-                Icon(MawaruIcons.Check, contentDescription = null, tint = AppColors.MintDark, modifier = Modifier.size(28.dp))
-            }
-            Spacer(Modifier.height(10.dp))
-            Text(if (step.canSay.isNotEmpty()) "You can now say" else "Done", style = MaterialTheme.typography.headlineSmall, color = Mw.colors.ink)
-        }
-    }
-    if (step.canSay.isNotEmpty()) WhiteCard {
+    val name = step.name
+    StepTitle(if (step.canSay.isNotEmpty()) "You can now say" else "Done")
+    // まとめも大きな白いカード1枚：言えるようになったフレーズ（My 100 へ）と、呼び名
+    WhiteCard {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Box(
+                Modifier.size(48.dp).clip(CircleShape).background(AppColors.Mint).align(Alignment.CenterHorizontally),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(MawaruIcons.Check, contentDescription = null, tint = AppColors.MintDark, modifier = Modifier.size(24.dp))
+            }
             step.canSay.forEach { line ->
                 val inBox = app.box.any { it.phrase == line.jp }
                 val busy = line.jp in adding
@@ -753,22 +742,24 @@ private fun WrapView(step: LessonStep.Wrap, app: AppState, voice: ChibiVoice, au
                     )
                 }
             }
-        }
-    }
-    val name = step.name ?: return
-    WhiteCard {
-        Row(verticalAlignment = Alignment.Top) {
-            Box(Modifier.size(32.dp).clip(CircleShape).background(WhyBg), contentAlignment = Alignment.Center) {
-                Icon(AppIcons.Bulb, contentDescription = null, tint = WhyInk, modifier = Modifier.size(18.dp))
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                FieldLabel("The proper name")
-                Text(name.jp, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
-                Text("${name.r} · ${name.en}", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
-                if (step.nameBody.isNotBlank()) {
-                    Spacer(Modifier.height(6.dp))
-                    Text(step.nameBody, style = MaterialTheme.typography.bodyLarge, color = Mw.colors.ink)
+            if (name != null) {
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(AppColors.Inside).padding(12.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Box(Modifier.size(32.dp).clip(CircleShape).background(WhyBg), contentAlignment = Alignment.Center) {
+                        Icon(AppIcons.Bulb, contentDescription = null, tint = WhyInk, modifier = Modifier.size(18.dp))
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        FieldLabel("The proper name")
+                        Text(name.jp, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
+                        Text("${name.r} · ${name.en}", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
+                        if (step.nameBody.isNotBlank()) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(step.nameBody, style = MaterialTheme.typography.bodyMedium, color = Mw.colors.ink)
+                        }
+                    }
                 }
             }
         }
