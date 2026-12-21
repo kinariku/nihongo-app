@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 日の丸のように、白地の真ん中にメインの色（コーラル）の丸。
-     見える範囲（72dp）に対して直径 3/5（日本の国旗と同じ比率） -->
+     見える範囲（72dp）に対して直径 1/2（3/5 だと大きく見えたため） -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -8,5 +8,5 @@
     android:viewportHeight="108">
     <path
         android:fillColor="#E8836B"
-        android:pathData="M54,32.4a21.6,21.6 0,1 1,0 43.2a21.6,21.6 0,1 1,0 -43.2z" />
+        android:pathData="M54,36a18,18 0,1 1,0 36a18,18 0,1 1,0 -36z" />
 </vector>
