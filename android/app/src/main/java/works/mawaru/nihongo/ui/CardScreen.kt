@@ -15,6 +15,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -47,7 +54,16 @@ fun CardScreen(
     val card = cards.getOrNull(index)
     val player = rememberPlayer()
     val audio = card?.let { app.audioFile(it.audioFile) }
-    LaunchedEffect(cardId) { if (audio != null) player.play(audio) }
+    // 開くとまず声。鳴り終わったら（止めたときも）実際の場面がくり返し流れはじめる
+    var clipGo by remember(cardId) { mutableStateOf(false) }
+    LaunchedEffect(cardId) {
+        if (audio != null) {
+            player.play(audio)
+            delay(300)
+            snapshotFlow { player.playing }.first { it == null }
+        }
+        clipGo = true
+    }
 
     MawaruFrame(
         topBar = {
@@ -93,6 +109,10 @@ fun CardScreen(
                         Text("Literally: ${card.literal}", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText, textAlign = TextAlign.Center)
                     }
                 }
+            }
+            card.clip?.let { clip ->
+                // 声のボタンを押している間は場面を止める（音が重ならないように）
+                SceneClipCard(clip, start = clipGo, pausedForVoice = player.playing != null)
             }
             if (card.hasDialog) {
                 WhiteCard {

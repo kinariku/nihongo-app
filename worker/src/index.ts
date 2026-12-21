@@ -64,6 +64,18 @@ function setup(env: Env) {
 }
 
 /** アプリから来たカードを、保存してよい項目だけに絞る */
+/** 実際の場面：YouTube の動画の番号と区間（秒）だけ。動画そのものは持たない */
+function cleanClip(v: unknown) {
+	if (!v || typeof v !== "object") return null;
+	const c = v as Record<string, unknown>;
+	const videoId = typeof c.videoId === "string" && /^[A-Za-z0-9_-]{11}$/.test(c.videoId) ? c.videoId : null;
+	const start = Number(c.start);
+	const end = Number(c.end);
+	if (!videoId || !Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end - start < 0.8 || end - start > 15) return null;
+	const text = (x: unknown, max: number) => (typeof x === "string" ? x.slice(0, max) : "");
+	return { videoId, start, end, title: text(c.title, 200), channel: text(c.channel, 100) };
+}
+
 function cleanCard(id: string, body: Record<string, unknown>) {
 	const str = (k: string, max = 2000) => (typeof body[k] === "string" ? (body[k] as string).slice(0, max) : "");
 	const key = (k: string) =>
@@ -94,6 +106,7 @@ function cleanCard(id: string, body: Record<string, unknown>) {
 					.filter((e) => e.jp)
 			: [],
 		tags: Array.isArray(body.tags) ? body.tags.filter((t) => typeof t === "string").slice(0, 20) : [],
+		clip: cleanClip(body.clip),
 		createdAt: Number(body.createdAt) || Date.now(),
 		updatedAt: Date.now(),
 		deleted: body.deleted === true,

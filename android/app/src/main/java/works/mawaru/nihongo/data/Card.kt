@@ -29,6 +29,8 @@ data class Card(
     /** 例文。自動入力で入る。書かなくてもよい */
     val examples: List<Example> = emptyList(),
     val tags: List<String> = emptyList(),
+    /** 実際の場面（YouTube の数秒）。なくてもよい */
+    val clip: SceneClip? = null,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
     /** サーバーにまだ送っていない変更がある */
@@ -54,6 +56,7 @@ data class Card(
         put("literal", literal)
         put("examples", JSONArray().apply { examples.forEach { put(it.toJson()) } })
         put("tags", JSONArray(tags))
+        put("clip", clip?.toJson() ?: JSONObject.NULL)
         put("createdAt", createdAt)
         put("updatedAt", updatedAt)
         put("deleted", deleted)
@@ -86,6 +89,7 @@ data class Card(
                 List(a.length()) { Example.fromJson(a.getJSONObject(it)) }.filter { it.jp.isNotBlank() }
             } ?: emptyList(),
             tags = o.optJSONArray("tags")?.let { a -> List(a.length()) { a.getString(it) } } ?: emptyList(),
+            clip = SceneClip.fromJson(o.optJSONObject("clip")),
             createdAt = o.optLong("createdAt", System.currentTimeMillis()),
             updatedAt = o.optLong("updatedAt", System.currentTimeMillis()),
             dirty = o.optBoolean("dirty", false),

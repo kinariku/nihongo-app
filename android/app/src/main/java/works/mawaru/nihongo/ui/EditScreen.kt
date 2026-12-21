@@ -83,6 +83,7 @@ fun EditScreen(app: AppState, voice: ChibiVoice, cardId: String?, onDone: () -> 
     var dialogFile by remember { mutableStateOf(original?.dialogAAudioFile) }
     var dialogKey by remember { mutableStateOf(original?.dialogAAudioKey) }
     var memo by remember { mutableStateOf(original?.memo ?: "") }
+    var clip by remember { mutableStateOf(original?.clip) }
     var tags by remember { mutableStateOf(original?.tags ?: emptyList()) }
     var literal by remember { mutableStateOf(original?.literal ?: "") }
     var examples by remember { mutableStateOf(original?.examples ?: emptyList()) }
@@ -188,7 +189,7 @@ fun EditScreen(app: AppState, voice: ChibiVoice, cardId: String?, onDone: () -> 
         original != null && (phrase != original.phrase || meaning != original.meaning || kana != original.kana ||
             audioFile != original.audioFile || dialogA != original.dialogA || dialogFile != original.dialogAAudioFile ||
             memo != original.memo || tags != original.tags || pt != original.pt ||
-            literal != original.literal || examples != original.examples)
+            literal != original.literal || examples != original.examples || clip != original.clip)
     val canSave = phrase.isNotBlank() && meaning.isNotBlank() && audioFile != null && !recorder.recording && !generating
 
     val scope = rememberCoroutineScope()
@@ -256,6 +257,7 @@ fun EditScreen(app: AppState, voice: ChibiVoice, cardId: String?, onDone: () -> 
                 literal = literal.trim(),
                 examples = examples,
                 tags = tags,
+                clip = clip,
             ),
         )
         onDone()
@@ -537,6 +539,7 @@ fun EditScreen(app: AppState, voice: ChibiVoice, cardId: String?, onDone: () -> 
                         }
                     }
                 }
+                SceneClipEditor(phrase, clip) { clip = it }
                 WhiteCard {
                     IconLine(MawaruIcons.Photo) {
                         Text("イラスト", style = MaterialTheme.typography.titleMedium, color = Mw.colors.ink)
