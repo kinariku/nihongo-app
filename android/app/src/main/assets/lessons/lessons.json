@@ -600,11 +600,13 @@
        "m": [
         [
          "ビ",
-         "bi"
+         "bi",
+         0
         ],
         [
          "ル",
-         "ru"
+         "ru",
+         0
         ]
        ]
       },
@@ -614,15 +616,18 @@
        "m": [
         [
          "ビ",
-         "bi"
+         "bi",
+         0
         ],
         [
          "ー",
-         "i"
+         "i",
+         1
         ],
         [
          "ル",
-         "ru"
+         "ru",
+         0
         ]
        ]
       },
@@ -632,15 +637,18 @@
        "m": [
         [
          "コ",
-         "ko"
+         "ko",
+         0
         ],
         [
          "ピ",
-         "pi"
+         "pi",
+         0
         ],
         [
          "ー",
-         "i"
+         "i",
+         1
         ]
        ]
       },
@@ -650,19 +658,23 @@
        "m": [
         [
          "コ",
-         "ko"
+         "ko",
+         0
         ],
         [
          "ー",
-         "o"
+         "o",
+         1
         ],
         [
          "ヒ",
-         "hi"
+         "hi",
+         0
         ],
         [
          "ー",
-         "i"
+         "i",
+         1
         ]
        ]
       }
@@ -788,19 +800,23 @@
        "m": [
         [
          "お",
-         "o"
+         "o",
+         0
         ],
         [
          "ば",
-         "ba"
+         "ba",
+         0
         ],
         [
          "さ",
-         "sa"
+         "sa",
+         0
         ],
         [
          "ん",
-         "n"
+         "n",
+         0
         ]
        ]
       },
@@ -810,23 +826,28 @@
        "m": [
         [
          "お",
-         "o"
+         "o",
+         0
         ],
         [
          "ば",
-         "ba"
+         "ba",
+         0
         ],
         [
          "あ",
-         "a"
+         "a",
+         1
         ],
         [
          "さ",
-         "sa"
+         "sa",
+         0
         ],
         [
          "ん",
-         "n"
+         "n",
+         0
         ]
        ]
       },
@@ -836,11 +857,13 @@
        "m": [
         [
          "ゆ",
-         "yu"
+         "yu",
+         0
         ],
         [
          "き",
-         "ki"
+         "ki",
+         0
         ]
        ]
       },
@@ -850,15 +873,18 @@
        "m": [
         [
          "ゆ",
-         "yu"
+         "yu",
+         0
         ],
         [
          "う",
-         "u"
+         "u",
+         1
         ],
         [
          "き",
-         "ki"
+         "ki",
+         0
         ]
        ]
       }
@@ -1060,11 +1086,13 @@
        "m": [
         [
          "き",
-         "ki"
+         "ki",
+         0
         ],
         [
          "て",
-         "te"
+         "te",
+         0
         ]
        ]
       },
@@ -1074,15 +1102,18 @@
        "m": [
         [
          "き",
-         "ki"
+         "ki",
+         0
         ],
         [
          "っ",
-         "hold"
+         "hold",
+         0
         ],
         [
          "て",
-         "te"
+         "te",
+         0
         ]
        ]
       },
@@ -1092,11 +1123,13 @@
        "m": [
         [
          "さ",
-         "sa"
+         "sa",
+         0
         ],
         [
          "か",
-         "ka"
+         "ka",
+         0
         ]
        ]
       },
@@ -1106,15 +1139,18 @@
        "m": [
         [
          "さ",
-         "sa"
+         "sa",
+         0
         ],
         [
          "っ",
-         "hold"
+         "hold",
+         0
         ],
         [
          "か",
-         "ka"
+         "ka",
+         0
         ]
        ]
       }
@@ -1289,11 +1325,13 @@
        "m": [
         [
          "こ",
-         "ko"
+         "ko",
+         0
         ],
         [
          "な",
-         "na"
+         "na",
+         0
         ]
        ]
       },
@@ -1303,15 +1341,18 @@
        "m": [
         [
          "こ",
-         "ko"
+         "ko",
+         0
         ],
         [
          "ん",
-         "n"
+         "n",
+         1
         ],
         [
          "な",
-         "na"
+         "na",
+         0
         ]
        ]
       },
@@ -1321,11 +1362,13 @@
        "m": [
         [
          "ほ",
-         "ho"
+         "ho",
+         0
         ],
         [
          "ん",
-         "n"
+         "n",
+         1
         ]
        ]
       }
@@ -2011,16 +2054,16 @@
      "type": "card",
      "title": "Some vowels go quiet",
      "body": "い and う often go silent between k, s, t, h and p, and at the end of です and ます.",
-     "show": [
+     "quiet": [
       {
+       "en": "is",
        "jp": "です",
-       "r": "desu",
-       "en": "is (sounds like dess)"
+       "r": "des{u}"
       },
       {
+       "en": "I like it",
        "jp": "すき",
-       "r": "suki",
-       "en": "I like it (sounds like ski)"
+       "r": "s{u}ki"
       }
      ]
     },
@@ -2048,19 +2091,19 @@
     {
      "type": "card",
      "title": "More quiet vowels",
-     "show": [
+     "say": "はじめまして",
+     "quiet": [
       {
+       "en": "did",
        "jp": "ました",
-       "r": "mashita",
-       "en": "did (sounds like mashta)"
+       "r": "mash{i}ta"
       },
       {
+       "en": "nice to meet you",
        "jp": "はじめまして",
-       "r": "hajimemashite",
-       "en": "nice to meet you (hajimemashte)"
+       "r": "hajimemash{i}te"
       }
-     ],
-     "say": "はじめまして"
+     ]
     },
     {
      "type": "card",
@@ -2122,11 +2165,13 @@
        "m": [
         [
          "あ",
-         "a"
+         "a",
+         0
         ],
         [
          "め",
-         "me"
+         "me",
+         0
         ]
        ],
        "h": [
@@ -2140,11 +2185,13 @@
        "m": [
         [
          "あ",
-         "a"
+         "a",
+         0
         ],
         [
          "め",
-         "me"
+         "me",
+         0
         ]
        ],
        "h": [
@@ -2247,11 +2294,13 @@
        "m": [
         [
          "は",
-         "ha"
+         "ha",
+         0
         ],
         [
          "し",
-         "shi"
+         "shi",
+         0
         ]
        ],
        "h": [
@@ -2265,11 +2314,13 @@
        "m": [
         [
          "は",
-         "ha"
+         "ha",
+         0
         ],
         [
          "し",
-         "shi"
+         "shi",
+         0
         ]
        ],
        "h": [
@@ -2319,19 +2370,23 @@
        "m": [
         [
          "こ",
-         "ko"
+         "ko",
+         0
         ],
         [
          "れ",
-         "re"
+         "re",
+         0
         ],
         [
          "で",
-         "de"
+         "de",
+         0
         ],
         [
          "す",
-         "su"
+         "su",
+         0
         ]
        ],
        "h": [
@@ -2347,23 +2402,28 @@
        "m": [
         [
          "こ",
-         "ko"
+         "ko",
+         0
         ],
         [
          "れ",
-         "re"
+         "re",
+         0
         ],
         [
          "で",
-         "de"
+         "de",
+         0
         ],
         [
          "す",
-         "su"
+         "su",
+         0
         ],
         [
          "か",
-         "ka"
+         "ka",
+         0
         ]
        ],
        "h": [
@@ -2871,11 +2931,21 @@
      "type": "card",
      "title": "Three scripts in one line",
      "body": "You don't need to read them yet, only tell them apart.",
-     "show": [
+     "scripts": [
       {
-       "jp": "日本のコーヒー",
-       "r": "nihon no koohii",
-       "en": "Japanese coffee"
+       "t": "日本",
+       "r": "nihon",
+       "k": "kanji"
+      },
+      {
+       "t": "の",
+       "r": "no",
+       "k": "hiragana"
+      },
+      {
+       "t": "コーヒー",
+       "r": "koohii",
+       "k": "katakana"
       }
      ]
     },
@@ -3118,7 +3188,24 @@
      "diff": {
       "english": "Spaces mark every word.",
       "japanese": "No spaces. The switch between scripts shows where words start: 日本 / の / コーヒー."
-     }
+     },
+     "scripts": [
+      {
+       "t": "日本",
+       "r": "nihon",
+       "k": "kanji"
+      },
+      {
+       "t": "の",
+       "r": "no",
+       "k": "hiragana"
+      },
+      {
+       "t": "コーヒー",
+       "r": "koohii",
+       "k": "katakana"
+      }
+     ]
     },
     {
      "type": "card",
@@ -3443,7 +3530,6 @@
     {
      "type": "scene",
      "place": "A café in the morning",
-     "emoji": "☕",
      "lines": [
       {
        "who": "Staff",
@@ -3757,7 +3843,6 @@
     {
      "type": "scene",
      "place": "Ordering at a café",
-     "emoji": "☕",
      "lines": [
       {
        "who": "Staff",
@@ -3796,7 +3881,29 @@
      "type": "card",
      "title": "The verb comes last",
      "tag": "why",
-     "body": "ください is a verb: “give me, please”. Japanese puts the verb at the very end, so the thing comes first: “coffee, give me”. Every Japanese sentence is built this way."
+     "body": "ください is a verb: “give me, please”. Japanese puts the verb at the very end, so the thing comes first: “coffee, give me”. Every Japanese sentence is built this way.",
+     "order": {
+      "en": [
+       [
+        "Give me",
+        1
+       ],
+       [
+        "a coffee",
+        0
+       ]
+      ],
+      "jp": [
+       [
+        "コーヒー",
+        0
+       ],
+       [
+        "ください",
+        1
+       ]
+      ]
+     }
     },
     {
      "type": "card",
@@ -4040,7 +4147,6 @@
     {
      "type": "scene",
      "place": "Meeting someone at a party",
-     "emoji": "🎉",
      "lines": [
       {
        "who": "Aki",
@@ -4290,7 +4396,6 @@
     {
      "type": "scene",
      "place": "A mixed-up order",
-     "emoji": "🍵",
      "lines": [
       {
        "who": "Staff",
@@ -4385,6 +4490,32 @@
      "diff": {
       "english": "“Not” comes early, so you know it's a no right away.",
       "japanese": "It comes at the very end: コーヒーじゃないです. You only know it's a no when the sentence finishes, so Japanese listeners wait for the end."
+     },
+     "order": {
+      "en": [
+       [
+        "It's",
+        0
+       ],
+       [
+        "not",
+        1
+       ],
+       [
+        "coffee",
+        0
+       ]
+      ],
+      "jp": [
+       [
+        "コーヒー",
+        0
+       ],
+       [
+        "じゃないです",
+        1
+       ]
+      ]
      }
     },
     {
@@ -4518,7 +4649,6 @@
     {
      "type": "scene",
      "place": "At a bakery",
-     "emoji": "🥐",
      "lines": [
       {
        "who": "You",
@@ -4811,7 +4941,6 @@
     {
      "type": "scene",
      "place": "A lost umbrella",
-     "emoji": "☂️",
      "lines": [
       {
        "who": "Staff",
@@ -5073,7 +5202,6 @@
     {
      "type": "scene",
      "place": "Ordering with a friend",
-     "emoji": "🍰",
      "lines": [
       {
        "who": "Aki",
@@ -5165,6 +5293,28 @@
      "diff": {
       "english": "Small linking words go in front: “to Tokyo”, “of Japan”.",
       "japanese": "They go after the word they belong to: わたしも, わたしの. These after-words are particles, and they do most of the work in Japanese grammar."
+     },
+     "order": {
+      "en": [
+       [
+        "of",
+        1
+       ],
+       [
+        "Japan",
+        0
+       ]
+      ],
+      "jp": [
+       [
+        "にほん",
+        0
+       ],
+       [
+        "の",
+        1
+       ]
+      ]
      }
     },
     {
@@ -5247,7 +5397,6 @@
     {
      "type": "scene",
      "place": "A market stall",
-     "emoji": "🍎",
      "lines": [
       {
        "who": "You",

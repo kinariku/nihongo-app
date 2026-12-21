@@ -79,6 +79,12 @@ sealed interface LessonStep {
         val zones: List<Zone> = emptyList(),
         /** zones のうち、このカードで光らせるマス */
         val focus: Int = 0,
+        /** 聞こえない母音：r の {…} がほとんど言わない音 */
+        val quiet: List<Morph> = emptyList(),
+        /** 1行に3つの文字（漢字・ひらがな・カタカナ） */
+        val scripts: List<ScriptPart> = emptyList(),
+        /** 語順：英語と日本語を並べ、見てほしい語（on）を光らせる */
+        val order: WordOrder? = null,
     ) : LessonStep
 
     /** 先に声を作っておく文 */
@@ -90,7 +96,7 @@ sealed interface LessonStep {
         is Pick -> listOfNotNull(play) + choices.map { it.jp }.filter { it.isNotBlank() }
         is Build -> listOf(full.jp)
         is Wrap -> canSay.map { it.jp }
-        is Card -> show.map { it.jp } + beats.map { it.label } + pitch.map { it.label } + morph.map { it.jp } + zones.map { it.word } + compare.map { it.jp } + vowelMap?.japanese?.map { it.label }.orEmpty() + listOfNotNull(check?.play, say) + check?.choices?.map { it.jp }?.filter { it.isNotBlank() }.orEmpty()
+        is Card -> show.map { it.jp } + beats.map { it.label } + pitch.map { it.label } + morph.map { it.jp } + zones.map { it.word } + quiet.map { it.jp } + scripts.map { it.text } + compare.map { it.jp } + vowelMap?.japanese?.map { it.label }.orEmpty() + listOfNotNull(check?.play, say) + check?.choices?.map { it.jp }?.filter { it.isNotBlank() }.orEmpty()
     }
 }
 
@@ -100,10 +106,15 @@ data class VPoint(val label: String, val sub: String, val x: Float, val y: Float
 
 data class VowelMap(val english: List<VPoint>, val japanese: List<VPoint>)
 
-/** morae は (かな, ローマ字) の組 */
-data class Beats(val label: String, val en: String, val morae: List<Pair<String, String>>)
-data class Pitch(val label: String, val en: String, val morae: List<Pair<String, String>>, val highs: List<Int>)
+/** 1拍：かな、ローマ字、見てほしいマスか */
+data class MoraBox(val kana: String, val r: String, val mark: Boolean)
+
+data class Beats(val label: String, val en: String, val morae: List<MoraBox>)
+data class Pitch(val label: String, val en: String, val morae: List<MoraBox>, val highs: List<Int>)
 data class Morph(val en: String, val jp: String, val r: String)
+data class ScriptPart(val text: String, val r: String, val kind: String)
+data class Chip(val text: String, val on: Boolean)
+data class WordOrder(val english: List<Chip>, val japanese: List<Chip>)
 data class Zone(val word: String, val r: String, val where: String)
 
 data class CompareRow(val jp: String, val r: String, val like: String, val unlike: String)
@@ -124,11 +135,11 @@ private fun JSONArray?.lines(): List<JpLine> =
 private fun <T> JSONArray?.objs(f: (JSONObject) -> T): List<T> =
     if (this == null) emptyList() else List(length()) { f(getJSONObject(it)) }
 
-/** [["ビ","bi"], ...] を (かな, ローマ字) の組に */
-private fun JSONArray?.morae(): List<Pair<String, String>> =
+/** [["ビ","bi",0], ...] を拍のマスに */
+private fun JSONArray?.morae(): List<MoraBox> =
     if (this == null) emptyList() else List(length()) { i ->
         val a = optJSONArray(i)
-        if (a != null) a.optString(0) to a.optString(1) else optString(i) to ""
+        if (a != null) MoraBox(a.optString(0), a.optString(1), a.optInt(2) == 1) else MoraBox(optString(i), "", false)
     }
 
 private fun JSONArray?.strings(): List<String> =
@@ -190,6 +201,12 @@ private fun stepFrom(o: JSONObject): LessonStep? = when (o.optString("type")) {
             },
             morph = o.optJSONArray("morph").objs { Morph(it.optString("en"), it.optString("jp"), it.optString("r")) },
             focus = o.optInt("focus", 0),
+            quiet = o.optJSONArray("quiet").objs { Morph(it.optString("en"), it.optString("jp"), it.optString("r")) },
+            scripts = o.optJSONArray("scripts").objs { ScriptPart(it.optString("t"), it.optString("r"), it.optString("k")) },
+            order = o.optJSONObject("order")?.let { w ->
+                fun chips(key: String) = w.optJSONArray(key)?.let { a -> List(a.length()) { i -> a.getJSONArray(i).let { Chip(it.optString(0), it.optInt(1) == 1) } } } ?: emptyList()
+                WordOrder(chips("en"), chips("jp"))
+            },
             zones = o.optJSONArray("zones").objs { Zone(it.optString("word"), it.optString("r"), it.optString("where")) },
             compare = o.optJSONArray("compare")?.let { a ->
                 List(a.length()) { i -> a.getJSONObject(i).let { CompareRow(it.optString("jp"), it.optString("r"), it.optString("like"), it.optString("unlike")) } }

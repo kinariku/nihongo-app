@@ -1,5 +1,9 @@
 package works.mawaru.nihongo.ui
 
+import androidx.compose.foundation.layout.IntrinsicSize
+import works.mawaru.nihongo.data.MoraBox
+import works.mawaru.nihongo.data.ScriptPart
+import works.mawaru.nihongo.data.WordOrder
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.PathEffect
@@ -303,7 +307,7 @@ private fun SceneView(step: LessonStep.Scene, audio: LessonAudio, player: Player
     StepTitle(step.place)
     WhiteCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(step.emoji, fontSize = 40.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+            if (step.emoji.isNotBlank()) Text(step.emoji, fontSize = 40.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
             step.lines.forEach { line ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (line.who.isNotBlank()) {
@@ -436,6 +440,9 @@ private fun CardView(step: LessonStep.Card, app: AppState, audio: LessonAudio, p
             if (step.beats.isNotEmpty()) BeatsBlock(step.beats, audio, player)
             if (step.pitch.isNotEmpty()) PitchBlock(step.pitch, audio, player)
             if (step.morph.isNotEmpty()) MorphBlock(step.morph, audio, player)
+            if (step.quiet.isNotEmpty()) MorphBlock(step.quiet, audio, player, quiet = true)
+            if (step.scripts.isNotEmpty()) ScriptsRow(step.scripts, audio, player)
+            step.order?.let { OrderBox(it) }
             if (step.zones.isNotEmpty()) ZonesRow(step.zones, step.focus, audio, player)
             step.compare.forEach { row ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -630,7 +637,7 @@ private fun BeatsBlock(rows: List<Beats>, audio: LessonAudio, player: Player) {
             if (i > 0 && i % 2 == 0) Box(Modifier.fillMaxWidth().padding(vertical = 4.dp).height(1.dp).background(Color(0xFFEFEFEF)))
             VisRow(b.label, audio, player) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    b.morae.forEach { (k, r) -> Mora(k, r) }
+                    b.morae.forEach { Mora(it) }
                 }
                 Meaning(null, b.en)
             }
@@ -639,9 +646,11 @@ private fun BeatsBlock(rows: List<Beats>, audio: LessonAudio, player: Player) {
 }
 
 @Composable
-private fun Mora(k: String, r: String) {
-    val hold = k == "ー" || k == "ん"
+private fun Mora(m: MoraBox) {
+    val k = m.kana
+    val r = m.r
     val tsu = k == "っ"
+    val hold = m.mark && !tsu
     val shape = RoundedCornerShape(10.dp)
     Column(
         Modifier
@@ -694,7 +703,8 @@ private fun PitchBlock(rows: List<Pitch>, audio: LessonAudio, player: Player) {
                         }
                     }
                     Row(Modifier.align(Alignment.BottomStart).padding(bottom = 4.dp)) {
-                        p.morae.forEach { (k, _) ->
+                        p.morae.forEach { mb ->
+                            val k = mb.kana
                             Text(k, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal), color = Mw.colors.ink, textAlign = TextAlign.Center, modifier = Modifier.width(36.dp))
                         }
                     }
@@ -707,7 +717,7 @@ private fun PitchBlock(rows: List<Pitch>, audio: LessonAudio, player: Player) {
 
 /** 英語→日本語：小さく英語、その下にカタカナと、足された・変わった音だけコーラルのローマ字 */
 @Composable
-private fun MorphBlock(rows: List<Morph>, audio: LessonAudio, player: Player) {
+private fun MorphBlock(rows: List<Morph>, audio: LessonAudio, player: Player, quiet: Boolean = false) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         rows.forEach { m ->
             VisRow(m.jp, audio, player) {
@@ -721,12 +731,71 @@ private fun MorphBlock(rows: List<Morph>, audio: LessonAudio, player: Player) {
                                 for (ch in m.r) when (ch) {
                                     '{' -> added = true
                                     '}' -> added = false
-                                    else -> if (added) withStyle(SpanStyle(color = AppColors.CoralDark, fontWeight = FontWeight.Bold)) { append(ch) } else append(ch)
+                                    else -> if (added) {
+                                        withStyle(if (quiet) SpanStyle(color = Color(0xFFCDCDCD)) else SpanStyle(color = AppColors.CoralDark, fontWeight = FontWeight.Bold)) { append(ch) }
+                                    } else append(ch)
                                 }
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = AppColors.SubText,
                             modifier = Modifier.padding(bottom = 3.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** 1行に3つの文字：漢字は黒、ひらがなはコーラル、カタカナは灰色の線。押すとその部分が鳴る */
+@Composable
+private fun ScriptsRow(parts: List<ScriptPart>, audio: LessonAudio, player: Player) {
+    val scope = rememberCoroutineScope()
+    Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
+        parts.forEach { p ->
+            val (bar, label) = when (p.kind) {
+                "hiragana" -> AppColors.Coral to AppColors.CoralDark
+                "katakana" -> Color(0xFFC9C9C9) to Color(0xFF8F8F8F)
+                else -> Mw.colors.ink to Mw.colors.ink
+            }
+            Column(
+                Modifier.width(IntrinsicSize.Max).clip(RoundedCornerShape(8.dp)).clickable(onClickLabel = "Play ${p.text}") { scope.launch { audio.get(p.text)?.let { player.play(it) } } },
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(p.text, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold, fontSize = 28.sp), color = Mw.colors.ink)
+                Spacer(Modifier.height(4.dp))
+                Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(bar))
+                Spacer(Modifier.height(6.dp))
+                Text(p.kind, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 11.sp), color = label)
+                Text(p.r, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp), color = Color(0xFF9A9A9A))
+            }
+        }
+    }
+}
+
+/** 語順：EN と JP の2段に語を並べ、見てほしい語だけピーチ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OrderBox(o: WordOrder) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFFF7F7F7)).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        listOf("EN" to o.english, "JP" to o.japanese).forEach { (lab, chips) ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(lab, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 10.sp), color = Color(0xFFA3A3A3), modifier = Modifier.width(30.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    chips.forEach { c ->
+                        val shape = RoundedCornerShape(10.dp)
+                        Text(
+                            c.text,
+                            style = if (lab == "JP") MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold, fontSize = 16.sp) else MaterialTheme.typography.bodyMedium.copy(fontWeight = if (c.on) FontWeight.Bold else FontWeight.Normal),
+                            color = if (c.on) AppColors.CoralDark else if (lab == "JP") Mw.colors.ink else AppColors.SubText,
+                            modifier = Modifier
+                                .clip(shape)
+                                .background(if (c.on) AppColors.Peach else Color.White)
+                                .then(if (c.on) Modifier else Modifier.border(1.dp, Color(0xFFE6E6E6), shape))
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
                         )
                     }
                 }
