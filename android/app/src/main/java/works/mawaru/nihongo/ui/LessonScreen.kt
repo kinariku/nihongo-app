@@ -1,5 +1,6 @@
 package works.mawaru.nihongo.ui
 
+import androidx.compose.ui.draw.drawBehind
 import works.mawaru.nihongo.audio.PitchTrack
 import works.mawaru.nihongo.audio.PitchAnalyzer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -495,8 +496,7 @@ private fun CardView(step: LessonStep.Card, app: AppState, audio: LessonAudio, p
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // 言ってみるのお手本と同じ文は、カードの外の Model で鳴らすので、ここでは再生ボタンを出さない
                     Column(Modifier.weight(1f)) {
-                        if (line.jp != step.say) SayText(line.jp, audio, player)
-                        else Text(line.jp, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
+                        SayText(line.jp, audio, player)
                         val sub = listOf(line.r, line.en).filter { it.isNotBlank() }.joinToString(" · ")
                         if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
                     }
@@ -613,6 +613,7 @@ internal fun rememberPlay(text: String, audio: LessonAudio, player: Player, voic
 }
 
 private val SpkIdle = Color(0xFFD99583)
+private val UnderDot = Color(0xFFE5A897)
 
 /** 小さなスピーカーの印。読み込み中はくるくる、鳴っている間は濃いコーラル */
 @Composable
@@ -641,8 +642,25 @@ internal fun SayText(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(text, style = style.copy(fontWeight = FontWeight.Bold), color = if (s.playing) AppColors.CoralDark else Mw.colors.ink, modifier = Modifier.weight(1f, fill = false))
-        SpkIcon(s)
+        Text(
+            text,
+            style = style.copy(fontWeight = FontWeight.Bold),
+            color = if (s.playing) AppColors.CoralDark else Mw.colors.ink,
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .padding(bottom = 5.dp)
+                .drawBehind {
+                    // 押せる日本語のしるし：点線の下線。鳴っている間は実線のコーラル
+                    val y = size.height + 3.dp.toPx()
+                    val w = 2.dp.toPx()
+                    drawLine(
+                        if (s.playing) AppColors.Coral else UnderDot,
+                        Offset(0f, y), Offset(size.width, y), strokeWidth = w,
+                        pathEffect = if (s.playing) null else PathEffect.dashPathEffect(floatArrayOf(w, w * 1.6f)),
+                    )
+                },
+        )
+        if (s.loading) CircularProgressIndicator(Modifier.size(12.dp), strokeWidth = 1.5.dp, color = AppColors.CoralDark)
     }
 }
 
@@ -931,8 +949,6 @@ private fun SayDock(text: String, app: AppState, audio: LessonAudio, player: Pla
     val mic = rememberMicPermission()
     val scope = rememberCoroutineScope()
     var mine by remember(text) { mutableStateOf<File?>(null) }
-    val model = rememberPlay(text, audio, player)
-    val latest by rememberUpdatedState(mine)
     // 録ったら、お手本と自分の声の高さの線を出す
     var pitch by remember(text) { mutableStateOf<PitchResult?>(null) }
     LaunchedEffect(mine) {
@@ -942,88 +958,77 @@ private fun SayDock(text: String, app: AppState, audio: LessonAudio, player: Pla
         val ref = audio.get(text)?.let { PitchAnalyzer.track(it) }
         pitch = PitchResult(ref, you, working = false)
     }
+    // お手本はカードの中の太字をタップ。ここは録音の丸いボタンだけ
     Column(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
-            DockSide("Model") {
-                RoundSide(enabled = true, playing = model.playing, loading = model.loading, label = "Play the model", onClick = model.toggle)
-            }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    Modifier
-                        .size(88.dp)
-                        .clip(CircleShape)
-                        .background(if (recorder.recording) AppColors.CoralDark else AppColors.Coral)
-                        .pointerInput(Unit) {
-                            detectTapGestures(onPress = {
-                                if (!mic.granted) {
-                                    mic.requestOnly()
-                                    return@detectTapGestures
-                                }
-                                player.stop()
-                                val file = app.newAudioFile()
-                                if (recorder.start(file)) {
-                                    tryAwaitRelease()
-                                    val ms = recorder.stop()
-                                    if (ms > 300 && file.exists()) {
-                                        mine = file
-                                        scope.launch { player.playAll(listOfNotNull(audio.get(text), file)) }
-                                    }
-                                }
-                            })
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(AppIcons.Mic, contentDescription = "Hold to record", tint = Color.White, modifier = Modifier.size(34.dp))
-                }
-                Spacer(Modifier.height(8.dp))
-                Text(if (recorder.recording) "Recording…" else "Hold to say it", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
-            }
-            DockSide("You") {
-                val f = latest
-                RoundSide(enabled = f != null, playing = f != null && player.playing == f.absolutePath, loading = false, label = "Play your voice") {
-                    f?.let { if (player.playing == it.absolutePath) player.stop() else player.play(it) }
-                }
-            }
+        Box(
+            Modifier
+                .size(88.dp)
+                .clip(CircleShape)
+                .background(if (recorder.recording) AppColors.CoralDark else AppColors.Coral)
+                .pointerInput(Unit) {
+                    detectTapGestures(onPress = {
+                        if (!mic.granted) {
+                            mic.requestOnly()
+                            return@detectTapGestures
+                        }
+                        player.stop()
+                        val file = app.newAudioFile()
+                        if (recorder.start(file)) {
+                            tryAwaitRelease()
+                            val ms = recorder.stop()
+                            if (ms > 300 && file.exists()) {
+                                mine = file
+                                scope.launch { player.playAll(listOfNotNull(audio.get(text), file)) }
+                            }
+                        }
+                    })
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(AppIcons.Mic, contentDescription = "Hold to record", tint = Color.White, modifier = Modifier.size(34.dp))
         }
+        Spacer(Modifier.height(8.dp))
+        Text(if (recorder.recording) "Recording…" else "Hold to say it", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
         if (mic.denied) {
             Spacer(Modifier.height(6.dp))
             Text("Allow the microphone in Settings to record.", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
         }
-        pitch?.let {
-            Spacer(Modifier.height(14.dp))
-            PitchView(it)
+        val f = mine
+        if (f != null) {
+            Spacer(Modifier.height(16.dp))
+            val playing = player.playing == f.absolutePath
+            PitchView(pitch ?: PitchResult(null, null, working = true), playing) {
+                if (playing) player.stop() else player.play(f)
+            }
         }
     }
 }
 
 private class PitchResult(val model: PitchTrack?, val you: PitchTrack?, val working: Boolean)
 
-/** お手本（太いコーラル）と自分（濃い線）の声の高さ。横は声の出はじめから終わり、縦はそれぞれの真ん中から±7半音 */
+/** 録った声のパネル。押すと自分の声が鳴る。お手本（太いコーラル）と自分（濃い線）の声の高さを重ねる */
 @Composable
-private fun PitchView(r: PitchResult) {
+private fun PitchView(r: PitchResult, playing: Boolean, onTap: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
             .background(Color.White)
+            .clickable(onClickLabel = "Play your voice", onClick = onTap)
             .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp),
     ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Your voice", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink, modifier = Modifier.weight(1f))
+            Text(if (playing) "Playing…" else "Tap to play", style = MaterialTheme.typography.labelSmall, color = if (playing) AppColors.CoralDark else Color(0xFFA3A3A3))
+        }
+        Spacer(Modifier.height(8.dp))
         val you = r.you?.takeIf { it.runs.isNotEmpty() }
         when {
-            r.working -> Text("Working out your pitch…", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
+            r.working -> Text("Listening to your voice…", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
             you == null -> Text("I couldn't hear a clear voice. Try again a little louder.", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
             else -> {
                 val model = r.model?.takeIf { it.runs.isNotEmpty() }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Your pitch", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink, modifier = Modifier.weight(1f))
-                    if (model != null) {
-                        PitchLegend(AppColors.Coral.copy(alpha = 0.55f), 5.dp, "Model")
-                        Spacer(Modifier.width(12.dp))
-                    }
-                    PitchLegend(Mw.colors.ink, 3.dp, "You")
-                }
-                Spacer(Modifier.height(6.dp))
-                val ink = Mw.colors.ink
+                val ink = if (playing) AppColors.CoralDark else Mw.colors.ink
                 val coral = AppColors.Coral.copy(alpha = 0.55f)
                 Canvas(Modifier.fillMaxWidth().height(84.dp)) {
                     val mid = size.height / 2
@@ -1044,13 +1049,15 @@ private fun PitchView(r: PitchResult) {
                     model?.let { line(it, coral, 5.dp.toPx()) }
                     line(you, ink, 3.dp.toPx())
                 }
-                Spacer(Modifier.height(6.dp))
-                Row(Modifier.fillMaxWidth()) {
-                    val st = MaterialTheme.typography.labelSmall
-                    val c = Color(0xFFA3A3A3)
-                    Text("start", style = st, color = c)
-                    Text("higher ↑ · lower ↓", style = st, color = c, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-                    Text("end", style = st, color = c)
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (model != null) {
+                        PitchLegend(coral, 5.dp, "Model")
+                        Spacer(Modifier.width(12.dp))
+                    }
+                    PitchLegend(Mw.colors.ink, 3.dp, "You")
+                    Spacer(Modifier.weight(1f))
+                    Text("higher ↑ · lower ↓", style = MaterialTheme.typography.labelSmall, color = Color(0xFFA3A3A3))
                 }
             }
         }

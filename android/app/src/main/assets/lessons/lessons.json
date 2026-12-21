@@ -1000,7 +1000,7 @@
      ],
      "name": {
       "jp": "ちょうおん",
-      "r": "chouon",
+      "r": "choo-on",
       "en": "long vowel",
       "body": "One extra slot of the same vowel. Easy to hear once you listen for it."
      }
@@ -1017,16 +1017,16 @@
     {
      "type": "card",
      "title": "おう and えい are long",
-     "body": "Written おう and えい are usually said as a long o and a long e.",
+     "body": "Written おう and えい are usually said as a long o and a long e. The romaji here follows the sound, so it doubles the letter: arigatoo, sensee.",
      "show": [
       {
        "jp": "ありがとう",
-       "r": "arigatou",
+       "r": "arigatoo",
        "en": "thank you (ends in a long o)"
       },
       {
        "jp": "せんせい",
-       "r": "sensei",
+       "r": "sensee",
        "en": "teacher (ends in a long e)"
       }
      ]
@@ -1055,7 +1055,7 @@
      "show": [
       {
        "jp": "ありがとう",
-       "r": "arigatou",
+       "r": "arigatoo",
        "en": "thank you"
       }
      ],
@@ -1066,12 +1066,12 @@
      "canSay": [
       {
        "jp": "ありがとう",
-       "r": "arigatou",
+       "r": "arigatoo",
        "en": "thank you (ends in a long o)"
       },
       {
        "jp": "せんせい",
-       "r": "sensei",
+       "r": "sensee",
        "en": "teacher (ends in a long e)"
       }
      ]
@@ -1715,7 +1715,7 @@
      "show": [
       {
        "jp": "ありがとう",
-       "r": "arigatou",
+       "r": "arigatoo",
        "en": "thank you"
       }
      ],
@@ -1764,7 +1764,7 @@
     {
      "type": "card",
      "title": "To English ears: r, l or d",
-     "body": "Because it's so quick, learners hear it differently. Some hear arigatou as “adigato”. Aim for one light tap, not a rolled or curled R.",
+     "body": "Because it's so quick, learners hear it differently. Some hear arigatoo as “adigato”. Aim for one light tap, not a rolled or curled R.",
      "show": [
       {
        "jp": "りんご",
@@ -1799,7 +1799,7 @@
      "canSay": [
       {
        "jp": "ありがとう",
-       "r": "arigatou",
+       "r": "arigatoo",
        "en": "thank you"
       },
       {
@@ -1892,7 +1892,7 @@
      ],
      "name": {
       "jp": "らぎょう",
-      "r": "ragyou",
+      "r": "ragyoo",
       "en": "the ra row",
       "body": "ら り る れ ろ: one tap each. Romaji writes R because it was the nearest English letter."
      }
@@ -2150,7 +2150,7 @@
      ],
      "name": {
       "jp": "むせいか",
-      "r": "museika",
+      "r": "museeka",
       "en": "vowel devoicing",
       "body": "Linguists call the quiet vowels devoiced. Romaji shows them; your ears won't."
      }
@@ -3025,7 +3025,7 @@
       },
       {
        "jp": "ありがとう",
-       "r": "arigatou",
+       "r": "arigatoo",
        "en": "thank you"
       }
      ],
@@ -3059,7 +3059,7 @@
       },
       {
        "jp": "ありがとう",
-       "r": "arigatou",
+       "r": "arigatoo",
        "en": "thank you"
       }
      ]
@@ -3118,7 +3118,7 @@
        },
        {
         "jp": "ありがとう",
-        "r": "arigatou"
+        "r": "arigatoo"
        },
        {
         "jp": "日本",
@@ -3333,7 +3333,7 @@
       },
       {
        "jp": "はい、だいじょうぶです。",
-       "r": "hai, daijoubu desu.",
+       "r": "hai, daijoobu desu.",
        "en": "Right, I'm fine."
       }
      ],
@@ -3374,7 +3374,7 @@
       },
       {
        "jp": "はい、だいじょうぶです。",
-       "r": "hai, daijoubu desu.",
+       "r": "hai, daijoobu desu.",
        "en": "Right, I'm fine."
       }
      ]
@@ -3430,7 +3430,7 @@
        },
        {
         "jp": "だいじょうぶです",
-        "r": "daijoubu desu"
+        "r": "daijoobu desu"
        },
        {
         "jp": "いいえ",
@@ -3477,7 +3477,7 @@
      "show": [
       {
        "jp": "だいじょうぶです",
-       "r": "daijoubu desu",
+       "r": "daijoobu desu",
        "en": "I'm fine, no thanks"
       },
       {
@@ -3496,7 +3496,7 @@
       "choices": [
        {
         "jp": "だいじょうぶです",
-        "r": "daijoubu desu"
+        "r": "daijoobu desu"
        },
        {
         "jp": "おねがいします",
@@ -3530,7 +3530,7 @@
      "show": [
       {
        "jp": "どうぞ",
-       "r": "douzo",
+       "r": "doozo",
        "en": "here you go, go ahead"
       }
      ],
@@ -3557,7 +3557,7 @@
      "canSay": [
       {
        "jp": "だいじょうぶです",
-       "r": "daijoubu desu",
+       "r": "daijoobu desu",
        "en": "I'm fine, no thanks"
       },
       {
@@ -3572,7 +3572,7 @@
       },
       {
        "jp": "どうぞ",
-       "r": "douzo",
+       "r": "doozo",
        "en": "here you go, go ahead"
       }
      ],
@@ -3605,19 +3605,19 @@
       {
        "who": "You",
        "jp": "おはようございます。",
-       "r": "ohayou gozaimasu.",
+       "r": "ohayoo gozaimasu.",
        "en": "Good morning."
       },
       {
        "who": "Staff",
        "jp": "どうぞ。",
-       "r": "douzo.",
+       "r": "doozo.",
        "en": "Here you go."
       },
       {
        "who": "You",
        "jp": "ありがとうございます。",
-       "r": "arigatou gozaimasu.",
+       "r": "arigatoo gozaimasu.",
        "en": "Thank you."
       }
      ]
@@ -3629,7 +3629,7 @@
      "show": [
       {
        "jp": "おはようございます",
-       "r": "ohayou gozaimasu",
+       "r": "ohayoo gozaimasu",
        "en": "good morning"
       }
      ],
@@ -3671,7 +3671,7 @@
        },
        {
         "jp": "おはようございます",
-        "r": "ohayou gozaimasu"
+        "r": "ohayoo gozaimasu"
        }
       ],
       "answer": 0,
@@ -3711,7 +3711,7 @@
      "canSay": [
       {
        "jp": "おはようございます",
-       "r": "ohayou gozaimasu",
+       "r": "ohayoo gozaimasu",
        "en": "good morning"
       },
       {
@@ -3747,12 +3747,12 @@
      "show": [
       {
        "jp": "ありがとう",
-       "r": "arigatou",
+       "r": "arigatoo",
        "en": "thanks (friends, family)"
       },
       {
        "jp": "ありがとうございます",
-       "r": "arigatou gozaimasu",
+       "r": "arigatoo gozaimasu",
        "en": "thank you (everyone else)"
       }
      ],
@@ -3761,11 +3761,11 @@
       "choices": [
        {
         "jp": "ありがとうございます",
-        "r": "arigatou gozaimasu"
+        "r": "arigatoo gozaimasu"
        },
        {
         "jp": "ありがとう",
-        "r": "arigatou"
+        "r": "arigatoo"
        }
       ],
       "answer": 0,
@@ -3778,7 +3778,7 @@
      "show": [
       {
        "jp": "ありがとうございます",
-       "r": "arigatou gozaimasu",
+       "r": "arigatoo gozaimasu",
        "en": "thank you"
       }
      ],
@@ -3789,12 +3789,12 @@
      "canSay": [
       {
        "jp": "ありがとう",
-       "r": "arigatou",
+       "r": "arigatoo",
        "en": "thanks (friends, family)"
       },
       {
        "jp": "ありがとうございます",
-       "r": "arigatou gozaimasu",
+       "r": "arigatoo gozaimasu",
        "en": "thank you (everyone else)"
       }
      ]
@@ -3853,7 +3853,7 @@
        },
        {
         "jp": "ありがとう",
-        "r": "arigatou"
+        "r": "arigatoo"
        },
        {
         "jp": "こんにちは",
@@ -3924,7 +3924,7 @@
       {
        "who": "Staff",
        "jp": "はい、どうぞ。",
-       "r": "hai, douzo.",
+       "r": "hai, doozo.",
        "en": "Sure, here you go."
       }
      ]
@@ -4166,7 +4166,7 @@
       },
       {
        "jp": "ありがとう",
-       "r": "arigatou"
+       "r": "arigatoo"
       },
       {
        "jp": "ください",
@@ -4216,7 +4216,7 @@
       {
        "who": "Aki",
        "jp": "がくせいですか。",
-       "r": "gakusei desu ka.",
+       "r": "gakusee desu ka.",
        "en": "Are you a student?"
       },
       {
@@ -4258,7 +4258,7 @@
      "show": [
       {
        "jp": "がくせいです。",
-       "r": "gakusei desu.",
+       "r": "gakusee desu.",
        "en": "I'm a student."
       }
      ],
@@ -4310,7 +4310,7 @@
       },
       {
        "jp": "がくせいです。",
-       "r": "gakusei desu.",
+       "r": "gakusee desu.",
        "en": "I'm a student."
       },
       {
@@ -4336,7 +4336,7 @@
      "show": [
       {
        "jp": "がくせいですか。",
-       "r": "gakusei desu ka.",
+       "r": "gakusee desu ka.",
        "en": "Are you a student?"
       }
      ],
@@ -4362,7 +4362,7 @@
      "show": [
       {
        "jp": "はい、がくせいです。",
-       "r": "hai, gakusei desu.",
+       "r": "hai, gakusee desu.",
        "en": "Yes, I'm a student."
       },
       {
@@ -4376,15 +4376,15 @@
       "choices": [
        {
         "jp": "はい、がくせいです。",
-        "r": "hai, gakusei desu."
+        "r": "hai, gakusee desu."
        },
        {
         "jp": "いいえ、がくせいです。",
-        "r": "iie, gakusei desu."
+        "r": "iie, gakusee desu."
        },
        {
         "jp": "はい、がくせいですか。",
-        "r": "hai, gakusei desu ka."
+        "r": "hai, gakusee desu ka."
        }
       ],
       "answer": 0,
@@ -4428,12 +4428,12 @@
      "canSay": [
       {
        "jp": "がくせいですか。",
-       "r": "gakusei desu ka.",
+       "r": "gakusee desu ka.",
        "en": "Are you a student?"
       },
       {
        "jp": "はい、がくせいです。",
-       "r": "hai, gakusei desu.",
+       "r": "hai, gakusee desu.",
        "en": "Yes, I'm a student."
       },
       {
@@ -4501,7 +4501,7 @@
      "show": [
       {
        "jp": "がくせいじゃないです。",
-       "r": "gakusei janai desu.",
+       "r": "gakusee janai desu.",
        "en": "I'm not a student."
       }
      ],
@@ -4624,7 +4624,7 @@
       },
       {
        "jp": "がくせいじゃないです。",
-       "r": "gakusei janai desu.",
+       "r": "gakusee janai desu.",
        "en": "I'm not a student."
       },
       {
@@ -5346,7 +5346,7 @@
      "show": [
       {
        "jp": "わたしもがくせいです。",
-       "r": "watashi mo gakusei desu.",
+       "r": "watashi mo gakusee desu.",
        "en": "I'm a student too."
       }
      ]
@@ -5439,7 +5439,7 @@
       },
       {
        "jp": "わたしもがくせいです。",
-       "r": "watashi mo gakusei desu.",
+       "r": "watashi mo gakusee desu.",
        "en": "I'm a student too."
       }
      ],
