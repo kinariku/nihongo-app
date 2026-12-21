@@ -527,8 +527,8 @@ private fun VowelMapView(map: VowelMap, audio: LessonAudio, player: Player) {
             }
             val small = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp)
             Text("front  ←  tongue  →  back", style = small, color = axis, modifier = Modifier.anchor(s * 172, s * 11, 0.5f, 0.5f))
-            Text("closed", style = small, color = axis, modifier = Modifier.anchor(s * 38, s * 27, 1f, 0.5f))
-            Text("open", style = small, color = axis, modifier = Modifier.anchor(s * 116, s * 206, 1f, 0.5f))
+            Text("closed", style = small, color = axis, modifier = Modifier.anchor(s * 40, s * 10, 0.5f, 0.5f))
+            Text("open", style = small, color = axis, modifier = Modifier.anchor(s * 124, s * 222, 0.5f, 0.5f))
             val word = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, fontWeight = FontWeight.Normal)
             map.english.forEach { p ->
                 val m = when (p.at) {
@@ -556,6 +556,7 @@ private fun VowelMapView(map: VowelMap, audio: LessonAudio, player: Player) {
                 }
             }
         }
+        Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Legend(gray, "English")
             Legend(AppColors.Coral, "Japanese")
