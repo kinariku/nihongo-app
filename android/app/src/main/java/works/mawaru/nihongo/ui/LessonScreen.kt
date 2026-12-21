@@ -1119,6 +1119,7 @@ private fun PickView(step: LessonStep.Pick, audio: LessonAudio, player: Player, 
 private fun BuildView(step: LessonStep.Build, audio: LessonAudio, player: Player, onAnswered: () -> Unit) {
     var chosen by remember(step) { mutableStateOf(listOf<Int>()) }
     var result by remember(step) { mutableStateOf<Boolean?>(null) }
+    var note by remember(step) { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val ok = result == true
     StepTitle(step.prompt)
@@ -1155,17 +1156,24 @@ private fun BuildView(step: LessonStep.Build, audio: LessonAudio, player: Player
             }
             if (result == null) {
                 CoralButton("Check", onClick = {
-                    result = chosen.map { step.tiles[it].jp } == step.answer
+                    val got = chosen.map { step.tiles[it].jp }
+                    val alt = step.alts.firstOrNull { it.first == got }
+                    result = got == step.answer || alt != null
+                    note = alt?.second
                     onAnswered()
                     scope.launch { audio.get(step.full.jp)?.let { player.play(it) } }
                 }, enabled = chosen.isNotEmpty(), modifier = Modifier.fillMaxWidth())
             } else {
                 Text(
-                    if (ok) "✓ Yes!" else "Here's the answer:",
+                    if (ok) "✓ Yes!" else "Not quite. Here's the answer:",
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (ok) AppColors.MintDark else AppColors.SubText,
                 )
+                note?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = AppColors.SubText) }
                 ExampleRow(step.full, audio, player)
+                if (!ok) {
+                    MawaruButton("Try again", onClick = { chosen = emptyList(); result = null; note = null }, kind = ButtonKind.Secondary, modifier = Modifier.align(Alignment.CenterHorizontally))
+                }
             }
         }
     }

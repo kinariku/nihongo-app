@@ -5531,7 +5531,28 @@
       "jp": "これ、いくらですか。",
       "r": "kore, ikura desu ka.",
       "en": "How much is this?"
-     }
+     },
+     "alts": [
+      {
+       "a": [
+        "これ",
+        "いくら",
+        "なん",
+        "です",
+        "か"
+       ],
+       "note": "いくらなんですか works too. The なん (from のです) makes it softer, like “so how much is it?”"
+      },
+      {
+       "a": [
+        "いくら",
+        "です",
+        "か",
+        "これ"
+       ],
+       "note": "いくらですか、これ works too in speech: the thing you're pointing at can come last, as an afterthought."
+      }
+     ]
     },
     {
      "type": "wrap",

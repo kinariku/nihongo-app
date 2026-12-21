@@ -48,7 +48,8 @@ sealed interface LessonStep {
     /** 選ぶ：play があれば声だけで出す */
     data class Pick(val prompt: String, val play: String?, val choices: List<JpLine>, val answer: Int, val explain: String) : LessonStep
     /** 並べる：札を順に押して文を作る */
-    data class Build(val prompt: String, val tiles: List<JpLine>, val answer: List<String>, val full: JpLine) : LessonStep
+    /** alts：ほかにも自然な並べ方（a）と、そのときに出すひと言（note） */
+    data class Build(val prompt: String, val tiles: List<JpLine>, val answer: List<String>, val full: JpLine, val alts: List<Pair<List<String>, String>> = emptyList()) : LessonStep
     /** まとめ：これで言えること＋呼び名（呼び名はない回もある） */
     data class Wrap(val canSay: List<JpLine>, val name: JpLine?, val nameBody: String, val noAdd: Boolean = false) : LessonStep
 
@@ -169,6 +170,7 @@ private fun stepFrom(o: JSONObject): LessonStep? = when (o.optString("type")) {
         tiles = o.optJSONArray("tiles").lines(),
         answer = o.optJSONArray("answer")?.let { a -> List(a.length()) { a.getString(it) } } ?: emptyList(),
         full = o.optJSONObject("full")?.let { JpLine.fromJson(it) } ?: JpLine(""),
+        alts = o.optJSONArray("alts").objs { a -> a.optJSONArray("a").strings() to a.optString("note") },
     )
     "wrap" -> {
         val n = o.optJSONObject("name")
