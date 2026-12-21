@@ -335,8 +335,9 @@ internal fun WriteWrapTiles(lines: List<works.mawaru.nihongo.data.JpLine>, audio
                     .clip(RoundedCornerShape(14.dp))
                     .background(AppColors.Inside)
                     .clickable { scope.launch { audio.get(l.jp)?.let { player.play(it) } } }
-                    .padding(top = 12.dp, bottom = 10.dp),
+                    .padding(top = 14.dp, bottom = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 Text(l.jp, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold, fontSize = 30.sp), color = Mw.colors.ink)
                 Text(l.r, style = MaterialTheme.typography.labelMedium, color = AppColors.SubText)

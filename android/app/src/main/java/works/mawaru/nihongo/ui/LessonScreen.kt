@@ -280,8 +280,8 @@ private fun JpText(line: JpLine, big: Boolean = false, modifier: Modifier = Modi
             style = (if (big) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium).copy(fontWeight = FontWeight.Bold),
             color = Mw.colors.ink,
         )
-        if (line.r.isNotBlank()) Text(line.r, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
-        if (line.en.isNotBlank()) Text(line.en, style = MaterialTheme.typography.bodyMedium, color = AppColors.SubText)
+        if (line.r.isNotBlank()) Text(line.r, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText, modifier = Modifier.padding(top = 4.dp))
+        if (line.en.isNotBlank()) Text(line.en, style = MaterialTheme.typography.bodyMedium, color = AppColors.SubText, modifier = Modifier.padding(top = 2.dp))
     }
 }
 
@@ -448,31 +448,34 @@ private fun CardView(step: LessonStep.Card, app: AppState, audio: LessonAudio, p
             if (step.scripts.isNotEmpty()) ScriptsRow(step.scripts, audio, player)
             step.order?.let { OrderBox(it) }
             if (step.zones.isNotEmpty()) ZonesRow(step.zones, step.focus, audio, player)
-            step.compare.forEach { row ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    SayButton(row.jp, audio, player, size = 36.dp)
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.width(44.dp)) {
-                        Text(row.jp, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
-                        Text(row.r, style = MaterialTheme.typography.labelSmall, color = AppColors.SubText)
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            buildAnnotatedString {
-                                withStyle(SpanStyle(color = Color(0xFFA3A3A3), fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 0.4.sp)) { append("LIKE   ") }
-                                append(row.like)
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Mw.colors.ink,
-                        )
-                        Text(
-                            buildAnnotatedString {
-                                withStyle(SpanStyle(color = Color(0xFFA3A3A3), fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 0.4.sp)) { append("NOT    ") }
-                                append(row.unlike)
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = AppColors.SubText,
-                        )
+            if (step.compare.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                step.compare.forEach { row ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SayButton(row.jp, audio, player, size = 36.dp)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.width(44.dp)) {
+                            Text(row.jp, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
+                            Text(row.r, style = MaterialTheme.typography.labelSmall, color = AppColors.SubText)
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                buildAnnotatedString {
+                                    withStyle(SpanStyle(color = Color(0xFFA3A3A3), fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 0.4.sp)) { append("LIKE   ") }
+                                    append(row.like)
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Mw.colors.ink,
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                buildAnnotatedString {
+                                    withStyle(SpanStyle(color = Color(0xFFA3A3A3), fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 0.4.sp)) { append("NOT    ") }
+                                    append(row.unlike)
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = AppColors.SubText,
+                            )
+                        }
                     }
                 }
             }
@@ -533,7 +536,7 @@ private fun VowelMapView(map: VowelMap, audio: LessonAudio, player: Player) {
             map.english.forEach { p ->
                 val m = when (p.at) {
                     "l" -> Modifier.anchor(s * (p.x - 7), s * p.y, 1f, 0.5f)
-                    "b" -> Modifier.anchor(s * p.x, s * (p.y + 6), 0.5f, 0f)
+                    "b" -> Modifier.anchor(s * p.x, s * (p.y + 8), 0.5f, 0f)
                     "t" -> Modifier.anchor(s * p.x, s * (p.y - 6), 0.5f, 1f)
                     else -> Modifier.anchor(s * (p.x + 7), s * p.y, 0f, 0.5f)
                 }
@@ -633,7 +636,7 @@ private fun VisRow(text: String, audio: LessonAudio, player: Player, content: @C
 @Composable
 private fun RowScope.Meaning(title: String?, en: String) {
     Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-        if (title != null) Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
+        if (title != null) Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink, modifier = Modifier.padding(bottom = 3.dp))
         Text(en, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText, textAlign = TextAlign.End)
     }
 }
@@ -663,12 +666,12 @@ private fun Mora(m: MoraBox) {
     val shape = RoundedCornerShape(10.dp)
     Column(
         Modifier
-            .size(width = 36.dp, height = 46.dp)
+            .size(width = 38.dp, height = 54.dp)
             .clip(shape)
             .background(if (hold) AppColors.Peach else if (tsu) Color.White else AppColors.Inside)
             .then(if (tsu) Modifier.border(1.5.dp, Color(0xFFE8A897), shape) else Modifier),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically),
     ) {
         Text(k, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 20.sp), color = if (hold || tsu) AppColors.CoralDark else Mw.colors.ink)
         Text(r, style = MaterialTheme.typography.labelSmall.copy(fontSize = if (tsu) 9.sp else 10.sp, lineHeight = 11.sp), color = if (hold || tsu) Color(0xFFD08A78) else Color(0xFF9A9A9A))
@@ -1256,7 +1259,9 @@ private fun WrapView(step: LessonStep.Wrap, app: AppState, voice: ChibiVoice, au
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         FieldLabel("The proper name")
+                        Spacer(Modifier.height(4.dp))
                         Text(name.jp, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
+                        Spacer(Modifier.height(4.dp))
                         Text("${name.r} · ${name.en}", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
                         if (step.nameBody.isNotBlank()) {
                             Spacer(Modifier.height(6.dp))
