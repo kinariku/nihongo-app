@@ -2863,6 +2863,11 @@
        "en": "apartment block"
       },
       {
+       "jp": "スマート",
+       "r": "sumaato",
+       "en": "slim; smooth and polished"
+      },
+      {
        "jp": "クレーム",
        "r": "kureemu",
        "en": "complaint"
@@ -2870,7 +2875,7 @@
      ],
      "diff": {
       "english": "You'd expect a borrowed word to keep its English meaning.",
-      "japanese": "Many shift once they arrive. マンション is an apartment block, スマート means slim, クレーム is a complaint."
+      "japanese": "Many shift once they arrive. マンション is an apartment block, スマート is about looking slim or doing things smoothly, not about being intelligent, and クレーム is a complaint."
      }
     },
     {
@@ -2894,17 +2899,17 @@
      "type": "card",
      "title": "What is it?",
      "check": {
-      "prompt": "スマート means…",
+      "prompt": "スマートな人 usually means…",
       "choices": [
        {
-        "en": "slim"
+        "en": "someone slim or smooth and polished"
        },
        {
-        "en": "clever"
+        "en": "someone very intelligent"
        }
       ],
       "answer": 0,
-      "explain": "スマート describes a slim body."
+      "explain": "スマート is slim, or smooth: スマートな対応 is a polished way of handling things. For intelligent, people say 頭がいい."
      }
     },
     {
@@ -2914,6 +2919,11 @@
        "jp": "マンション",
        "r": "manshon",
        "en": "apartment block"
+      },
+      {
+       "jp": "スマート",
+       "r": "sumaato",
+       "en": "slim; smooth and polished"
       },
       {
        "jp": "クレーム",
