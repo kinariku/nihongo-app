@@ -1,0 +1,21 @@
+# main の見本ページ（preview/）を gh-pages に置く。GitHub Pages で https://kinariku.github.io/nihongo-app/ になる
+name: Preview pages
+on:
+  push:
+    branches: [main]
+    paths: ["preview/**", "android/app/src/main/assets/lessons/**", "scripts/build-pages.sh", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: pages
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh scripts/build-pages.sh
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./_site
+          publish_branch: gh-pages
