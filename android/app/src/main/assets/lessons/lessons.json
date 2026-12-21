@@ -68,7 +68,7 @@
       {
        "jp": "う",
        "r": "u",
-       "en": "“oo” as in food, lips relaxed"
+       "en": "“oo” as in food, but with flat, relaxed lips"
       },
       {
        "jp": "え",
@@ -84,13 +84,13 @@
     },
     {
      "type": "why",
-     "title": "They never change",
-     "body": "English vowels shift around: the “a” in cat, cake and car are three different sounds. Japanese vowels always sound the same, so once you have these five, you can pronounce any word you see in romaji."
+     "title": "No glide at the end",
+     "body": "English vowels slide: “no” is really “noh-oo”, “say” is “seh-ee”. Japanese vowels hold one steady sound from start to finish. の is just “no”, with no “oo” on the end. Keep that, and you already sound less foreign."
     },
     {
      "type": "point",
      "title": "Every sound ends in a vowel",
-     "body": "Almost every Japanese sound is one consonant plus one of the five vowels. The only sound with no vowel is ん (n).",
+     "body": "Almost every Japanese sound is one consonant plus one of the five vowels. The only sound with no vowel is ん (n). Some vowels also go quiet in real speech: more on that soon.",
      "examples": [
       {
        "jp": "か き く け こ",
@@ -204,8 +204,8 @@
   },
   {
    "id": "beats",
-   "title": "One kana, one beat",
-   "goal": "Feel the even rhythm, and hear why length changes meaning.",
+   "title": "Timing, not syllables",
+   "goal": "Feel the even timing of Japanese, and hear why length changes meaning.",
    "minutes": 4,
    "steps": [
     {
@@ -236,13 +236,25 @@
        "jp": "きって",
        "r": "kitte",
        "en": "stamp"
+      },
+      {
+       "who": "",
+       "jp": "こな",
+       "r": "kona",
+       "en": "flour"
+      },
+      {
+       "who": "",
+       "jp": "こんな",
+       "r": "konna",
+       "en": "this kind of"
       }
      ]
     },
     {
      "type": "point",
-     "title": "Every box gets one beat",
-     "body": "Japanese is timed in even beats, like a metronome. Each kana is one beat, and each beat is the same length.",
+     "title": "Every kana gets a slot in time",
+     "body": "Japanese speakers feel words as even slots of time. Each kana fills one slot, including the long bar ー.",
      "beats": true,
      "blocks": [
       {
@@ -270,7 +282,7 @@
       {
        "jp": "コーヒー",
        "r": "koohii",
-       "en": "coffee: 4 beats"
+       "en": "coffee: 4 slots"
       }
      ]
     },
@@ -281,8 +293,8 @@
     },
     {
      "type": "point",
-     "title": "The bar ー is a beat",
-     "body": "ー stretches the sound before it for one more beat.",
+     "title": "The bar ー is a slot",
+     "body": "ー stretches the sound before it for one more slot.",
      "beats": true,
      "blocks": [
       {
@@ -305,19 +317,19 @@
       {
        "jp": "ビル",
        "r": "biru",
-       "en": "building: 2 beats"
+       "en": "building: 2 slots"
       },
       {
        "jp": "ビール",
        "r": "biiru",
-       "en": "beer: 3 beats"
+       "en": "beer: 3 slots"
       }
      ]
     },
     {
      "type": "point",
-     "title": "Small っ is a silent beat",
-     "body": "A small っ is a short pause before the next sound. You don't say it, but you wait one beat.",
+     "title": "Small っ is a held breath",
+     "body": "A small っ isn't said. You get ready for the next sound and hold it for a moment, then let go: ki-(hold)-te.",
      "beats": true,
      "blocks": [
       {
@@ -340,28 +352,28 @@
       {
        "jp": "きて",
        "r": "kite",
-       "en": "come: 2 beats"
+       "en": "come: 2 slots"
       },
       {
        "jp": "きって",
        "r": "kitte",
-       "en": "stamp: 3 beats"
+       "en": "stamp: 3 slots"
       }
      ]
     },
     {
+     "type": "why",
+     "title": "ほん: one syllable, two slots",
+     "body": "Say ほん and you hear one syllable, just like “hon”. Japanese speakers hear it that way too. But the ん still takes up its own slot of time, so ほん lasts a little longer than ほ would. That extra time is what keeps こな (flour) apart from こんな (this kind of)."
+    },
+    {
      "type": "point",
-     "title": "ん is a beat too",
-     "body": "ん gets its own full beat, even though it's just “n”.",
+     "title": "ん holds the time",
+     "body": "Don't clip the ん. Let it hum for a moment before the next sound.",
      "beats": true,
      "blocks": [
       {
-       "jp": "に",
-       "r": "",
-       "en": ""
-      },
-      {
-       "jp": "ほ",
+       "jp": "こ",
        "r": "",
        "en": ""
       },
@@ -369,18 +381,23 @@
        "jp": "ん",
        "r": "",
        "en": ""
+      },
+      {
+       "jp": "な",
+       "r": "",
+       "en": ""
       }
      ],
      "examples": [
       {
-       "jp": "ほん",
-       "r": "hon",
-       "en": "book: 2 beats"
+       "jp": "こな",
+       "r": "kona",
+       "en": "flour: 2 slots"
       },
       {
-       "jp": "にほん",
-       "r": "nihon",
-       "en": "Japan: 3 beats"
+       "jp": "こんな",
+       "r": "konna",
+       "en": "this kind of: 3 slots"
       }
      ]
     },
@@ -396,7 +413,7 @@
       }
      ],
      "answer": 0,
-     "explain": "You heard three beats: ビ・ー・ル.",
+     "explain": "You heard the long ー: ビ・ー・ル.",
      "play": "ビール"
     },
     {
@@ -416,7 +433,22 @@
     },
     {
      "type": "pick",
-     "prompt": "How many beats in コーヒー?",
+     "prompt": "Listen. Which one?",
+     "choices": [
+      {
+       "en": "this kind of"
+      },
+      {
+       "en": "flour"
+      }
+     ],
+     "answer": 0,
+     "explain": "You heard the ん hold: こ・ん・な.",
+     "play": "こんな"
+    },
+    {
+     "type": "pick",
+     "prompt": "How many slots in コーヒー?",
      "choices": [
       {
        "en": "4"
@@ -453,8 +485,232 @@
      "name": {
       "jp": "はく",
       "r": "haku",
-      "en": "beat (mora)",
-      "body": "Linguists call this unit a mora. Japanese rhythm counts morae, not syllables, which is why haiku count 5-7-5 beats."
+      "en": "mora (a slot of time)",
+      "body": "Linguists call this slot a mora. A word can be one syllable but two morae, like ほん. Haiku are counted in morae: 5-7-5."
+     }
+    }
+   ],
+   "unit": "zero"
+  },
+  {
+   "id": "sounds",
+   "title": "Sounds English doesn't quite have",
+   "goal": "Hear the sounds romaji gets wrong: ら, ふ, つ, ん and quiet vowels.",
+   "minutes": 5,
+   "steps": [
+    {
+     "type": "scene",
+     "place": "Listen closely",
+     "emoji": "👄",
+     "lines": [
+      {
+       "who": "",
+       "jp": "ありがとう",
+       "r": "arigatou",
+       "en": "thank you"
+      },
+      {
+       "who": "",
+       "jp": "ふじさん",
+       "r": "fujisan",
+       "en": "Mt. Fuji"
+      },
+      {
+       "who": "",
+       "jp": "つくえ",
+       "r": "tsukue",
+       "en": "desk"
+      },
+      {
+       "who": "",
+       "jp": "さんぽ",
+       "r": "sanpo",
+       "en": "a walk"
+      },
+      {
+       "who": "",
+       "jp": "です",
+       "r": "desu",
+       "en": "is (sounds like “dess”)"
+      }
+     ]
+    },
+    {
+     "type": "point",
+     "title": "ら is a tap, not an R",
+     "body": "Touch the tip of your tongue once, quickly, just behind your top teeth, and let go. It's the sound of the tt in American “butter” or “water”. To English ears it can sound like r, l or d.",
+     "examples": [
+      {
+       "jp": "ら り る れ ろ",
+       "r": "ra ri ru re ro",
+       "en": "one quick tap each"
+      },
+      {
+       "jp": "ありがとう",
+       "r": "arigatou",
+       "en": "thank you"
+      },
+      {
+       "jp": "ラーメン",
+       "r": "raamen",
+       "en": "ramen"
+      }
+     ]
+    },
+    {
+     "type": "why",
+     "title": "Why romaji writes it R",
+     "body": "Romaji was made with English letters, and R was the nearest pick. The real sound sits between r, l and d, which is why English L and R both turn into it: hotel → hoteru, rice → raisu."
+    },
+    {
+     "type": "point",
+     "title": "ふ is a gentle blow",
+     "body": "Your teeth don't touch your lip. Round your lips a little and blow, like cooling hot soup. It sits between “f” and “h”.",
+     "examples": [
+      {
+       "jp": "ふじさん",
+       "r": "fujisan",
+       "en": "Mt. Fuji"
+      },
+      {
+       "jp": "ふね",
+       "r": "fune",
+       "en": "boat"
+      }
+     ]
+    },
+    {
+     "type": "point",
+     "title": "つ is “ts”, as in cats",
+     "body": "English has this sound only at the end of words. Japanese puts it at the start too.",
+     "examples": [
+      {
+       "jp": "つくえ",
+       "r": "tsukue",
+       "en": "desk"
+      },
+      {
+       "jp": "つなみ",
+       "r": "tsunami",
+       "en": "tsunami"
+      }
+     ]
+    },
+    {
+     "type": "point",
+     "title": "ん isn't an English n",
+     "body": "At the end of a word your tongue doesn't touch anything: the air hums out through your nose, close to the ng in “sing” without the g. Before p, b or m it turns into m.",
+     "examples": [
+      {
+       "jp": "にほん",
+       "r": "nihon",
+       "en": "Japan (soft hum at the end)"
+      },
+      {
+       "jp": "さんぽ",
+       "r": "sanpo",
+       "en": "a walk (sounds like “sampo”)"
+      }
+     ]
+    },
+    {
+     "type": "why",
+     "title": "Some vowels go quiet",
+     "body": "い and う often go silent between sounds like k, s, t, h and p, and at the end of です and ます. です is “dess”, すき is “ski”, ました is “mashta”. Saying every vowel fully is what makes Japanese sound like a textbook.",
+     "examples": [
+      {
+       "jp": "すき",
+       "r": "suki",
+       "en": "I like it (sounds like “ski”)"
+      },
+      {
+       "jp": "です",
+       "r": "desu",
+       "en": "is (sounds like “dess”)"
+      }
+     ]
+    },
+    {
+     "type": "pick",
+     "prompt": "Which English word has the ら sound in it?",
+     "choices": [
+      {
+       "en": "butter (American)"
+      },
+      {
+       "en": "red"
+      },
+      {
+       "en": "love"
+      }
+     ],
+     "answer": 0,
+     "explain": "The quick tt in American “butter” is a tongue tap, just like ら."
+    },
+    {
+     "type": "pick",
+     "prompt": "Listen. How does the ん sound here?",
+     "choices": [
+      {
+       "en": "like m"
+      },
+      {
+       "en": "like n"
+      },
+      {
+       "en": "like ng"
+      }
+     ],
+     "answer": 0,
+     "explain": "Before p, ん closes your lips: sampo.",
+     "play": "さんぽ"
+    },
+    {
+     "type": "pick",
+     "prompt": "How does です usually sound?",
+     "choices": [
+      {
+       "en": "dess"
+      },
+      {
+       "en": "deh-soo"
+      },
+      {
+       "en": "days"
+      }
+     ],
+     "answer": 0,
+     "explain": "The う goes quiet: dess."
+    },
+    {
+     "type": "wrap",
+     "canSay": [
+      {
+       "jp": "ありがとう",
+       "r": "arigatou",
+       "en": "thank you"
+      },
+      {
+       "jp": "ふじさん",
+       "r": "fujisan",
+       "en": "Mt. Fuji"
+      },
+      {
+       "jp": "つくえ",
+       "r": "tsukue",
+       "en": "desk"
+      },
+      {
+       "jp": "さんぽ",
+       "r": "sanpo",
+       "en": "a walk"
+      }
+     ],
+     "name": {
+      "jp": "はつおん",
+      "r": "hatsuon",
+      "en": "pronunciation",
+      "body": "Romaji shows the letters, not the sounds. Trust your ears over the spelling."
      }
     }
    ],
@@ -532,12 +788,17 @@
     {
      "type": "point",
      "title": "No L, no TH, no V",
-     "body": "Japanese swaps them for its nearest sounds: L becomes r, th becomes s or z, v becomes b.",
+     "body": "Japanese swaps them for its nearest sounds: L and R both become the ら tap, th becomes s or z, v becomes b.",
      "examples": [
       {
        "jp": "ホテル",
        "r": "hoteru",
-       "en": "hotel (L → r)"
+       "en": "hotel (L → ら tap)"
+      },
+      {
+       "jp": "ライス",
+       "r": "raisu",
+       "en": "rice (R → ら tap)"
       },
       {
        "jp": "サンキュー",
