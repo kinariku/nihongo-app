@@ -25,5 +25,16 @@ st=LS["i-hundreds"]["steps"]; st.insert(len(st)-1,{"type":"card","title":"At the
  "register":{"rounds":[R(100,"ひゃくえんです。","hyaku en desu."),R(120,"ひゃくにじゅうえんです。","hyaku nijuu en desu."),R(350,"さんびゃくごじゅうえんです。","sanbyaku gojuu en desu."),R(680,"ろっぴゃくはちじゅうえんです。","roppyaku hachijuu en desu.")]}})
 st=LS["i-big"]["steps"]; st.insert(len(st)-1,{"type":"card","title":"A bigger bill","body":"Now with せん. Listen for the thousands first.",
  "register":{"rounds":[R(1200,"せんにひゃくえんです。","sen nihyaku en desu."),R(1580,"せんごひゃくはちじゅうえんです。","sen gohyaku hachijuu en desu."),R(3000,"さんぜんえんです。","sanzen en desu.")]}})
+
+# 触って動かす：母音のつまみ、舌の動き、あいさつの時計、パンを動かす、の のブロック
+def after_title(lid,title,card):
+    st=LS[lid]["steps"]; i=next(k for k,x in enumerate(st) if x.get("title")==title or x.get("place")==title); st.insert(i+1,card)
+after_title("v-five","Five fixed points",{"type":"card","title":"Find the five","body":"Move your jaw and lips with the sliders.","mouth":True})
+after_title("c-ra","Not R, not L",{"type":"card","title":"Watch the tongue","body":"Seen from the side. Compare ら with English r and l.","tongue":True})
+after_title("g-hello","A café in the morning",{"type":"card","title":"Turn the clock","body":"The greeting depends on the time of day.","clock":True})
+after_title("ko-kosoa","At a bakery",{"type":"card","title":"Move the bread","body":"","kosoa":True})
+N=lambda jp,r,en,poss=None: dict(jp=jp,r=r,en=en,**({"poss":poss} if poss else {}))
+after_title("no-link","の links two nouns",{"type":"card","title":"Snap the blocks","body":"Tap words and の to build a chain. The thing you mean always comes last.",
+ "chain":{"nouns":[N("わたし","watashi","me","my"),N("ともだち","tomodachi","friend"),N("せんせい","sensee","teacher"),N("いぬ","inu","dog"),N("かさ","kasa","umbrella")]}})
 json.dump(d,open(p,"w"),ensure_ascii=False,indent=1)
 print("ok",len(d["lessons"]))

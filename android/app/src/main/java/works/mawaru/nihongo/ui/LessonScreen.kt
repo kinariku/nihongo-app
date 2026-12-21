@@ -475,6 +475,11 @@ private fun CardView(step: LessonStep.Card, app: AppState, audio: LessonAudio, p
             if (step.signs.isNotEmpty()) SignsGrid(step.signs, audio, player)
             if (step.twins.isNotEmpty()) TwinsBlock(step.twins, audio, player)
             if (step.fast.isNotEmpty()) FastRows(step.fast, audio, player)
+            if (step.mouth) MouthBlock(audio, player)
+            if (step.tongue) TongueBlock(audio, player)
+            if (step.clock) ClockBlock(audio, player)
+            if (step.kosoa) KosoaBlock(audio, player)
+            if (step.chain.isNotEmpty()) ChainBlock(step.chain, audio, player)
             if (step.compare.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 step.compare.forEach { row ->
                     Row(verticalAlignment = Alignment.CenterVertically) {

@@ -110,6 +110,83 @@ function play2Click(b,d){
  if(d.tw2!=null){st.casual=+d.tw2;render();return true}
  return false}
 
+// --- 母音のつまみ：あごの開きと唇の丸さ ---
+const VT=[['い','i',.08,.05],['え','e',.5,.1],['あ','a',.95,.4],['お','o',.55,.92],['う','u',.15,.5]];
+function vNear(o,r){let b=VT[0],bd=9;for(const v of VT){const d=(v[2]-o)**2+(v[3]-r)**2;if(d<bd){bd=d;b=v}}return b}
+function mouthSvg(o,r){const rx=36-16*r,ry=4+24*o,irx=Math.max(4,rx-7),iry=Math.max(0,ry-6);
+ return `<ellipse cx="60" cy="50" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" class="mlip"/>${iry>0.5?`<ellipse cx="60" cy="50" rx="${irx.toFixed(1)}" ry="${iry.toFixed(1)}" class="min"/>`:`<line x1="${(60-irx).toFixed(1)}" y1="50" x2="${(60+irx).toFixed(1)}" y2="50" class="mshut"/>`}${o>.35&&r<.6?`<rect x="${(60-irx*.6).toFixed(1)}" y="${(50-iry).toFixed(1)}" width="${(irx*1.2).toFixed(1)}" height="${Math.min(6,iry*.45).toFixed(1)}" rx="2" class="mteeth"/>`:''}`}
+function mouthHtml(){const o=st.mo??.95,r=st.mr??.4,v=vNear(o,r);
+ return `<div class="mo"><div class="motop"><svg viewBox="0 0 120 100" class="mosv" id="mosv">${mouthSvg(o,r)}</svg><button class="mov" data-say="${v[0]}" id="mov"><b>${v[0]}</b><span>${v[1]}</span></button></div>
+ <label class="msl"><span>closed</span><input type="range" min="0" max="100" value="${Math.round(o*100)}" id="mso"><span>open</span></label>
+ <label class="msl"><span>spread</span><input type="range" min="0" max="100" value="${Math.round(r*100)}" id="msr"><span>round</span></label>
+ <p class="small" style="margin:0">Slide to find each vowel. Japanese vowels sit at five fixed spots, and you hear the one you land on.</p></div>`}
+function mouthBind(){const a=document.getElementById('mso'),b=document.getElementById('msr');if(!a)return;let last=vNear(st.mo??.95,st.mr??.4)[0];
+ const up=()=>{st.mo=a.value/100;st.mr=b.value/100;document.getElementById('mosv').innerHTML=mouthSvg(st.mo,st.mr);const v=vNear(st.mo,st.mr),m=document.getElementById('mov');m.dataset.say=v[0];m.innerHTML=`<b>${v[0]}</b><span>${v[1]}</span>`;if(v[0]!==last){last=v[0];m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop');say(v[0],m)}};
+ a.oninput=b.oninput=up}
+// --- ら の舌：横から見た口 ---
+const TMODE={ra:{lab:'ら',say:'ら',cap:'The tip taps the ridge behind your top teeth once, very fast, and drops. Like the tt in American “butter”.'},
+ r:{lab:'English r',cap:'The tip curls back and never touches anything.'},l:{lab:'English l',cap:'The tip presses on the ridge and stays there while you hold the sound.'}};
+function tongueTip(m,t){const rest=[152,118],ridge=[158,70],curl=[132,80];const lerp=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k],ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
+ if(m==='ra'){if(t<.35)return [lerp(rest,ridge,ease(t/.35)),t>.3];if(t<.42)return [ridge,true];return [lerp(ridge,rest,ease((t-.42)/.3)),false]}
+ if(m==='l'){if(t<.3)return [lerp(rest,ridge,ease(t/.3)),t>.27];if(t<.8)return [ridge,true];return [lerp(ridge,rest,ease((t-.8)/.2)),false]}
+ if(t<.35)return [lerp(rest,curl,ease(t/.35)),false];if(t<.75)return [curl,false];return [lerp(curl,rest,ease((t-.75)/.25)),false]}
+function tongueSvg(m,t){const [[x,y],touch]=tongueTip(m,t),curl=m==='r'&&t>.08&&t<.92;
+ const lift=(112-y)/40,dx=x-150;
+ const tong=`M30 146 C34 ${(104-lift*6).toFixed(1)} ${(92+dx*.2).toFixed(1)} ${(92-lift*10).toFixed(1)} ${(x-14).toFixed(1)} ${(y+4).toFixed(1)} Q${(x+(curl?-4:2)).toFixed(1)} ${(y-(curl?9:3)).toFixed(1)} ${(x+3).toFixed(1)} ${(y+2).toFixed(1)} Q${(x+4).toFixed(1)} ${(y+9).toFixed(1)} ${(x-10).toFixed(1)} ${(y+14).toFixed(1)} C112 ${(132-lift*4).toFixed(1)} 72 140 30 150 Z`;
+ return `<path d="M18 70 C50 30 120 26 150 50 Q156 60 166 62" class="tpal"/><path d="M164 58 h12 l-2 24 h-8 Z" class="tteeth"/><path d="M162 132 h12 l-2 -20 h-8 Z" class="tteeth"/><path d="M60 150 C100 146 140 140 170 134" class="tpal"/>
+ <path d="${tong}" class="tong"/>${touch?`<circle cx="160" cy="66" r="8" class="ttouch"/>`:''}<text x="132" y="42" class="tlab">ridge</text><text x="182" y="74" class="tlab">teeth</text>`}
+function tongueHtml(){const m=st.tm||'ra',slow=!!st.tslow;
+ return `<div class="tg"><div class="seg seg3">${Object.entries(TMODE).map(([k,v])=>`<button class="${k===m?'on':''}" data-tm="${k}">${esc(v.lab)}</button>`).join('')}</div>
+ <svg viewBox="0 0 220 150" class="tgsv" id="tgsv">${tongueSvg(m,0)}</svg><p class="tgcap">${esc(TMODE[m].cap)}</p>
+ <div class="wact"><button class="btn sec sm" data-tslow>${slow?'Normal speed':'Slow motion'}</button><button class="btn sm" data-tplay>Play</button></div></div>`}
+function tonguePlay(){const m=st.tm||'ra',dur=st.tslow?2700:900,sv=document.getElementById('tgsv');if(!sv)return;if(TMODE[m].say&&!st.tslow)say(TMODE[m].say);const t0=performance.now();
+ const f=now=>{const t=Math.min(1,(now-t0)/dur);if(!document.body.contains(sv))return;sv.innerHTML=tongueSvg(m,t);if(t<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+// --- あいさつの時計 ---
+const GB=[[4,10.5,'おはようございます','ohayoo gozaimasu','good morning'],[10.5,18,'こんにちは','konnichiwa','hello'],[18,28,'こんばんは','konbanwa','good evening']];
+function greetAt(h){const x=h<4?h+24:h;return GB.find(g=>x>=g[0]&&x<g[1])||GB[2]}
+function clockSvg(h){const C=100,R=78,ang=a=>(a/24)*2*Math.PI-Math.PI/2,P=(a,r)=>[C+r*Math.cos(ang(a)),C+r*Math.sin(ang(a))];
+ const arc=(a0,a1,cls)=>{const [x0,y0]=P(a0,R),[x1,y1]=P(a1,R);return `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 ${a1-a0>12?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" class="${cls}"/>`};
+ const g=greetAt(h);let s=arc(4,10.5,'cb'+(g===GB[0]?' on':''))+arc(10.5,18,'cb'+(g===GB[1]?' on':''))+arc(18,28,'cb'+(g===GB[2]?' on':''));
+ for(const k of [0,6,12,18]){const [x,y]=P(k,R-22);s+=`<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" class="ctk">${k}</text>`}
+ const [kx,ky]=P(h,R);s+=`<line x1="${C}" y1="${C}" x2="${kx.toFixed(1)}" y2="${ky.toFixed(1)}" class="chand"/><circle cx="${C}" cy="${C}" r="4" class="cpin"/><circle cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="12" class="cknob"/>`;
+ return s}
+function clockHtml(){const h=st.ch??8,g=greetAt(h),hh=Math.floor(h),mm=Math.round((h-hh)*60/15)*15%60;
+ return `<div class="ck2"><svg viewBox="0 0 200 200" class="cksv" id="cksv">${clockSvg(h)}</svg>
+ <div class="ckout"><span class="cktime">${String(hh%24).padStart(2,'0')}:${String(mm).padStart(2,'0')}</span>${st2(g[2],20)}<span class="r">${g[3]} · ${g[4]}</span></div>
+ <p class="small" style="margin:0">Drag the hand round the day. Going to bed? That's おやすみなさい.</p></div>`}
+function clockBind(){const sv=document.getElementById('cksv');if(!sv)return;let down=false,last=greetAt(st.ch??8)[2];
+ const at=e=>{const b=sv.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;let a=Math.atan2(y,x)+Math.PI/2;if(a<0)a+=2*Math.PI;st.ch=Math.round(a/(2*Math.PI)*24*4)/4%24;
+  sv.innerHTML=clockSvg(st.ch);const g=greetAt(st.ch),o=document.querySelector('.ckout'),hh=Math.floor(st.ch),mm=Math.round((st.ch-hh)*60);o.innerHTML=`<span class="cktime">${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}</span>${st2(g[2],20)}<span class="r">${g[3]} · ${g[4]}</span>`;if(g[2]!==last){last=g[2];say(g[2])}};
+ sv.onpointerdown=e=>{down=true;sv.setPointerCapture(e.pointerId);at(e)};sv.onpointermove=e=>{if(down)at(e)};sv.onpointerup=sv.onpointercancel=()=>{down=false}}
+// --- これ・それ・あれ：パンを動かす ---
+const KZ=[[0,.36,'これ','kore','this, near me'],[.36,.7,'それ','sore','that, near you'],[.7,1.01,'あれ','are','that over there']];
+function kosoaSvg(x){const X=20+x*280,z=KZ.find(k=>x>=k[0]&&x<k[1]);
+ return `<rect x="20" y="20" width="100.8" height="96" rx="10" class="kz${z===KZ[0]?' on':''}"/><rect x="122.8" y="20" width="93.2" height="96" rx="10" class="kz${z===KZ[1]?' on':''}"/><rect x="218" y="20" width="82" height="96" rx="10" class="kz${z===KZ[2]?' on':''}"/>
+ <g class="kp"><circle cx="44" cy="78" r="9"/><path d="M30 116 q14 -26 28 0 z"/></g><text x="44" y="134" class="kpl">you</text>
+ <g class="kp"><circle cx="190" cy="78" r="9"/><path d="M176 116 q14 -26 28 0 z"/></g><text x="190" y="134" class="kpl">friend</text><text x="259" y="134" class="kpl">over there</text>
+ <g transform="translate(${X.toFixed(1)} 52)" class="kbread" id="kbread"><ellipse cx="0" cy="0" rx="17" ry="11"/><path d="M-9 -6 q4 6 0 12 M0 -9 q4 8 0 18 M9 -6 q4 6 0 12" class="kcut"/></g>`}
+function kosoaHtml(){const x=st.kx??.12,z=KZ.find(k=>x>=k[0]&&x<k[1]);
+ return `<div class="ks"><svg viewBox="0 0 320 140" class="kssv" id="kssv">${kosoaSvg(x)}</svg><div class="ksout">${st2(z[2],24)}<span class="r">${z[3]} · ${z[4]}</span></div><p class="small" style="margin:0">Drag the bread. The word changes with whose side it's on.</p></div>`}
+function kosoaBind(){const sv=document.getElementById('kssv');if(!sv)return;let down=false,last=KZ.find(k=>(st.kx??.12)>=k[0]&&(st.kx??.12)<k[1])[2];
+ const at=e=>{const b=sv.getBoundingClientRect(),x=((e.clientX-b.left)/b.width*320-20)/280;st.kx=Math.max(0,Math.min(1,x));sv.innerHTML=kosoaSvg(st.kx);const z=KZ.find(k=>st.kx>=k[0]&&st.kx<k[1]);document.querySelector('.ksout').innerHTML=`${st2(z[2],24)}<span class="r">${z[3]} · ${z[4]}</span>`;if(z[2]!==last){last=z[2];say(z[2])}};
+ sv.onpointerdown=e=>{down=true;sv.setPointerCapture(e.pointerId);at(e)};sv.onpointermove=e=>{if(down)at(e)};sv.onpointerup=sv.onpointercancel=()=>{down=false}}
+// --- の のブロック ---
+function chainEn(ch,N){const ws=ch.filter(x=>x!=='の').map(x=>N.find(n=>n.jp===x));return ws.map((w,i)=>i<ws.length-1?(w.poss||w.en+"'s"):w.en).join(' ')}
+function chainHtml(c){const ch=st.chain||[],N=c.nouns,lastNo=ch[ch.length-1]==='の',needNo=ch.length&&!lastNo,ok=ch.length&&!lastNo;
+ const jp=ch.join('');
+ return `<div class="cn"><div class="cnrow">${ch.length?ch.map((x,i)=>`<button class="cnb${x==='の'?' no':''} snap" data-cnout="${i}">${esc(x)}</button>`).join(''):'<span class="rgempty">Tap the blocks to build</span>'}</div>
+ <div class="cnout">${ok?`${st2(jp,20)}<span class="r">${esc(chainEn(ch,N))}</span>`:`<span class="small" style="margin:0">${lastNo?'Add a word after の.':'Start with a word.'}</span>`}</div>
+ <div class="cnpal">${N.map(n=>`<button class="cnb" data-cnin="${esc(n.jp)}" ${needNo?'disabled':''}>${esc(n.jp)}<small>${esc(n.en)}</small></button>`).join('')}<button class="cnb no" data-cnin="の" ${needNo?'':'disabled'}>の</button></div>
+ <div class="wact"><button class="btn sec sm" data-cnclear ${ch.length?'':'disabled'}>Clear</button></div></div>`}
+function play3Click(b,d){
+ if(d.tm!=null){st.tm=d.tm;render();setTimeout(tonguePlay,50);return true}
+ if(d.tslow!=null){st.tslow=!st.tslow;render();return true}
+ if(d.tplay!=null){tonguePlay();return true}
+ if(d.cnin!=null){st.chain=(st.chain||[]).concat(d.cnin);render();return true}
+ if(d.cnout!=null){st.chain=(st.chain||[]).slice(0,+d.cnout);render();return true}
+ if(d.cnclear!=null){st.chain=[];render();return true}
+ return false}
+
 function stepHtml(s){
  switch(s.type){
  case'write':return writeHtml(s);
@@ -122,7 +199,7 @@ function stepHtml(s){
   ${s.examples?`<div class="card" style="display:flex;flex-direction:column;gap:12px">${s.examples.map(exRow).join('')}</div>`:''}`;
  case'card':{const c=s.check,p=st.picked,tl=s.tag==='diff'?'Not like English':s.tag==='why'?'How it works':'';
   const items=(s.show||[]).map(x=>`<div class="row"><div class="ex">${st2(x.jp,19)}<span class="r">${esc(x.r)}${x.en?' · '+esc(x.en):''}</span></div></div>`).join('');
-  const parts=[s.body?`<p class="body">${esc(s.body)}</p>`:'',s.vmap?vmapHtml(s.vmap):'',s.beats?beatsHtml(s.beats):'',s.pitch?pitchHtml(s.pitch):'',s.morph?morphHtml(s.morph):'',s.quiet?morphHtml(s.quiet,1):'',s.scripts?scriptsHtml(s.scripts):'',s.order?orderHtml(s.order):'',s.zones?zonesHtml(s.zones,s.focus):'',s.tap?tapHtml(s.tap):'',s.trace?traceHtml(s.trace):'',s.register?regHtml(s.register):'',s.deck?deckHtml(s.deck):'',s.signs?signsHtml(s.signs):'',s.twins?twinsHtml(s.twins):'',s.fast?fastHtml(s.fast):'',s.compare?`<div class="cmp">${s.compare.map(r=>`<div class="crow"><div class="ck">${st2(r.jp,22)} <span class="r">${esc(r.r)}</span></div><div class="cw"><div><span class="lk">like</span> ${esc(r.like)}</div><div class="nt"><span class="lk">not</span> ${esc(r.unlike)}</div></div></div>`).join('')}</div>`:'',s.diff?`<div class="dl"><b>EN</b> ${esc(s.diff.english)}</div><div class="dl jpl"><b>JP</b> ${esc(s.diff.japanese)}</div>`:'',items,
+  const parts=[s.body?`<p class="body">${esc(s.body)}</p>`:'',s.vmap?vmapHtml(s.vmap):'',s.beats?beatsHtml(s.beats):'',s.pitch?pitchHtml(s.pitch):'',s.morph?morphHtml(s.morph):'',s.quiet?morphHtml(s.quiet,1):'',s.scripts?scriptsHtml(s.scripts):'',s.order?orderHtml(s.order):'',s.zones?zonesHtml(s.zones,s.focus):'',s.tap?tapHtml(s.tap):'',s.trace?traceHtml(s.trace):'',s.register?regHtml(s.register):'',s.deck?deckHtml(s.deck):'',s.signs?signsHtml(s.signs):'',s.twins?twinsHtml(s.twins):'',s.fast?fastHtml(s.fast):'',s.mouth?mouthHtml():'',s.tongue?tongueHtml():'',s.clock?clockHtml():'',s.kosoa?kosoaHtml():'',s.chain?chainHtml(s.chain):'',s.compare?`<div class="cmp">${s.compare.map(r=>`<div class="crow"><div class="ck">${st2(r.jp,22)} <span class="r">${esc(r.r)}</span></div><div class="cw"><div><span class="lk">like</span> ${esc(r.like)}</div><div class="nt"><span class="lk">not</span> ${esc(r.unlike)}</div></div></div>`).join('')}</div>`:'',s.diff?`<div class="dl"><b>EN</b> ${esc(s.diff.english)}</div><div class="dl jpl"><b>JP</b> ${esc(s.diff.japanese)}</div>`:'',items,
    c?`<div class="row" style="margin-top:4px"><div class="body" style="font-weight:700">${esc(c.prompt)}</div>${c.play?pb(c.play,1):''}</div>
    ${c.choices.map((x,i)=>{const cls=p==null?'':i===c.answer?' ok':' no';return `<button class="choice in${cls}" data-pick="${i}" ${p!=null?'disabled':''}>${x.jp?`<span class="jp" style="font-size:18px">${esc(x.jp)}</span> <span class="r">${esc(x.r)}</span>`:esc(x.en)}</button>`}).join('')}
    ${p!=null?`<div class="fb${p===c.answer?' good':''}">${p===c.answer?'✓ ':''}${esc(c.explain)}</div>`:''}`:''].filter(Boolean).join('');
@@ -315,7 +392,7 @@ function render(){
   ft.innerHTML=`<div class="dock"><span class="on"><i class="di"></i><small>Lessons</small></span><span><i class="di"></i><small>My 100</small></span></div>`;
  } else {
   bar.innerHTML=`<button class="x" data-close aria-label="Close">✕</button><div class="track"><i style="width:${(si+1)/les.steps.length*100}%"></i></div><span class="count">${si+1} / ${les.steps.length}</span>`;
-  const keep=s.type==='write'?sc.scrollTop:0;sc.innerHTML=stepHtml(s);sc.scrollTop=keep;wBind();micBind();tapBind();traceBind();deckBind();
+  const keep=s.type==='write'?sc.scrollTop:0;sc.innerHTML=stepHtml(s);sc.scrollTop=keep;wBind();micBind();tapBind();traceBind();deckBind();mouthBind();clockBind();kosoaBind();
   const need=((s.type==='pick'||(s.type==='card'&&s.check))&&st.picked==null)||(s.type==='build'&&st.ok==null)||(s.type==='write'&&st.phase!=='done');
   const last=si===les.steps.length-1;
   ft.innerHTML=last?`<button class="btn sec" data-close-done>Back to lessons</button>${li<L.length-1?'<button class="btn" data-next-lesson>Next lesson</button>':''}`:
@@ -327,7 +404,7 @@ function render(){
 }
 const go=(l,s)=>{li=l;si=s;st={};view='lesson';render()};
 document.addEventListener('click',e=>{
- const b=e.target.closest('button,[data-say]');if(!b)return;const d=b.dataset,s=L[li].steps[si];if(view==='lesson'&&(playClick(b,d)||play2Click(b,d)))return;
+ const b=e.target.closest('button,[data-say]');if(!b)return;const d=b.dataset,s=L[li].steps[si];if(view==='lesson'&&(playClick(b,d)||play2Click(b,d)||play3Click(b,d)))return;
  if(d.say!=null)return say(d.say,b);
  if(d.les!=null)return go(+d.les,0);
  if(d.close!=null){view='list';try{speechSynthesis.cancel()}catch(e){}return render()}

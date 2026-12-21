@@ -103,6 +103,16 @@ sealed interface LessonStep {
         val twins: List<Twin> = emptyList(),
         /** 書くとこう／聞くとこう */
         val fast: List<FastPair> = emptyList(),
+        /** 母音のつまみ（あごの開き・唇の丸さ） */
+        val mouth: Boolean = false,
+        /** ら・英語の r・l の舌の動き */
+        val tongue: Boolean = false,
+        /** あいさつの時計 */
+        val clock: Boolean = false,
+        /** パンを動かして これ・それ・あれ */
+        val kosoa: Boolean = false,
+        /** の のブロック */
+        val chain: List<ChainNoun> = emptyList(),
     ) : LessonStep
 
     /** 先に声を作っておく文 */
@@ -115,7 +125,7 @@ sealed interface LessonStep {
         is Build -> listOf(full.jp)
         is Wrap -> canSay.map { it.jp }
         is Write -> listOfNotNull(kana, word?.jp)
-        is Card -> show.map { it.jp } + beats.map { it.label } + pitch.map { it.label } + morph.map { it.jp } + zones.map { it.word } + quiet.map { it.jp } + scripts.map { it.text } + compare.map { it.jp } + vowelMap?.japanese?.map { it.label }.orEmpty() + tap?.words?.map { it.label }.orEmpty() + listOfNotNull(trace?.label) + register.map { it.say } + deck.map { it.jp } + signs.map { it.kana } + twins.flatMap { listOf(it.polite.jp, it.casual.jp) } + fast.flatMap { listOf(it.full.jp, it.fast.jp) } + listOfNotNull(check?.play, say) + check?.choices?.map { it.jp }?.filter { it.isNotBlank() }.orEmpty()
+        is Card -> show.map { it.jp } + beats.map { it.label } + pitch.map { it.label } + morph.map { it.jp } + zones.map { it.word } + quiet.map { it.jp } + scripts.map { it.text } + compare.map { it.jp } + vowelMap?.japanese?.map { it.label }.orEmpty() + tap?.words?.map { it.label }.orEmpty() + listOfNotNull(trace?.label) + register.map { it.say } + deck.map { it.jp } + signs.map { it.kana } + twins.flatMap { listOf(it.polite.jp, it.casual.jp) } + fast.flatMap { listOf(it.full.jp, it.fast.jp) } + (if (mouth) listOf("あ", "い", "う", "え", "お") else emptyList()) + (if (tongue) listOf("ら") else emptyList()) + (if (clock) listOf("おはようございます", "こんにちは", "こんばんは") else emptyList()) + (if (kosoa) listOf("これ", "それ", "あれ") else emptyList()) + listOfNotNull(check?.play, say) + check?.choices?.map { it.jp }?.filter { it.isNotBlank() }.orEmpty()
     }
 }
 
@@ -138,6 +148,7 @@ data class SignPlate(val text: String, val kana: String, val r: String, val en: 
 data class JpR(val jp: String, val r: String)
 data class Twin(val polite: JpR, val casual: JpR, val en: String)
 data class FastPair(val full: JpR, val fast: JpR, val en: String)
+data class ChainNoun(val jp: String, val r: String, val en: String, val poss: String)
 data class Pitch(val label: String, val en: String, val morae: List<MoraBox>, val highs: List<Int>)
 data class Morph(val en: String, val jp: String, val r: String)
 data class ScriptPart(val text: String, val r: String, val kind: String)
@@ -270,6 +281,11 @@ private fun stepFrom(o: JSONObject): LessonStep? = when (o.optString("type")) {
             signs = o.optJSONArray("signs").objs { SignPlate(it.optString("text"), it.optString("kana"), it.optString("r"), it.optString("en"), it.optString("tone")) },
             twins = o.optJSONArray("twins").objs { Twin(it.optJSONObject("polite").jpr(), it.optJSONObject("casual").jpr(), it.optString("en")) },
             fast = o.optJSONArray("fast").objs { FastPair(it.optJSONObject("full").jpr(), it.optJSONObject("fast").jpr(), it.optString("en")) },
+            mouth = o.optBoolean("mouth"),
+            tongue = o.optBoolean("tongue"),
+            clock = o.optBoolean("clock"),
+            kosoa = o.optBoolean("kosoa"),
+            chain = o.optJSONObject("chain")?.optJSONArray("nouns").objs { ChainNoun(it.optString("jp"), it.optString("r"), it.optString("en"), it.optString("poss")) },
             compare = o.optJSONArray("compare")?.let { a ->
                 List(a.length()) { i -> a.getJSONObject(i).let { CompareRow(it.optString("jp"), it.optString("r"), it.optString("like"), it.optString("unlike")) } }
             } ?: emptyList(),
