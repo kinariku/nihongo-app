@@ -1,0 +1,130 @@
+package works.mawaru.nihongo.data
+
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * 基本のレッスン。中身は assets/lessons/lessons.json（プレビューのページと同じデータ）。
+ * 1回の流れ：場面 → 気づく → 仕組み → 使う（選ぶ・並べる）→ まとめ
+ */
+
+/** 日本語のひと言（ローマ字は助詞の wa・o も正しく書いた手書き） */
+data class JpLine(
+    val jp: String,
+    val r: String = "",
+    val en: String = "",
+    /** 場面のせりふの話し手（You・Staff など） */
+    val who: String = "",
+    /** 図のブロックでいちばん大事なもの */
+    val key: Boolean = false,
+) {
+    val isYou: Boolean get() = who == "You"
+
+    companion object {
+        fun fromJson(o: JSONObject) = JpLine(
+            jp = o.optString("jp"),
+            r = o.optString("r"),
+            en = o.optString("en"),
+            who = o.optString("who"),
+            key = o.optBoolean("key", false),
+        )
+    }
+}
+
+sealed interface LessonStep {
+    /** 場面：実際のやりとりから入る */
+    data class Scene(val place: String, val emoji: String, val lines: List<JpLine>) : LessonStep
+    /** 気づく：スライド1枚に1点 */
+    data class Point(val title: String, val body: String, val blocks: List<JpLine>, val examples: List<JpLine>) : LessonStep
+    /** 仕組み：ちゃんとした知識をひと言で */
+    data class Why(val title: String, val body: String, val examples: List<JpLine>) : LessonStep
+    /** 選ぶ：play があれば声だけで出す */
+    data class Pick(val prompt: String, val play: String?, val choices: List<JpLine>, val answer: Int, val explain: String) : LessonStep
+    /** 並べる：札を順に押して文を作る */
+    data class Build(val prompt: String, val tiles: List<JpLine>, val answer: List<String>, val full: JpLine) : LessonStep
+    /** まとめ：これで言えること＋呼び名 */
+    data class Wrap(val canSay: List<JpLine>, val name: JpLine, val nameBody: String) : LessonStep
+
+    /** 先に声を作っておく文 */
+    fun texts(): List<String> = when (this) {
+        is Scene -> lines.map { it.jp }
+        is Point -> examples.map { it.jp }
+        is Why -> examples.map { it.jp }
+        is Pick -> listOfNotNull(play) + choices.map { it.jp }.filter { it.isNotBlank() }
+        is Build -> listOf(full.jp)
+        is Wrap -> canSay.map { it.jp }
+    }
+}
+
+data class Lesson(val id: String, val title: String, val goal: String, val minutes: Int, val steps: List<LessonStep>)
+
+private fun JSONArray?.lines(): List<JpLine> =
+    if (this == null) emptyList() else List(length()) { JpLine.fromJson(getJSONObject(it)) }
+
+private fun stepFrom(o: JSONObject): LessonStep? = when (o.optString("type")) {
+    "scene" -> LessonStep.Scene(o.optString("place"), o.optString("emoji"), o.optJSONArray("lines").lines())
+    "point" -> LessonStep.Point(o.optString("title"), o.optString("body"), o.optJSONArray("blocks").lines(), o.optJSONArray("examples").lines())
+    "why" -> LessonStep.Why(o.optString("title"), o.optString("body"), o.optJSONArray("examples").lines())
+    "pick" -> LessonStep.Pick(
+        prompt = o.optString("prompt"),
+        play = o.optString("play").takeIf { it.isNotBlank() },
+        choices = o.optJSONArray("choices").lines(),
+        answer = o.optInt("answer"),
+        explain = o.optString("explain"),
+    )
+    "build" -> LessonStep.Build(
+        prompt = o.optString("prompt"),
+        tiles = o.optJSONArray("tiles").lines(),
+        answer = o.optJSONArray("answer")?.let { a -> List(a.length()) { a.getString(it) } } ?: emptyList(),
+        full = o.optJSONObject("full")?.let { JpLine.fromJson(it) } ?: JpLine(""),
+    )
+    "wrap" -> {
+        val n = o.optJSONObject("name") ?: JSONObject()
+        LessonStep.Wrap(o.optJSONArray("canSay").lines(), JpLine.fromJson(n), n.optString("body"))
+    }
+    else -> null
+}
+
+/** レッスンの本棚：中身と、終えたレッスン（この端末に保存） */
+class LessonBook(context: Context) {
+    private val prefs = context.applicationContext.getSharedPreferences("lessons", Context.MODE_PRIVATE)
+
+    val lessons: List<Lesson> = runCatching {
+        val text = context.applicationContext.assets.open("lessons/lessons.json").bufferedReader().use { it.readText() }
+        val a = JSONObject(text).getJSONArray("lessons")
+        List(a.length()) { i ->
+            val o = a.getJSONObject(i)
+            val steps = o.getJSONArray("steps")
+            Lesson(
+                id = o.getString("id"),
+                title = o.optString("title"),
+                goal = o.optString("goal"),
+                minutes = o.optInt("minutes", 4),
+                steps = List(steps.length()) { stepFrom(steps.getJSONObject(it)) }.filterNotNull(),
+            )
+        }
+    }.getOrDefault(emptyList())
+
+    var done by mutableStateOf(prefs.getStringSet("done", emptySet())?.toSet() ?: emptySet())
+        private set
+
+    fun lesson(id: String): Lesson? = lessons.firstOrNull { it.id == id }
+
+    fun next(after: String): Lesson? {
+        val i = lessons.indexOfFirst { it.id == after }
+        return lessons.getOrNull(i + 1)
+    }
+
+    /** 次にやるレッスン：まだ終えていない最初の回 */
+    val upNext: Lesson? get() = lessons.firstOrNull { it.id !in done }
+
+    fun markDone(id: String) {
+        if (id in done) return
+        done = done + id
+        prefs.edit().putStringSet("done", done).apply()
+    }
+}

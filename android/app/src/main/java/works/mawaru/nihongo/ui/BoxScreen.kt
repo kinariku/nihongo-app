@@ -44,11 +44,13 @@ fun BoxScreen(
     onAdd: () -> Unit,
     onPractice: () -> Unit,
     onSettings: () -> Unit,
+    dock: (@Composable () -> Unit)? = null,
 ) {
     val player = rememberPlayer()
     val cards = app.box
     MawaruFrame(
         title = "My 100",
+        bottomDock = dock,
         topBar = {
             Spacer(Modifier.weight(1f))
             if (app.isCreator) {
