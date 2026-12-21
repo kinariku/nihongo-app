@@ -19,7 +19,7 @@ class PitchTrack(val runs: List<List<PitchPoint>>) {
     val end get() = runs.lastOrNull()?.lastOrNull()?.t ?: 0f
 }
 
-object Pitch {
+object PitchAnalyzer {
     /** 録音（m4a）もお手本（wav）も、ここでモノラルの PCM にして線を出す */
     suspend fun track(file: File): PitchTrack? = withContext(Dispatchers.Default) {
         runCatching { decode(file)?.let { (x, sr) -> analyze(x, sr) } }.getOrNull()

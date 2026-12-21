@@ -1,7 +1,7 @@
 package works.mawaru.nihongo.ui
 
 import works.mawaru.nihongo.audio.PitchTrack
-import works.mawaru.nihongo.audio.Pitch
+import works.mawaru.nihongo.audio.PitchAnalyzer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -938,8 +938,8 @@ private fun SayDock(text: String, app: AppState, audio: LessonAudio, player: Pla
     LaunchedEffect(mine) {
         val f = mine ?: return@LaunchedEffect
         pitch = PitchResult(null, null, working = true)
-        val you = Pitch.track(f)
-        val ref = audio.get(text)?.let { Pitch.track(it) }
+        val you = PitchAnalyzer.track(f)
+        val ref = audio.get(text)?.let { PitchAnalyzer.track(it) }
         pitch = PitchResult(ref, you, working = false)
     }
     Column(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
