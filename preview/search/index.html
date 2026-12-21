@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台詞の場面さがし（試し）</title>
+<meta name="claude:search" content="A test page that searches one Japanese phrase across several scene sources at once (Immersion Kit, Nadeshiko, YouGlish, YouTube) and shows what each returns: screenshots, audio, short video, subtitles and timestamps. A table at the top compares what each source gives and its conditions.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F2F2F2,#161616);--ink:light-dark(#1F1F1F,#EDEDED);--sub:light-dark(#6B6B6B,#A8A8A8);--card:light-dark(#fff,#232323);--in:light-dark(#F0F0F0,#2E2E2E);--fill:light-dark(#E6E6E6,#383838);--coral:#E8836B;--coralD:light-dark(#C2563D,#F0A08C);--peach:light-dark(#FBEDEA,#3A2A26);--mint:light-dark(#E4F3EC,#22352C);--mintD:light-dark(#356B53,#9FD8BD)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.08;margin:0 0 8px}
+h2{font-size:20px;margin:0}
+p{margin:0 0 10px}.sub{color:var(--sub)}.small{font-size:13px;color:var(--sub)}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-top:14px}
+.ask{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ask input{flex:1 1 220px;min-height:52px;border:0;border-radius:14px;background:var(--in);padding:0 14px;font-size:18px}
+.go{min-height:52px;padding:0 22px;border-radius:999px;background:var(--coral);color:#fff;font-weight:700;font-size:17px}
+.tries{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tries button{background:var(--in);border-radius:999px;padding:6px 12px;min-height:36px;font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--in);vertical-align:top}
+th{color:var(--sub);font-weight:400;white-space:nowrap}
+td b{white-space:nowrap}
+.yes{color:var(--mintD);font-weight:700}.no{color:var(--sub)}
+.head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.state{font-size:13px;border-radius:999px;padding:3px 10px;background:var(--in);color:var(--sub)}
+.state.ok{background:var(--mint);color:var(--mintD);font-weight:700}
+.state.wait{background:var(--peach);color:var(--coralD)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px;margin-top:12px}
+.hit{background:var(--in);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.hit img,.hit video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
+.hit .t{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px}
+.hit .jp{font-weight:700}
+.hit .en,.hit .src{font-size:13px;color:var(--sub)}
+.hit audio{width:100%;height:36px;margin-top:4px}
+.sec{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--fill);font-size:14px;color:var(--ink);text-decoration:none}
+.key{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.key input{flex:1 1 220px;min-height:44px;border:0;border-radius:12px;background:var(--in);padding:0 12px;font-size:16px}
+.msg{margin-top:10px;font-size:14px;color:var(--sub)}
+.yg{margin-top:12px;max-width:640px}
+.yt{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
+.yt .frame{aspect-ratio:16/9;min-height:200px;border-radius:14px;overflow:hidden;background:#000}
+.yt iframe{width:100%;height:100%;border:0;display:block}
+.yt .thumb{all:unset;cursor:pointer;display:block;aspect-ratio:16/9;min-height:200px;border-radius:14px;overflow:hidden;background:#000 center/cover no-repeat}
+.yt .t{font-size:13px;margin-top:6px}
+@media(max-width:600px){table{font-size:14px}thead{display:none}tr{display:grid;padding:10px 0;border-bottom:1px solid var(--in)}td{display:flow-root;border:0;padding:2px 0 2px 7.5em}td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;color:var(--sub);font-size:13px}td:first-child{padding-left:0;font-size:16px}td:first-child::before{content:none}}
+</style></head><body><main>
+<h1>台詞の場面さがし（試し）</h1>
+<p class="sub">ひとつのフレーズで、いくつかの場面の取れる先をまとめて探します。何が返ってくるか（画像・音・動画・字幕・時刻）を比べるための試しのページで、アプリにはまだ入れていません。</p>
+
+<div class="card">
+  <form class="ask" id="ask"><input id="q" value="お腹すいた" aria-label="探すフレーズ" autocomplete="off"><button class="go" type="submit">まとめて探す</button></form>
+  <div class="tries" id="tries"></div>
+</div>
+
+<div class="card">
+  <h2>何が取れるか</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>取れる先</th><th>取れるもの</th><th>台詞の時刻</th><th>鍵</th><th>使う条件</th></tr></thead>
+    <tbody>
+      <tr><td><b>YouTube</b></td><td>動画（音つき）。公式の埋め込みで数秒をくり返せる</td><td class="no">取れない（手で決める）</td><td>検索だけ API キー</td><td>公式の埋め込みなら使える</td></tr>
+      <tr><td><b>YouGlish</b></td><td>YouTube の、その言葉を言っている所から再生（字幕つき）</td><td class="no">取れない（ウィジェットが頭出し）</td><td>なし</td><td>売るアプリやスマホアプリは YouGlish の許可が要る</td></tr>
+      <tr><td><b>Immersion Kit</b></td><td>アニメ・ドラマの1文ごとの場面画像・音声・英訳・作品名</td><td class="no">なし</td><td>なし</td><td>作品の切り出し素材なので、売るアプリでは権利の確認が要る</td></tr>
+      <tr><td><b>Nadeshiko</b></td><td>場面画像・音声・数秒の動画・英訳・作品名と話数</td><td class="yes">あり（開始と終わり）</td><td>無料登録で鍵（月1万回）</td><td>中身は「教育目的のフェアユース」とする切り出し。売るアプリでは使いにくい</td></tr>
+      <tr><td><b>Yarn</b></td><td>英語の映画・ドラマの短いクリップ</td><td class="no">―</td><td>公式の API なし</td><td>サイトを開くだけ</td></tr>
+      <tr><td><b>GIPHY Clips</b></td><td>音つきの GIF（映画・番組の提携素材、字幕つき）</td><td class="no">―</td><td>申請して承認が要る</td><td>承認されれば使えるが、ここでは試せない</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small" style="margin-top:8px">それぞれの公式の API や埋め込みだけを使っています。ブラウザから呼べないもの（CORS）は、そのとおり表示します。</p>
+</div>
+
+<div class="card" id="s-ik">
+  <div class="head"><h2>Immersion Kit</h2><span class="state" id="st-ik">待ち</span></div>
+  <div class="key"><label class="small" for="ikcat">種類</label>
+    <select id="ikcat" class="sec"><option value="anime">アニメ</option><option value="drama">ドラマ</option><option value="games">ゲーム</option><option value="literature">本の朗読</option></select></div>
+  <div id="r-ik"></div>
+</div>
+
+<div class="card" id="s-nd">
+  <div class="head"><h2>Nadeshiko</h2><span class="state" id="st-nd">鍵が要る</span></div>
+  <p class="small" style="margin-top:6px">nadeshiko.co で無料登録して、開発者のページで作った鍵を入れます。鍵はこのブラウザの中にだけ置きます。</p>
+  <div class="key"><input id="ndkey" type="password" placeholder="Nadeshiko の鍵" autocomplete="off" aria-label="Nadeshiko の鍵"><button class="sec" id="ndsave" type="button">鍵を使う</button></div>
+  <div id="r-nd"></div>
+</div>
+
+<div class="card" id="s-yg">
+  <div class="head"><h2>YouGlish</h2><span class="state" id="st-yg">待ち</span></div>
+  <div class="yg" id="yg"></div>
+  <div id="r-yg" class="msg"></div>
+</div>
+
+<div class="card" id="s-yt">
+  <div class="head"><h2>YouTube</h2><span class="state" id="st-yt">鍵が要る</span></div>
+  <p class="small" style="margin-top:6px">ページの中で探すには YouTube Data API のキーが要ります。なければ、下のボタンで YouTube の検索を開けます。台詞の時刻までは返ってきません。</p>
+  <div class="key"><input id="ytkey" type="password" placeholder="YouTube Data API のキー（なくてもよい）" autocomplete="off" aria-label="YouTube Data API のキー"><button class="sec" id="ytsave" type="button">キーを使う</button><a class="sec" id="ytopen" target="_blank" rel="noopener">YouTube で探す</a></div>
+  <div id="r-yt"></div>
+</div>
+
+<div class="card" id="s-yarn">
+  <div class="head"><h2>Yarn</h2><span class="state">API なし</span></div>
+  <p class="small" style="margin-top:6px">公式の API がないので、ページの中では探せません。英語の台詞なら、サイトで直接探せます。</p>
+  <div class="key"><a class="sec" id="yarnopen" target="_blank" rel="noopener">Yarn で探す</a></div>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const url=u=>typeof u==="string"&&/^https:\/\//.test(u)?u:"";
+const time=ms=>{const s=ms/1000,m=Math.floor(s/60);return m+":"+(s-m*60).toFixed(1).padStart(4,"0")};
+const store={get(k){try{return localStorage.getItem(k)||""}catch(e){return""}},set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
+document.querySelectorAll("tbody tr").forEach(tr=>[...tr.cells].forEach((c,i)=>c.dataset.l=document.querySelectorAll("thead th")[i].textContent));
+const TRIES=["お腹すいた","ちょっと待って","いただきます","大丈夫","ありがとう","よろしく"];
+$("tries").innerHTML=TRIES.map(t=>`<button type="button">${t}</button>`).join("");
+$("tries").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("q").value=b.textContent;run()});
+function state(id,text,kind){const e=$("st-"+id);e.textContent=text;e.className="state"+(kind?" "+kind:"")}
+function fail(id,err){
+  const cors=err instanceof TypeError;
+  state(id,"取れなかった");
+  $("r-"+id).innerHTML=`<p class="msg">${cors?"ブラウザから呼べませんでした。サイトがほかのページからの読み出しを許していない（CORS）か、つながらなかったためです。":"エラー："+esc(err.message||err)}</p>`;
+}
+function hits(list){return`<div class="grid">${list.join("")}</div>`}
+function hit(o){
+  return`<div class="hit">${o.video?`<video src="${esc(o.video)}" ${o.image?`poster="${esc(o.image)}"`:""} controls playsinline preload="none"></video>`:o.image?`<img src="${esc(o.image)}" alt="" loading="lazy">`:""}
+  <div class="t"><div class="jp">${esc(o.jp)}</div>${o.en?`<div class="en">${esc(o.en)}</div>`:""}<div class="src">${esc(o.src)}</div>${o.audio?`<audio src="${esc(o.audio)}" controls preload="none"></audio>`:""}</div></div>`;
+}
+
+// Immersion Kit：公式の公開 API（docs.immersionkit.com）。鍵なし
+async function ik(q){
+  state("ik","探しています","wait");$("r-ik").innerHTML="";
+  try{
+    const r=await fetch("https://api.immersionkit.com/look_up_dictionary?keyword="+encodeURIComponent(q)+"&category="+$("ikcat").value+"&sort=shortness");
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const d=await r.json();
+    const ex=(d.data||[]).flatMap(x=>x.examples||[]).slice(0,12);
+    state("ik",ex.length+" 件",ex.length?"ok":"");
+    $("r-ik").innerHTML=ex.length?hits(ex.map(e=>hit({jp:e.sentence,en:e.translation,src:e.deck_name,image:url(e.image_url),audio:url(e.sound_url)}))):'<p class="msg">見つかりませんでした。</p>';
+  }catch(e){fail("ik",e)}
+}
+
+// Nadeshiko：公式の API（api.nadeshiko.co /v1/search、Bearer の鍵）
+async function nd(q){
+  const key=store.get("ndKey");
+  if(!key){state("nd","鍵が要る");$("r-nd").innerHTML="";return}
+  state("nd","探しています","wait");$("r-nd").innerHTML="";
+  try{
+    const r=await fetch("https://api.nadeshiko.co/v1/search",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+      body:JSON.stringify({query:{search:q},take:12,include:["media"],filters:{contentRating:["SAFE"]}})});
+    if(!r.ok)throw new Error("HTTP "+r.status+(r.status===401?"（鍵が違うかもしれません）":""));
+    const d=await r.json();const media=(d.includes&&d.includes.media)||{};
+    const seg=d.segments||[];
+    state("nd",seg.length+" 件",seg.length?"ok":"");
+    $("r-nd").innerHTML=seg.length?hits(seg.map(s=>{const m=media[s.mediaPublicId]||{};const u=s.urls||{};
+      return hit({jp:s.textJa&&s.textJa.content,en:s.textEn&&s.textEn.content,
+        src:(m.nameJa||m.nameEn||s.mediaPublicId||"")+(s.episode?` ・ ${s.episode}話`:"")+` ・ ${time(s.startTimeMs||0)}〜${time(s.endTimeMs||0)}`,
+        image:url(u.imageUrl),audio:url(u.audioUrl),video:url(u.videoUrl)})})):'<p class="msg">見つかりませんでした。</p>';
+  }catch(e){fail("nd",e)}
+}
+
+// YouGlish：公式の埋め込みウィジェット（youglish.com/public/emb/widget.js）
+let yg=null,ygReady=null,ygQ="";
+function ygLoad(){if(ygReady)return ygReady;ygReady=new Promise(res=>{window.onYouglishAPIReady=res;const s=document.createElement("script");s.src="https://youglish.com/public/emb/widget.js";s.onerror=()=>res("fail");document.head.appendChild(s)});return ygReady}
+async function ygRun(q){
+  state("yg","探しています","wait");$("r-yg").textContent="";ygQ=q;
+  const ok=await ygLoad();
+  if(ok==="fail"||!window.YG){state("yg","取れなかった");$("r-yg").textContent="ウィジェットを読み込めませんでした。";return}
+  if(!yg)yg=new YG.Widget("yg",{width:Math.min(640,$("yg").clientWidth||640),components:9,events:{
+    onFetchDone(e){const n=e.totalResult||0;state("yg",n?n+" 件":"0 件",n?"ok":"");$("r-yg").textContent=n?"動画の中の、その言葉を言っている所から流れます。":"見つかりませんでした。"},
+    onError(){state("yg","取れなかった")}}});
+  yg.fetch(q,"japanese");
+}
+
+// YouTube：Data API の search.list（キーがあるときだけ）。結果は公式の埋め込みで流す
+async function yt(q){
+  $("ytopen").href="https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+  const key=store.get("ytKey");
+  if(!key){state("yt","鍵が要る");$("r-yt").innerHTML="";return}
+  state("yt","探しています","wait");$("r-yt").innerHTML="";
+  try{
+    const r=await fetch("https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=8&relevanceLanguage=ja&regionCode=JP&q="+encodeURIComponent(q)+"&key="+encodeURIComponent(key));
+    const d=await r.json();if(!r.ok)throw new Error((d.error&&d.error.message)||("HTTP "+r.status));
+    const items=(d.items||[]).filter(i=>i.id&&/^[\w-]{11}$/.test(i.id.videoId));
+    state("yt",items.length+" 件",items.length?"ok":"");
+    $("r-yt").innerHTML=`<div class="yt">${items.map(i=>{const th=url(i.snippet.thumbnails&&i.snippet.thumbnails.high&&i.snippet.thumbnails.high.url);
+      return`<div><button class="thumb" data-id="${i.id.videoId}" aria-label="再生" style="background-image:url('${esc(th)}')"></button><div class="t"><b>${esc(i.snippet.channelTitle)}</b><br><span class="small">${esc(i.snippet.title)}</span></div></div>`}).join("")}</div>`;
+    $("r-yt").querySelectorAll(".thumb").forEach(b=>b.onclick=()=>{const f=document.createElement("div");f.className="frame";
+      f.innerHTML=`<iframe src="https://www.youtube.com/embed/${b.dataset.id}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen title="YouTube"></iframe>`;b.replaceWith(f)});
+  }catch(e){fail("yt",e)}
+}
+
+function run(){
+  const q=$("q").value.trim();if(!q)return;
+  $("yarnopen").href="https://getyarn.io/yarn-find?text="+encodeURIComponent(q);
+  ik(q);nd(q);ygRun(q);yt(q);
+}
+$("ask").onsubmit=e=>{e.preventDefault();run()};
+$("ikcat").onchange=()=>{const q=$("q").value.trim();if(q)ik(q)};
+$("ndkey").value=store.get("ndKey");$("ytkey").value=store.get("ytKey");
+$("ndsave").onclick=()=>{store.set("ndKey",$("ndkey").value.trim());nd($("q").value.trim())};
+$("ytsave").onclick=()=>{store.set("ytKey",$("ytkey").value.trim());yt($("q").value.trim())};
+run();
+}
+</script>
+</main></body></html>
