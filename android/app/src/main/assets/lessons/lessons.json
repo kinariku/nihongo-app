@@ -2880,6 +2880,51 @@
     },
     {
      "type": "card",
+     "title": "Not only from English",
+     "body": "がいらいご means words from abroad, and plenty came before English did: Portuguese traders in the 1500s, Dutch scholars, German doctors, French and Russian too. They're written in katakana all the same, and some changed meaning on the way.",
+     "morph": [
+      {
+       "en": "Portuguese pão",
+       "jp": "パン",
+       "r": "pan"
+      },
+      {
+       "en": "German Arbeit, “work”",
+       "jp": "アルバイト",
+       "r": "arubaito"
+      },
+      {
+       "en": "French enquête",
+       "jp": "アンケート",
+       "r": "ankeeto"
+      },
+      {
+       "en": "Russian ikra",
+       "jp": "イクラ",
+       "r": "ikura"
+      }
+     ],
+     "tag": "diff"
+    },
+    {
+     "type": "card",
+     "title": "What is it?",
+     "check": {
+      "prompt": "アルバイト comes from…",
+      "choices": [
+       {
+        "en": "German"
+       },
+       {
+        "en": "English"
+       }
+      ],
+      "answer": 0,
+      "explain": "German Arbeit, “work”. In Japan it means a part-time job."
+     }
+    },
+    {
+     "type": "card",
      "title": "What is it?",
      "check": {
       "prompt": "マンション means…",
@@ -2935,7 +2980,7 @@
       "jp": "がいらいご",
       "r": "gairaigo",
       "en": "borrowed words",
-      "body": "Most are written in katakana. Spotting them gives you a big head start."
+      "body": "Words from other languages, mostly English but also Portuguese, Dutch, German, French and more. Most are written in katakana, and spotting them gives you a big head start."
      }
     }
    ]
