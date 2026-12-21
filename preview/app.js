@@ -1,0 +1,255 @@
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4v16a1 1 0 0 0 1.5.9l13-8a1 1 0 0 0 0-1.8l-13-8A1 1 0 0 0 6 4z"/></svg>';
+const L=DATA.lessons;
+let li=0,si=0,st={},view='list',done=new Set();try{done=new Set(JSON.parse(localStorage.getItem('lvd')||'[]'))}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('lv')||'{}');if(L[s.li]){li=s.li;si=Math.min(s.si|0,L[li].steps.length-1)}}catch(e){}
+const save=()=>{try{localStorage.setItem('lv',JSON.stringify({li,si}));localStorage.setItem('lvd',JSON.stringify([...done]))}catch(e){}};
+let voice=null;
+const pickVoice=()=>{try{voice=speechSynthesis.getVoices().find(v=>/^ja/i.test(v.lang))||null}catch(e){}};
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+let sayEl=null;const sayOff=()=>{if(sayEl){sayEl.classList.remove('playing');sayEl=null}};
+const say=(t,el)=>{try{speechSynthesis.cancel();sayOff();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(voice)u.voice=voice;u.rate=.85;if(el){sayEl=el;el.classList.add('playing');u.onend=u.onerror=sayOff}speechSynthesis.speak(u)}catch(e){}};
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3l4.5-4v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const st2=(jp,size)=>`<button class="stx" data-say="${esc(jp)}"><span class="jp"${size?` style="font-size:${size}px"`:''}>${esc(jp)}</span></button>`;
+const pb=(t,big)=>`<button class="play${big?' big':''}" data-say="${esc(t)}" aria-label="Play">${PLAY}</button>`;
+const exRow=x=>`<div class="row"><div class="ex">${st2(x.jp)}<span class="r">${esc(x.r)}</span>${x.en?`<span class="en">${esc(x.en)}</span>`:''}</div></div>`;
+const KIND={scene:'Scene',point:'Notice',why:'How it works',diff:'Not like English',card:'Learn',say:'Say it',pick:'Try it',build:'Build it',wrap:'You can now say'};
+function stepHtml(s){
+ switch(s.type){
+ case'write':return writeHtml(s);
+ case'scene':return `<h2>${esc(s.place)}</h2><div class="card one">${s.emoji?`<div class="emoji">${esc(s.emoji)}</div>`:''}${s.lines.map(l=>`<div class="line${l.who==='You'?' you':''}">${l.who?`<span class="who">${esc(l.who)}</span>`:''}<div class="bubble">${st2(l.jp,18)}<div class="r">${esc(l.r)}</div><div class="en">${esc(l.en)}</div></div></div>`).join('')}</div>`;
+ case'point':return `<div class="kind">${KIND.point}</div><h2>${esc(s.title)}</h2>
+  ${s.blocks?`<div class="card"><div class="blocks${s.beats?' beats':''}">${s.blocks.map((b,i)=>`${i&&!s.beats?'<span class="plus">+</span>':''}<div class="blk${b.key?' key':''}"><div class="jp">${esc(b.jp)}</div>${b.en?`<div class="en">${esc(b.en)}</div>`:''}</div>`).join('')}</div>${s.beats?`<div class="small" style="margin-top:8px">${s.blocks.length} beats</div>`:''}</div>`:''}
+  <div class="card"><p class="body">${esc(s.body)}</p></div>
+  ${s.examples?`<div class="card" style="display:flex;flex-direction:column;gap:12px">${s.examples.map(exRow).join('')}</div>`:''}`;
+ case'why':return `<div class="kind why">${KIND.why}</div><div class="why-card"><span class="bulb">!</span><div><h2 style="margin:0 0 6px;font-size:19px">${esc(s.title)}</h2><p class="body">${esc(s.body)}</p></div></div>
+  ${s.examples?`<div class="card" style="display:flex;flex-direction:column;gap:12px">${s.examples.map(exRow).join('')}</div>`:''}`;
+ case'card':{const c=s.check,p=st.picked,tl=s.tag==='diff'?'Not like English':s.tag==='why'?'How it works':'';
+  const items=(s.show||[]).map(x=>`<div class="row"><div class="ex">${st2(x.jp,19)}<span class="r">${esc(x.r)}${x.en?' · '+esc(x.en):''}</span></div></div>`).join('');
+  const parts=[s.body?`<p class="body">${esc(s.body)}</p>`:'',s.vmap?vmapHtml(s.vmap):'',s.beats?beatsHtml(s.beats):'',s.pitch?pitchHtml(s.pitch):'',s.morph?morphHtml(s.morph):'',s.quiet?morphHtml(s.quiet,1):'',s.scripts?scriptsHtml(s.scripts):'',s.order?orderHtml(s.order):'',s.zones?zonesHtml(s.zones,s.focus):'',s.compare?`<div class="cmp">${s.compare.map(r=>`<div class="crow"><div class="ck">${st2(r.jp,22)} <span class="r">${esc(r.r)}</span></div><div class="cw"><div><span class="lk">like</span> ${esc(r.like)}</div><div class="nt"><span class="lk">not</span> ${esc(r.unlike)}</div></div></div>`).join('')}</div>`:'',s.diff?`<div class="dl"><b>EN</b> ${esc(s.diff.english)}</div><div class="dl jpl"><b>JP</b> ${esc(s.diff.japanese)}</div>`:'',items,
+   c?`<div class="row" style="margin-top:4px"><div class="body" style="font-weight:700">${esc(c.prompt)}</div>${c.play?pb(c.play,1):''}</div>
+   ${c.choices.map((x,i)=>{const cls=p==null?'':i===c.answer?' ok':' no';return `<button class="choice in${cls}" data-pick="${i}" ${p!=null?'disabled':''}>${x.jp?`<span class="jp" style="font-size:18px">${esc(x.jp)}</span> <span class="r">${esc(x.r)}</span>`:esc(x.en)}</button>`}).join('')}
+   ${p!=null?`<div class="fb${p===c.answer?' good':''}">${p===c.answer?'✓ ':''}${esc(c.explain)}</div>`:''}`:''].filter(Boolean).join('');
+  return `${tl?`<div class="kind${s.tag==='why'?' why':''}">${tl}</div>`:''}<h2>${esc(s.title)}</h2><div class="card one">${parts}</div>${s.say?sayDock(s.say):''}`}
+ case'diff':return `<div class="kind">${KIND.diff}</div><h2>${esc(s.title)}</h2>
+  <div class="card vs"><div class="side"><div class="lab">English</div><p class="body">${esc(s.english)}</p></div><div class="side jpside"><div class="lab">Japanese</div><p class="body">${esc(s.japanese)}</p></div></div>
+  ${s.examples?`<div class="card" style="display:flex;flex-direction:column;gap:12px">${s.examples.map(exRow).join('')}</div>`:''}`;
+ case'pick':{const p=st.picked;return `<div class="kind">${KIND.pick}</div><h2>${esc(s.prompt)}</h2>
+  ${s.play?`<div class="card center">${pb(s.play,1)}<div class="small" style="margin-top:8px">Sound only · tap to hear again</div></div>`:''}
+  ${s.choices.map((c,i)=>{const cls=p==null?'':i===s.answer?' ok':i===p?' no':' no';return `<button class="choice${cls}" data-pick="${i}" ${p!=null?'disabled':''}>${c.jp?`<span class="jp" style="font-size:18px">${esc(c.jp)}</span><br><span class="r">${esc(c.r)}</span>`:esc(c.en)}</button>`}).join('')}
+  ${p!=null?`<div class="note${p===s.answer?' good':''}">${p===s.answer?'Yes! ':'Not quite. '}${esc(s.explain)}</div>`:''}`}
+ case'build':{const sel=st.sel||[],ok=st.ok;return `<h2>${esc(s.prompt)}</h2><div class="card one">
+  <div class="slot in${ok?' ok':''}">${sel.map((ti,k)=>`<button class="tile" data-un="${k}">${esc(s.tiles[ti].jp)}</button>`).join('')||'<span class="small" style="margin:0 6px">Tap the pieces in order</span>'}</div>
+  <div class="tiles">${s.tiles.map((t,i)=>`<button class="tile${sel.includes(i)?' used':''}" data-tile="${i}">${esc(t.jp)}</button>`).join('')}</div>
+  ${ok!=null?`<div class="fb${ok?' good':''}">${ok?'✓ Yes!':"Not quite. Here's the answer:"}</div>${st.note?`<p class="body" style="margin:0;font-size:14px;color:var(--sub)">${esc(st.note)}</p>`:''}${exRow(s.full)}${ok?'':'<div class="wact"><button class="btn sec sm" data-retry>Try again</button></div>'}`:''}</div>`}
+ case'wrap':if(s.noAdd)return `<h2>You can now write</h2><div class="card one"><div class="done-ring">✓</div><div class="wtiles" style="grid-template-columns:repeat(${s.canSay.length},1fr)">${s.canSay.map(x=>`<button class="wt" data-say="${esc(x.jp)}"><b class="jp">${esc(x.jp)}</b><span class="r">${esc(x.r)}</span><span class="n">${esc(x.en)}</span></button>`).join('')}</div><p class="wtip" style="border:0;text-align:center;padding:0">Tap one to hear it. Write the row once more on paper to make it stick.</p></div>`;
+ case'wrap':return `<h2>${s.noAdd?'You can now write':s.canSay.length?esc(KIND.wrap):'Done'}</h2><div class="card one"><div class="done-ring">✓</div>${s.canSay.map((x,i)=>`<div class="row"><div class="ex">${st2(x.jp,18)}<span class="r">${esc(x.r)}</span><span class="en">${esc(x.en)}</span></div>${s.noAdd?'':`<button class="add${(st.added||[]).includes(i)?' done':''}" data-add="${i}">${(st.added||[]).includes(i)?'In My 100':'+ My 100'}</button>`}</div>`).join('')}
+  ${s.name?`<div class="namebox"><div class="small" style="margin:0">The proper name</div><div class="jp">${esc(s.name.jp)} <span class="r">${esc(s.name.r)}</span></div><div class="en">${esc(s.name.en)}</div><p class="body" style="margin-top:6px;font-size:15px">${esc(s.name.body)}</p></div>`:''}</div>`;
+ }}
+function brief(s){
+ switch(s.type){
+ case'scene':return [s.place,s.lines.map(l=>`<b>${esc(l.jp)}</b> ${esc(l.en)}`).join('<br>')];
+ case'point':return [s.title,`${esc(s.body)}${s.examples?'<br>'+s.examples.map(x=>`<b>${esc(x.jp)}</b> ${esc(x.en||'')}`).join(' · '):''}`];
+ case'why':return [s.title,esc(s.body)];
+ case'card':return [s.title,[s.body?esc(s.body):'',s.vmap?'Vowel map: English vs Japanese':'',s.beats?'Slots: '+s.beats.map(b=>esc(b.label)+' '+b.m.length).join(', '):'',s.pitch?'Pitch: '+s.pitch.map(p=>esc(p.label)+' '+p.h.map(h=>h?'H':'L').join('')).join(', '):'',s.morph?'From English: '+s.morph.map(x=>esc(x.en)+' → '+esc(x.jp)).join(', '):'',s.zones?'Map: これ・それ・あれ':'',s.compare?s.compare.map(r=>`<b>${esc(r.jp)}</b> like ${esc(r.like)}, not ${esc(r.unlike)}`).join('<br>'):'',s.diff?`<b>Japanese:</b> ${esc(s.diff.japanese)}`:'',s.show?s.show.map(x=>`<b>${esc(x.jp)}</b> ${esc(x.en||'')}`).join(' · '):'',s.check?`Try: ${esc(s.check.prompt)} ${s.check.play?'(hear) <b>'+esc(s.check.play)+'</b> ':''}→ <b>${esc(s.check.choices[s.check.answer].jp||s.check.choices[s.check.answer].en)}</b>`:'',s.say?'Say it aloud':''].filter(Boolean).join('<br>')];
+ case'diff':return [s.title,`English: ${esc(s.english)}<br><b>Japanese:</b> ${esc(s.japanese)}`];
+ case'pick':return [s.prompt,(s.play?`🔊 <b>${esc(s.play)}</b> → `:'')+s.choices.map((c,i)=>i===s.answer?`<b>${esc(c.jp||c.en)}</b>`:esc(c.jp||c.en)).join(' / ')];
+ case'build':return [s.prompt,`<b>${esc(s.full.jp)}</b> ${esc(s.full.en)}`];
+ case'write':return ['Write '+s.kana+' ('+s.r+')',s.strokes.length+' strokes. '+esc(s.tip)];
+ case'wrap':return [s.name?`${s.name.jp} (${s.name.r}): ${s.name.en}`:'Wrap-up',s.canSay.map(x=>`<b>${esc(x.jp)}</b>`).join(' · ')];
+ }}
+function beatsHtml(a){
+ const rows=a.map(b=>`<button class="bt" data-say="${esc(b.label)}"><i class="spk lead">${SPK}</i><span class="bxs">${b.m.map(([k,r,hl])=>`<span class="bx${k==='っ'?' tsu':hl?' hold':''}"><b>${esc(k)}</b><i>${esc(r)}</i></span>`).join('')}</span><span class="bten">${esc(b.en)}</span></button>`);
+ let h='';rows.forEach((r,i)=>{if(i&&i%2===0)h+='<hr class="vsep">';h+=r});
+ return `<div class="vis">${h}</div>`}
+function pitchHtml(a){
+ const W=36,HI=22,LO=44,RISE=8,KY=72,H=80;
+ return `<div class="vis">${a.map(p=>{const n=p.m.length,w=W*n;
+  const y=h=>h===0?LO:h===1?HI:RISE;
+  const pts=p.m.map((k,i)=>[W/2+W*i,y(p.h[i])]);
+  let svg=`<line x1="2" x2="${w-2}" y1="${HI}" y2="${HI}" class="gd"/><line x1="2" x2="${w-2}" y1="${LO}" y2="${LO}" class="gd"/>`;
+  svg+=`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" class="pl2"/>`;
+  pts.forEach((q,i)=>{
+   if(p.h[i]===2&&i>0){const[px,py]=pts[i-1],[x,yy]=q,dx=x-px,dy=yy-py,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,tx=x+ux*3,ty=yy+uy*3,bx=x-ux*7,by=yy-uy*7;
+    svg+=`<path d="M${tx.toFixed(1)} ${ty.toFixed(1)} L${(bx-uy*5).toFixed(1)} ${(by+ux*5).toFixed(1)} L${(bx+uy*5).toFixed(1)} ${(by-ux*5).toFixed(1)}Z" class="ah"/>`}
+   else svg+=`<circle cx="${q[0]}" cy="${q[1]}" r="5" class="dt"/>`});
+  svg+=p.m.map(([k],i)=>`<text x="${W/2+W*i}" y="${KY}" class="kn">${esc(k)}</text>`).join('');
+  return `<button class="bt" data-say="${esc(p.label)}"><i class="spk lead">${SPK}</i><svg class="pt" width="${w}" height="${H}" viewBox="0 0 ${w} ${H}">${svg}</svg><span class="bten"><b>${esc(p.label.replace(/[。？]/g,''))}</b>${esc(p.en)}</span></button>`}).join('')}</div>`}
+function morphHtml(a,quiet){
+ return `<div class="vis">${a.map(x=>`<button class="bt mo" data-say="${esc(x.jp)}"><i class="spk lead">${SPK}</i><span class="mow"><span class="mfrom">${esc(x.en)}</span><span class="mto"><b class="jp">${esc(x.jp)}</b><span class="mr${quiet?' q':''}">${esc(x.r).replace(/\{([^}]*)\}/g,'<em>$1</em>')}</span></span></span></button>`).join('')}</div>`}
+function scriptsHtml(a){
+ return `<div class="scr">${a.map(x=>`<button class="sg ${x.k}" data-say="${esc(x.t)}"><b class="jp">${esc(x.t)}</b><i></i><span class="sk">${esc(x.k)}</span><span class="r">${esc(x.r)}</span></button>`).join('')}</div>`}
+function orderHtml(o){
+ const row=(lab,a)=>`<div class="or"><span class="ol">${lab}</span><span class="oc">${a.map(([t,k],i)=>`${i?'<span class="os"></span>':''}<span class="ch${k?' on':''}${lab==='JP'?' jp':''}">${esc(t)}</span>`).join('')}</span></div>`;
+ return `<div class="ord">${row('EN',o.en)}${row('JP',o.jp)}</div>`}
+const ICON={
+ me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.5"/><path d="M3.5 22c0-5 3.8-8.5 8.5-8.5s8.5 3.5 8.5 8.5z"/></svg>',
+ far:'<svg viewBox="0 0 24 24"><path d="M2 21 9 9.5l4 5.5 3-4 6 10z"/></svg>'};
+function zonesHtml(z,f){
+ const ic=[ICON.me,ICON.me,ICON.far];
+ return `<div class="zones">${z.map((x,i)=>`<button class="zn${i===f?' on':''}${i===2?' far':''}" data-say="${esc(x.word)}"><span class="zw">${esc(x.where)}</span><span class="zi">${ic[i]}</span><b class="jp">${esc(x.word)}</b><span class="r">${esc(x.r)}</span></button>`).join('')}</div>`}
+function vmapHtml(m){
+ const lab=p=>{const o={l:[-7,4,'end'],r:[7,4,'start'],b:[0,18,'middle'],t:[0,-8,'middle']}[p.at||'r'];return `<circle cx="${p.x}" cy="${p.y}" r="3" class="ed"/><text x="${p.x+o[0]}" y="${p.y+o[1]}" text-anchor="${o[2]}" class="et">${esc(p.w)}</text>`};
+ return `<div class="vm"><svg viewBox="0 0 320 232" class="vms">
+ <path d="M44 26H300V206H124Z" class="tz"/>
+ <text x="172" y="14" class="ax">front  ←   tongue   →  back</text>
+ <text x="30" y="30" class="ax ax2">closed</text><text x="109" y="209" class="ax ax2">open</text>
+ ${m.en.map(lab).join('')}
+ ${m.jp.map(p=>`<g class="vj" data-say="${esc(p.k)}" tabindex="0"><circle cx="${p.x}" cy="${p.y}" r="17"/><text x="${p.x}" y="${p.y+6}">${esc(p.k)}</text></g>`).join('')}
+ </svg><div class="vleg"><span><i class="g"></i>English</span><span><i class="c"></i>Japanese</span></div></div>`}
+// ---- writing practice: watch → trace → write ----
+const WPH=['watch','trace','write'];
+function resample(pts,N=24){
+ if(pts.length<2)return null;const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+ if(L[L.length-1]<2)return null;const out=[];let j=0;
+ for(let k=0;k<N;k++){const t=L[L.length-1]*k/(N-1);while(j<L.length-2&&L[j+1]<t)j++;const sg=(L[j+1]-L[j])||1,f=(t-L[j])/sg;out.push([pts[j][0]+(pts[j+1][0]-pts[j][0])*f,pts[j][1]+(pts[j+1][1]-pts[j][1])*f])}
+ return out}
+function judge(u,t,T){let a=0,b=0;const n=t.length;for(let k=0;k<n;k++){a+=Math.hypot(u[k][0]-t[k][0],u[k][1]-t[k][1]);b+=Math.hypot(u[k][0]-t[n-1-k][0],u[k][1]-t[n-1-k][1])}a/=n;b/=n;return{ok:a<T&&a<=b,rev:b<a&&b<T}}
+function wordHtml(s){const w=s.word,i=w.jp.indexOf(s.kana);const jp=i<0?esc(w.jp):esc(w.jp.slice(0,i))+`<b class="wk">${esc(s.kana)}</b>`+esc(w.jp.slice(i+1));
+ return `<div class="wword"><div class="wl">${esc(s.lead||'')}</div><button class="stx" data-say="${esc(w.jp)}"><span class="jp" style="font-size:24px">${jp}</span></button><div class="r">${esc(w.r)} · ${esc(w.en)}</div></div>`}
+function writeHtml(s){
+ const ph=st.phase||'watch',n=st.n||0,S=s.strokes,pi=WPH.indexOf(ph);
+ const tabs=WPH.map((p,i)=>{const dn=ph==='done'||i<pi;return `<span class="wp${p===ph?' on':''}${dn?' dn':''}">${dn?'✓ ':''}${p[0].toUpperCase()+p.slice(1)}</span>`}).join('<span class="wpl"></span>');
+ let g=`<rect x=".5" y=".5" width="108" height="108" rx="10" class="wbg"/><line x1="54.5" y1="6" x2="54.5" y2="103" class="wx"/><line x1="6" y1="54.5" x2="103" y2="54.5" class="wx"/>`;
+ if(ph==='watch'){g+=S.map((x,i)=>`<path d="${x.d}" pathLength="1" class="wanim" style="animation-delay:${(i*.8+.2).toFixed(2)}s"/>`).join('');
+  g+=S.map((x,i)=>`<text x="${x.n[0]}" y="${x.n[1]}" class="wnum" style="animation-delay:${(i*.8+.2).toFixed(2)}s">${i+1}</text>`).join('')}
+ else{
+  if(ph==='trace')g+=S.map(x=>`<path d="${x.d}" class="wfaint"/>`).join('');
+  g+=S.slice(0,ph==='done'?S.length:n).map(x=>`<path d="${x.d}" class="wink"/>`).join('');
+  if(st.hint!=null)g+=`<path d="${S[st.hint].d}" pathLength="1" class="wanim whint"/>`;
+  if(ph==='trace'&&n<S.length){const p0=S[n].p[0];g+=`<circle cx="${p0[0]}" cy="${p0[1]}" r="3.4" class="wdot"/><text x="${S[n].n[0]}" y="${S[n].n[1]}" class="wnum on">${n+1}</text>`}
+ }
+ g+=`<polyline id="wlive" class="wink wlive" points=""/>`;
+ const msg=ph==='watch'?`${S.length} strokes. Watch the order, then trace it.`:ph==='trace'?(st.msg||`Stroke ${n+1} of ${S.length}: start at the dot.`):ph==='write'?(st.msg||`Now from memory. Stroke ${n+1} of ${S.length}.`):'Written in the right order.';
+ const act=ph==='watch'?`<button class="btn sec sm" data-wagain>Watch again</button><button class="btn sm" data-wphase="trace">Trace it</button>`:ph==='done'?`<button class="btn sec sm" data-wphase="write">Write it again</button>`:`<button class="btn sec sm" data-wphase="watch">Watch</button>`;
+ return `<div class="kind">Write it</div><h2>Write ${esc(s.kana)} <span class="wr">${esc(s.r)}</span></h2><div class="card one">
+ <div class="wtop"><div class="wps">${tabs}</div><button class="spkb" data-say="${esc(s.kana)}" aria-label="Hear it">${SPK}</button></div>
+ <svg viewBox="0 0 109 109" class="wg${ph==='trace'||ph==='write'?' live':''}" id="wg">${g}</svg>
+ <div class="wmsg${ph==='done'?' ok':''}">${ph==='done'?'<b>✓</b> ':''}${esc(msg)}</div>
+ <div class="wact">${act}</div>${ph==='done'&&s.word?wordHtml(s):''}
+ <p class="wtip">${esc(s.tip)}</p>
+ <div class="wcr">Stroke data: KanjiVG, CC BY-SA 3.0</div></div>`}
+function wBind(){
+ const svg=document.getElementById('wg');if(!svg||!svg.classList.contains('live'))return;
+ const s=L[li].steps[si],live=svg.querySelector('#wlive');let pts=null;
+ const at=e=>{const r=svg.getBoundingClientRect();return[(e.clientX-r.left)/r.width*109,(e.clientY-r.top)/r.height*109]};
+ svg.onpointerdown=e=>{e.preventDefault();svg.setPointerCapture(e.pointerId);pts=[at(e)];live.setAttribute('points','')};
+ svg.onpointermove=e=>{if(!pts)return;pts.push(at(e));live.setAttribute('points',pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' '))};
+ svg.onpointerup=svg.onpointercancel=e=>{if(!pts)return;const u=resample(pts);pts=null;if(!u){live.setAttribute('points','');return}
+  const n=st.n||0,S=s.strokes;if(n>=S.length)return;
+  const r=judge(u,S[n].p,st.phase==='trace'?12:16);
+  if(r.ok){st.n=n+1;st.hint=null;st.msg='';
+   if(st.n===S.length){if(st.phase==='trace'){st.phase='write';st.n=0;st.msg='Nice. Now write it from memory.'}else{st.phase='done'}}}
+  else{st.hint=n;st.msg=r.rev?'Right line, other way round. Start from the other end.':st.phase==='trace'?'Start at the dot and follow the gray line.':`Not quite. Here is stroke ${n+1}; try it again.`}
+  render()}}
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
+function sayDock(t){return `<div class="sdock"><div class="sd mid"><button class="mic${st.recording?' on':''}" id="mic" aria-label="Hold to record">${MIC}</button><span>${st.recording?'Recording…':'Hold to say it'}</span></div></div>${st.micMsg?`<p class="small" style="text-align:center;margin:6px 0 0">${esc(st.micMsg)}</p>`:''}${pitchHtml()}`}
+function pitchTrack(x,sr){
+ const D=Math.max(1,Math.round(sr/16000)),fs=sr/D,n=Math.floor(x.length/D),y=new Float32Array(n);
+ for(let i=0;i<n;i++){let a=0;for(let k=0;k<D;k++)a+=x[i*D+k];y[i]=a/D}
+ const W=Math.round(fs*0.04),H=Math.round(fs*0.01),lo=Math.floor(fs/500),hi=Math.ceil(fs/70);
+ const fr=[];let mx=0;
+ for(let s=0;s+W+hi<n;s+=H){let e=0;for(let i=0;i<W;i++)e+=y[s+i]*y[s+i];e=Math.sqrt(e/W);fr.push({s,e});if(e>mx)mx=e}
+ const d=new Float32Array(hi+1),out=[];
+ for(const f of fr){
+  let f0=0;
+  if(f.e>mx*0.08){
+   for(let tau=1;tau<=hi;tau++){let a=0;for(let i=0;i<W;i++){const v=y[f.s+i]-y[f.s+i+tau];a+=v*v}d[tau]=a}
+   let run=0,best=-1;
+   for(let tau=1;tau<=hi;tau++){run+=d[tau];const c=d[tau]*tau/(run||1);d[tau]=c}
+   for(let tau=lo;tau<hi;tau++){if(d[tau]<0.15){while(tau+1<hi&&d[tau+1]<d[tau])tau++;best=tau;break}}
+   if(best>0){const a=d[best-1],b=d[best],c=d[best+1],den=a-2*b+c,p=den?0.5*(a-c)/den:0;f0=fs/(best+p)}
+  }
+  out.push({t:f.s/fs,f:f0});
+ }
+ const v=out.filter(o=>o.f>0).map(o=>o.f).sort((a,b)=>a-b);
+ if(v.length<5)return {runs:[],dur:x.length/sr};
+ const med=v[Math.floor(v.length/2)];
+ let st=out.map(o=>o.f>0?12*Math.log2(o.f/med):null);
+ // 跳びすぎた点（オクターブの取り違え）を落とし、5点の中央値でならす
+ st=st.map((s,i)=>{if(s==null)return null;const nb=st.slice(Math.max(0,i-3),i+4).filter(q=>q!=null).sort((a,b)=>a-b);const m=nb[Math.floor(nb.length/2)];return Math.abs(s-m)>6?null:s});
+ const sm=st.map((s,i)=>{if(s==null)return null;const nb=st.slice(Math.max(0,i-2),i+3).filter(q=>q!=null).sort((a,b)=>a-b);return nb[Math.floor(nb.length/2)]});
+ const runs=[];let cur=[];
+ sm.forEach((s,i)=>{if(s==null){if(cur.length)runs.push(cur);cur=[];return}cur.push({t:out[i].t,st:s})});
+ if(cur.length)runs.push(cur);
+ return {runs:runs.filter(r=>r.length>=4),dur:x.length/sr};
+}
+
+// 線を描く：横は声の出はじめから終わりまで、縦はその人の真ん中から±7半音
+function pitchSvg(tr,cls){if(!tr||!tr.runs.length)return'';const a=tr.runs[0][0].t,b=tr.runs[tr.runs.length-1].slice(-1)[0].t,w=Math.max(.2,b-a);
+ return tr.runs.map(r=>`<polyline class="${cls}" points="${r.map(p=>`${(8+(p.t-a)/w*284).toFixed(1)},${(48-Math.max(-7,Math.min(7,p.st))*5).toFixed(1)}`).join(' ')}"/>`).join('')}
+function pitchHtml(){const p=st.pitch;if(!st.rec)return'';
+ const head=`<div class="pvh"><b>Your voice</b><span class="pvt">${st.minePlaying?'Playing…':'Tap to play'}</span></div>`;
+ let body;
+ if(p==null)body=`<p class="small" style="margin:0">Listening to your voice…</p>`;
+ else if(!p.runs.length)body=`<p class="small" style="margin:0">I couldn't hear a clear voice. Try again a little louder.</p>`;
+ else body=`<svg viewBox="0 0 300 96" class="pvs"><line x1="8" x2="292" y1="48" y2="48" class="pmid"/>${pitchSvg(p,'pyou')}</svg><div class="pvax"><span>start</span><span>higher ↑ · lower ↓</span><span>end</span></div>`;
+ return `<button class="pv${st.minePlaying?' playing':''}" data-mine aria-label="Play your voice">${head}${body}</button>`}
+async function analyze(blob){try{const ac=new (window.AudioContext||window.webkitAudioContext)();const buf=await ac.decodeAudioData(await blob.arrayBuffer());ac.close&&ac.close();
+ const ch=buf.getChannelData(0);st.pitch=pitchTrack(ch,buf.sampleRate)}catch(e){st.pitch={runs:[]}}render()}
+window.__pitch=(x,sr)=>{st.rec=st.rec||'data:,';st.pitch=pitchTrack(x,sr);render()};
+function micBind(){const m=document.getElementById('mic');if(!m)return;const t=L[li].steps[si].say;let rec=null,chunks=[],t0=0;
+ const stop=()=>{if(rec&&rec.state==='recording')rec.stop()};
+ m.onpointerdown=async e=>{e.preventDefault();m.setPointerCapture(e.pointerId);try{speechSynthesis.cancel()}catch(_){}
+  if(!navigator.mediaDevices||!window.MediaRecorder){st.micMsg='Recording works in the app. This page can only show the button.';return render()}
+  try{const sm=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(sm);chunks=[];t0=Date.now();
+   rec.ondataavailable=ev=>chunks.push(ev.data);
+   rec.onstop=()=>{sm.getTracks().forEach(x=>x.stop());st.recording=false;if(Date.now()-t0>300){if(st.rec)URL.revokeObjectURL(st.rec);const bl=new Blob(chunks,{type:rec.mimeType});st.rec=URL.createObjectURL(bl);st.pitch=null;render();analyze(bl);say(t);setTimeout(()=>{try{new Audio(st.rec).play()}catch(_){}},1600)}else render()};
+   rec.start();st.recording=true;m.classList.add('on');m.nextElementSibling.textContent='Recording…';
+   if(!m.matches(':active')&&e.pointerType==='mouse'&&!(e.buttons&1))stop()}
+  catch(err){st.micMsg='The microphone is blocked here. Recording works in the app.';render()}};
+ m.onpointerup=m.onpointercancel=()=>stop()}
+function listHtml(){
+ const U=DATA.units||[],P=DATA.parts||[],nx=L.findIndex(l=>!done.has(l.id)),n=L.filter(l=>done.has(l.id)).length;
+ let h=`<h2 style="font-size:28px">Lessons</h2><div class="card one"><div><b style="font-size:30px">${n}</b> <span class="small">/ ${L.length} lessons</span></div><div class="track" style="flex:none"><i style="width:${n/L.length*100}%"></i></div>`;
+ if(nx>=0)h+=`<div class="small" style="margin:4px 0 0">Up next</div><div class="jp" style="font-size:18px">${esc(L[nx].title)}</div><div class="en">${esc(L[nx].goal)}</div><button class="btn" data-les="${nx}">▶ Start · ${L[nx].minutes} min</button>`;
+ h+=`</div>`;
+ for(const p of P){h+=`<div class="lp">${esc(p.title)}</div>`;
+  for(const u of U.filter(u=>u.part===p.id)){h+=`<div class="lu">${esc(u.title)}<span>${esc(u.goal)}</span></div>`;
+   let k=0;for(let i=0;i<L.length;i++){const l=L[i];if(l.unit!==u.id)continue;k++;const dn=done.has(l.id),up=i===nx;
+    h+=`<button class="lrow" data-les="${i}"><span class="num${dn?' dn':up?' up':''}">${dn?'✓':k}</span><span class="lt"><b>${esc(l.title)}</b><span>${esc(l.goal)}</span></span><span class="small" style="margin:0">${l.minutes} min</span></button>`}}}
+ return h;
+}
+function render(){
+ const les=L[li],s=les.steps[si],U=DATA.units||[];
+ const bar=document.getElementById('bar'),sc=document.getElementById('screen'),ft=document.getElementById('foot');
+ if(view==='list'){
+  bar.innerHTML=`<span style="flex:1"></span><span class="gear">⚙</span>`;
+  const top=sc.scrollTop;sc.innerHTML=listHtml();sc.scrollTop=top;
+  ft.innerHTML=`<div class="dock"><span class="on"><i class="di"></i><small>Lessons</small></span><span><i class="di"></i><small>My 100</small></span></div>`;
+ } else {
+  bar.innerHTML=`<button class="x" data-close aria-label="Close">✕</button><div class="track"><i style="width:${(si+1)/les.steps.length*100}%"></i></div><span class="count">${si+1} / ${les.steps.length}</span>`;
+  const keep=s.type==='write'?sc.scrollTop:0;sc.innerHTML=stepHtml(s);sc.scrollTop=keep;wBind();micBind();
+  const need=((s.type==='pick'||(s.type==='card'&&s.check))&&st.picked==null)||(s.type==='build'&&st.ok==null)||(s.type==='write'&&st.phase!=='done');
+  const last=si===les.steps.length-1;
+  ft.innerHTML=last?`<button class="btn sec" data-close-done>Back to lessons</button>${li<L.length-1?'<button class="btn" data-next-lesson>Next lesson</button>':''}`:
+   `${si>0?'<button class="btn sec" data-nav="-1">Back</button>':''}${s.type==='build'&&st.ok==null?((st.sel||[]).length?`<button class="btn" data-check>Check</button>`:`<button class="btn skip" data-nav="1">Skip</button>`):`<button class="btn${need?' skip':''}" data-nav="1">${need?'Skip':'Next'}</button>`}`;
+ }
+ const un=U.find(u=>u.id===les.unit);document.getElementById('outline').innerHTML=`<div class="small" style="margin:0 0 2px">${esc(un?un.title:'')}</div><h3>${esc(les.title)}</h3><p class="goal">${esc(les.goal)} · about ${les.minutes} min · ${les.steps.length} cards</p>`+
+  les.steps.map((x,i)=>{const [t,d]=brief(x);return `<button class="step" data-go="${i}" aria-current="${view==='lesson'&&i===si}"><span class="k${x.type==='why'?' why':''}">${KIND[x.type]}</span><span class="t">${esc(t)}</span><span class="d">${d}</span></button>`}).join('');
+ save();
+}
+const go=(l,s)=>{li=l;si=s;st={};view='lesson';render()};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,[data-say]');if(!b)return;const d=b.dataset,s=L[li].steps[si];
+ if(d.say!=null)return say(d.say,b);
+ if(d.les!=null)return go(+d.les,0);
+ if(d.close!=null){view='list';try{speechSynthesis.cancel()}catch(e){}return render()}
+ if(d.closeDone!=null){done.add(L[li].id);view='list';return render()}
+ if(d.nextLesson!=null){done.add(L[li].id);return go(li+1,0)}
+ if(d.go!=null){go(li,+d.go);if(innerWidth<861)document.querySelector('.phone').scrollIntoView({behavior:'smooth'});return}
+ if(d.nav!=null){const n=si+(+d.nav);return go(li,Math.max(0,Math.min(n,L[li].steps.length-1)))}
+ if(d.pick!=null){st.picked=+d.pick;const c=s.type==='card'?s.check:s;if(c.play)say(c.play);else say(c.choices[c.answer].jp||'');return render()}
+ if(d.tile!=null){(st.sel=st.sel||[]).push(+d.tile);return render()}
+ if(d.un!=null&&st.ok==null){st.sel.splice(+d.un,1);return render()}
+ if(d.check!=null){const got=st.sel.map(i=>s.tiles[i].jp).join('|');const alt=(s.alts||[]).find(x=>x.a.join('|')===got);st.ok=got===s.answer.join('|')||!!alt;st.note=alt?alt.note:null;say(s.full.jp);return render()}
+ if(d.retry!=null){st.sel=[];st.ok=null;st.note=null;return render()}
+ if(d.mine!=null){if(st.rec)try{const au=new Audio(st.rec);st.minePlaying=1;b.classList.add('playing');au.onended=()=>{st.minePlaying=0;b.classList.remove('playing')};au.play()}catch(_){}return}
+ if(d.wagain!=null){st.phase='watch';return render()}
+ if(d.wphase!=null){st.phase=d.wphase;st.n=0;st.hint=null;st.msg='';return render()}
+ if(d.add!=null){(st.added=st.added||[]).push(+d.add);return render()}
+});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'){const n=document.querySelector('[data-nav="1"]:not([disabled])');n&&n.click()}if(e.key==='ArrowLeft'){const n=document.querySelector('[data-nav="-1"]');n&&n.click()}});
+render();
+}

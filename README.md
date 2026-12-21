@@ -56,3 +56,8 @@ main に push すると GitHub Actions がビルドし、Releases の「android-
 - PT の下書きは「1拍目が低く、2拍目から高い」の仮置き。アクセント辞書を入れれば下書きが賢くなる
 - 漢字の読みは自動で出ない（ひらがなを入れる）
 - イラストの差し込み、ゲームの形の追加、ダーク表示
+
+## レッスンの中身
+
+- `scripts/lessons/`：レッスン（`android/app/src/main/assets/lessons/lessons.json`）を作るスクリプト。`sh scripts/lessons/build.sh <KanjiVG の kanji フォルダ>` で作り直す
+- `preview/`：中身をスマホの大きさで一度に見るページ。`python3 preview/build.py` で `preview/index.html` ができる

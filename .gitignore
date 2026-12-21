@@ -12,3 +12,4 @@ worker/.env*
 dist/
 android/app/src/main/assets/chibi/models/chibi-*
 !android/app/src/main/assets/chibi/runtime/dist/
+preview/index.html
