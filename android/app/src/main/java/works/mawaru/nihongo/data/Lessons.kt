@@ -54,7 +54,7 @@ sealed interface LessonStep {
     data class Wrap(val canSay: List<JpLine>, val name: JpLine?, val nameBody: String, val noAdd: Boolean = false) : LessonStep
 
     /** 書き練習：見る → なぞる → 何も見ずに書く。書き順は KanjiVG（CC BY-SA 3.0） */
-    data class Write(val kana: String, val r: String, val tip: String, val strokes: List<WStroke>) : LessonStep
+    data class Write(val kana: String, val r: String, val tip: String, val strokes: List<WStroke>, val word: JpLine? = null, val lead: String = "") : LessonStep
 
     /**
      * 1枚のカード：ひと言の説明＋聞く音（show）＋すぐ1問（check）＋言ってみる（say）。どれも無い枚もある。
@@ -100,7 +100,7 @@ sealed interface LessonStep {
         is Pick -> listOfNotNull(play) + choices.map { it.jp }.filter { it.isNotBlank() }
         is Build -> listOf(full.jp)
         is Wrap -> canSay.map { it.jp }
-        is Write -> listOf(kana)
+        is Write -> listOfNotNull(kana, word?.jp)
         is Card -> show.map { it.jp } + beats.map { it.label } + pitch.map { it.label } + morph.map { it.jp } + zones.map { it.word } + quiet.map { it.jp } + scripts.map { it.text } + compare.map { it.jp } + vowelMap?.japanese?.map { it.label }.orEmpty() + listOfNotNull(check?.play, say) + check?.choices?.map { it.jp }?.filter { it.isNotBlank() }.orEmpty()
     }
 }
@@ -177,6 +177,8 @@ private fun stepFrom(o: JSONObject): LessonStep? = when (o.optString("type")) {
         LessonStep.Wrap(o.optJSONArray("canSay").lines(), n?.let { JpLine.fromJson(it) }, n?.optString("body").orEmpty(), o.optBoolean("noAdd", false))
     }
     "write" -> LessonStep.Write(
+        word = o.optJSONObject("word")?.let { JpLine.fromJson(it) },
+        lead = o.optString("lead"),
         kana = o.optString("kana"),
         r = o.optString("r"),
         tip = o.optString("tip"),

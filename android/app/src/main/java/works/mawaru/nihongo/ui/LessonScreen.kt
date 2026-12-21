@@ -1,5 +1,6 @@
 package works.mawaru.nihongo.ui
 
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.ui.draw.drawBehind
 import works.mawaru.nihongo.audio.PitchTrack
@@ -641,6 +642,7 @@ internal fun SayText(
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.titleMedium,
     voiceName: String = audio.mainVoice,
+    highlight: String? = null,
 ) {
     val s = rememberPlay(text, audio, player, voiceName)
     Row(
@@ -650,8 +652,14 @@ internal fun SayText(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
+        val shown = if (highlight.isNullOrEmpty() || !text.contains(highlight)) AnnotatedString(text) else buildAnnotatedString {
+            val i = text.indexOf(highlight)
+            append(text.substring(0, i))
+            withStyle(SpanStyle(color = AppColors.CoralDark)) { append(highlight) }
+            append(text.substring(i + highlight.length))
+        }
         Text(
-            text,
+            shown,
             style = style.copy(fontWeight = FontWeight.Bold),
             color = if (s.playing) AppColors.CoralDark else Mw.colors.ink,
             modifier = Modifier

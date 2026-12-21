@@ -270,6 +270,22 @@ internal fun WriteView(step: LessonStep.Write, audio: LessonAudio, player: Playe
                     else -> SmallPill("Watch", primary = false) { reset(Phase.Watch); watchKey += 1 }
                 }
             }
+            // 書き終わったら、その字で始まる単語。押すと鳴る
+            val word = step.word
+            if (phase == Phase.Done && word != null) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(AppColors.Peach)
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    if (step.lead.isNotBlank()) Text(step.lead, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = AppColors.CoralDark)
+                    SayText(word.jp, audio, player, style = MaterialTheme.typography.headlineSmall, highlight = step.kana)
+                    Text("${word.r} · ${word.en}", style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
+                }
+            }
             Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFEFEFEF)))
             Text(step.tip, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
             Text(
