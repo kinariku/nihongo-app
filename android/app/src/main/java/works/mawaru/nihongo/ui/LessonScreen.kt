@@ -146,7 +146,7 @@ fun LessonScreen(
         AnimatedContent(targetState = index, label = "step") { i ->
             val step = steps[i]
             var answered by remember(lessonId, i) {
-                mutableStateOf(step !is LessonStep.Pick && step !is LessonStep.Build && !(step is LessonStep.Card && step.check != null))
+                mutableStateOf(step !is LessonStep.Pick && step !is LessonStep.Build && step !is LessonStep.Write && !(step is LessonStep.Card && step.check != null))
             }
             Column(
                 Modifier
@@ -164,6 +164,7 @@ fun LessonScreen(
                     is LessonStep.Pick -> PickView(step, audio, player, onAnswered = { answered = true })
                     is LessonStep.Build -> BuildView(step, audio, player, onAnswered = { answered = true })
                     is LessonStep.Wrap -> WrapView(step, app, voice, audio, player)
+                    is LessonStep.Write -> WriteView(step, audio, player, onAnswered = { answered = true })
                     is LessonStep.Card -> CardView(step, app, audio, player, onAnswered = { answered = true })
                 }
                 Spacer(Modifier.height(4.dp))
@@ -1125,7 +1126,7 @@ private fun WrapView(step: LessonStep.Wrap, app: AppState, voice: ChibiVoice, au
     val scope = rememberCoroutineScope()
     var adding by remember(step) { mutableStateOf(setOf<String>()) }
     val name = step.name
-    StepTitle(if (step.canSay.isNotEmpty()) "You can now say" else "Done")
+    StepTitle(if (step.noAdd) "You can now write" else if (step.canSay.isNotEmpty()) "You can now say" else "Done")
     // まとめも大きな白いカード1枚：言えるようになったフレーズ（My 100 へ）と、呼び名
     WhiteCard {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -1135,7 +1136,17 @@ private fun WrapView(step: LessonStep.Wrap, app: AppState, voice: ChibiVoice, au
             ) {
                 Icon(MawaruIcons.Check, contentDescription = null, tint = AppColors.MintDark, modifier = Modifier.size(24.dp))
             }
-            step.canSay.forEach { line ->
+            if (step.noAdd) {
+                WriteWrapTiles(step.canSay, audio, player)
+                Text(
+                    "Tap one to hear it. Write the row once more on paper to make it stick.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = AppColors.SubText,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            if (!step.noAdd) step.canSay.forEach { line ->
                 val inBox = app.box.any { it.phrase == line.jp }
                 val busy = line.jp in adding
                 Row(verticalAlignment = Alignment.CenterVertically) {

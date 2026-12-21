@@ -50,7 +50,10 @@ sealed interface LessonStep {
     /** 並べる：札を順に押して文を作る */
     data class Build(val prompt: String, val tiles: List<JpLine>, val answer: List<String>, val full: JpLine) : LessonStep
     /** まとめ：これで言えること＋呼び名（呼び名はない回もある） */
-    data class Wrap(val canSay: List<JpLine>, val name: JpLine?, val nameBody: String) : LessonStep
+    data class Wrap(val canSay: List<JpLine>, val name: JpLine?, val nameBody: String, val noAdd: Boolean = false) : LessonStep
+
+    /** 書き練習：見る → なぞる → 何も見ずに書く。書き順は KanjiVG（CC BY-SA 3.0） */
+    data class Write(val kana: String, val r: String, val tip: String, val strokes: List<WStroke>) : LessonStep
 
     /**
      * 1枚のカード：ひと言の説明＋聞く音（show）＋すぐ1問（check）＋言ってみる（say）。どれも無い枚もある。
@@ -96,6 +99,7 @@ sealed interface LessonStep {
         is Pick -> listOfNotNull(play) + choices.map { it.jp }.filter { it.isNotBlank() }
         is Build -> listOf(full.jp)
         is Wrap -> canSay.map { it.jp }
+        is Write -> listOf(kana)
         is Card -> show.map { it.jp } + beats.map { it.label } + pitch.map { it.label } + morph.map { it.jp } + zones.map { it.word } + quiet.map { it.jp } + scripts.map { it.text } + compare.map { it.jp } + vowelMap?.japanese?.map { it.label }.orEmpty() + listOfNotNull(check?.play, say) + check?.choices?.map { it.jp }?.filter { it.isNotBlank() }.orEmpty()
     }
 }
@@ -115,6 +119,9 @@ data class Morph(val en: String, val jp: String, val r: String)
 data class ScriptPart(val text: String, val r: String, val kind: String)
 data class Chip(val text: String, val on: Boolean)
 data class WordOrder(val english: List<Chip>, val japanese: List<Chip>)
+/** 1画：SVG の道筋 d（109×109 の枠）、長さで等分した24点、書き順の数字の位置 */
+data class WStroke(val d: String, val points: List<Pair<Float, Float>>, val number: Pair<Float, Float>)
+
 data class Zone(val word: String, val r: String, val where: String)
 
 data class CompareRow(val jp: String, val r: String, val like: String, val unlike: String)
@@ -165,8 +172,22 @@ private fun stepFrom(o: JSONObject): LessonStep? = when (o.optString("type")) {
     )
     "wrap" -> {
         val n = o.optJSONObject("name")
-        LessonStep.Wrap(o.optJSONArray("canSay").lines(), n?.let { JpLine.fromJson(it) }, n?.optString("body").orEmpty())
+        LessonStep.Wrap(o.optJSONArray("canSay").lines(), n?.let { JpLine.fromJson(it) }, n?.optString("body").orEmpty(), o.optBoolean("noAdd", false))
     }
+    "write" -> LessonStep.Write(
+        kana = o.optString("kana"),
+        r = o.optString("r"),
+        tip = o.optString("tip"),
+        strokes = o.optJSONArray("strokes").objs { st ->
+            val pa = st.optJSONArray("p")
+            val na = st.optJSONArray("n")
+            WStroke(
+                d = st.optString("d"),
+                points = if (pa == null) emptyList() else List(pa.length()) { i -> pa.getJSONArray(i).let { it.optDouble(0).toFloat() to it.optDouble(1).toFloat() } },
+                number = na?.let { it.optDouble(0).toFloat() to it.optDouble(1).toFloat() } ?: (0f to 0f),
+            )
+        },
+    )
     "card" -> {
         val d = o.optJSONObject("diff")
         LessonStep.Card(
