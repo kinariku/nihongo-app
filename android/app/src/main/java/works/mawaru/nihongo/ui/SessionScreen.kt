@@ -1,5 +1,6 @@
 package works.mawaru.nihongo.ui
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -202,7 +203,7 @@ internal fun HoldToSpeak(app: AppState, recorder: Recorder, player: Player, onRe
                 },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(AppIcons.Mic, contentDescription = label, tint = if (recorder.recording) Mw.colors.card else Mw.colors.ink, modifier = Modifier.size(34.dp))
+            Icon(AppIcons.Mic, contentDescription = label, tint = Color.White, modifier = Modifier.size(34.dp))
         }
         Spacer(Modifier.height(8.dp))
         Text(

@@ -61,6 +61,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -263,13 +264,13 @@ fun SayButton(
             CircularProgressIndicator(
                 modifier = Modifier.size(size * 0.4f),
                 strokeWidth = 2.dp,
-                color = if (filled) Mw.colors.ink else AppColors.CoralDark,
+                color = if (filled) Color.White else AppColors.CoralDark,
             )
         } else {
             Icon(
                 if (playing) AppIcons.Stop else AppIcons.Play,
                 contentDescription = "Play",
-                tint = if (filled) Mw.colors.ink else AppColors.CoralDark,
+                tint = if (filled) Color.White else AppColors.CoralDark,
                 modifier = Modifier.size(size * 0.42f),
             )
         }
@@ -278,13 +279,21 @@ fun SayButton(
 
 /** 日本語・ローマ字・英語の3段 */
 @Composable
-private fun JpText(line: JpLine, big: Boolean = false, modifier: Modifier = Modifier) {
+private fun JpText(
+    line: JpLine,
+    big: Boolean = false,
+    modifier: Modifier = Modifier,
+    audio: LessonAudio? = null,
+    player: Player? = null,
+    voiceName: String? = null,
+) {
     Column(modifier) {
-        Text(
-            line.jp,
-            style = (if (big) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium).copy(fontWeight = FontWeight.Bold),
-            color = Mw.colors.ink,
-        )
+        val st = if (big) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium
+        if (audio != null && player != null) {
+            SayText(line.jp, audio, player, style = st, voiceName = voiceName ?: audio.mainVoice)
+        } else {
+            Text(line.jp, style = st.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
+        }
         if (line.r.isNotBlank()) Text(line.r, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText, modifier = Modifier.padding(top = 4.dp))
         if (line.en.isNotBlank()) Text(line.en, style = MaterialTheme.typography.bodyMedium, color = AppColors.SubText, modifier = Modifier.padding(top = 2.dp))
     }
@@ -293,11 +302,7 @@ private fun JpText(line: JpLine, big: Boolean = false, modifier: Modifier = Modi
 /** 例文の行：左に再生、右に3段 */
 @Composable
 private fun ExampleRow(line: JpLine, audio: LessonAudio, player: Player) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        SayButton(line.jp, audio, player)
-        Spacer(Modifier.width(12.dp))
-        JpText(line, modifier = Modifier.weight(1f))
-    }
+    JpText(line, modifier = Modifier.fillMaxWidth(), audio = audio, player = player)
 }
 
 @Composable
@@ -328,9 +333,7 @@ private fun SceneView(step: LessonStep.Scene, audio: LessonAudio, player: Player
                             .clip(RoundedCornerShape(16.dp))
                             .background(if (line.isYou) AppColors.Peach else AppColors.Inside)
                             .padding(horizontal = 12.dp, vertical = 8.dp),
-                    ) { JpText(line) }
-                    Spacer(Modifier.width(8.dp))
-                    SayButton(line.jp, audio, player, voiceName = if (line.isYou) audio.mainVoice else audio.otherVoice, size = 36.dp)
+                    ) { JpText(line, audio = audio, player = player, voiceName = if (line.isYou) audio.mainVoice else audio.otherVoice) }
                 }
             }
         }
@@ -456,10 +459,8 @@ private fun CardView(step: LessonStep.Card, app: AppState, audio: LessonAudio, p
             if (step.compare.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 step.compare.forEach { row ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        SayButton(row.jp, audio, player, size = 36.dp)
-                        Spacer(Modifier.width(10.dp))
-                        Column(Modifier.width(44.dp)) {
-                            Text(row.jp, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
+                        Column(Modifier.width(64.dp)) {
+                            SayText(row.jp, audio, player, style = MaterialTheme.typography.titleLarge)
                             Text(row.r, style = MaterialTheme.typography.labelSmall, color = AppColors.SubText)
                         }
                         Column(Modifier.weight(1f)) {
@@ -491,12 +492,9 @@ private fun CardView(step: LessonStep.Card, app: AppState, audio: LessonAudio, p
             step.show.forEach { line ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // 言ってみるのお手本と同じ文は、カードの外の Model で鳴らすので、ここでは再生ボタンを出さない
-                    if (line.jp != step.say) {
-                        SayButton(line.jp, audio, player)
-                        Spacer(Modifier.width(12.dp))
-                    }
                     Column(Modifier.weight(1f)) {
-                        Text(line.jp, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
+                        if (line.jp != step.say) SayText(line.jp, audio, player)
+                        else Text(line.jp, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
                         val sub = listOf(line.r, line.en).filter { it.isNotBlank() }.joinToString(" · ")
                         if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = AppColors.SubText)
                     }
@@ -590,13 +588,13 @@ private fun Modifier.anchor(x: Dp, y: Dp, ax: Float, ay: Float): Modifier = layo
 }
 
 /** 行全体を押すと鳴る。左の丸は鳴っている間は停止、読み込み中はくるくる */
-private class PlayState(val loading: Boolean, val playing: Boolean, val toggle: () -> Unit)
+internal class PlayState(val loading: Boolean, val playing: Boolean, val toggle: () -> Unit)
 
 @Composable
-private fun rememberPlay(text: String, audio: LessonAudio, player: Player): PlayState {
+internal fun rememberPlay(text: String, audio: LessonAudio, player: Player, voiceName: String = audio.mainVoice): PlayState {
     val scope = rememberCoroutineScope()
-    var loading by remember(text) { mutableStateOf(false) }
-    val file = audio.cached(text, audio.mainVoice)
+    var loading by remember(text, voiceName) { mutableStateOf(false) }
+    val file = audio.cached(text, voiceName)
     val playing = file != null && player.playing == file.absolutePath
     return PlayState(loading, playing) {
         if (playing) {
@@ -604,7 +602,7 @@ private fun rememberPlay(text: String, audio: LessonAudio, player: Player): Play
         } else if (!loading) {
             scope.launch {
                 loading = true
-                val f = audio.get(text)
+                val f = audio.get(text, voiceName)
                 loading = false
                 if (f != null) player.play(f)
             }
@@ -612,12 +610,48 @@ private fun rememberPlay(text: String, audio: LessonAudio, player: Player): Play
     }
 }
 
+private val SpkIdle = Color(0xFFD99583)
+
+/** 小さなスピーカーの印。読み込み中はくるくる、鳴っている間は濃いコーラル */
 @Composable
-private fun PlayDot(s: PlayState) {
-    Box(Modifier.size(32.dp).clip(CircleShape).background(AppColors.Peach), contentAlignment = Alignment.Center) {
-        if (s.loading) CircularProgressIndicator(Modifier.size(13.dp), strokeWidth = 2.dp, color = AppColors.CoralDark)
-        else Icon(if (s.playing) AppIcons.Stop else AppIcons.Play, contentDescription = null, tint = AppColors.CoralDark, modifier = Modifier.size(14.dp))
+internal fun SpkIcon(s: PlayState, size: Dp = 15.dp) {
+    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+        if (s.loading) CircularProgressIndicator(Modifier.size(size * 0.8f), strokeWidth = 1.5.dp, color = AppColors.CoralDark)
+        else Icon(AppIcons.Speaker, contentDescription = null, tint = if (s.playing) AppColors.CoralDark else SpkIdle, modifier = Modifier.size(size))
     }
+}
+
+/** 太字の日本語そのものを押すと鳴る。右に小さなスピーカーの印 */
+@Composable
+internal fun SayText(
+    text: String,
+    audio: LessonAudio,
+    player: Player,
+    modifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.titleMedium,
+    voiceName: String = audio.mainVoice,
+) {
+    val s = rememberPlay(text, audio, player, voiceName)
+    Row(
+        modifier
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClickLabel = "Play $text", onClick = s.toggle),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(text, style = style.copy(fontWeight = FontWeight.Bold), color = if (s.playing) AppColors.CoralDark else Mw.colors.ink, modifier = Modifier.weight(1f, fill = false))
+        SpkIcon(s)
+    }
+}
+
+/** 音の印だけのボタン（書き練習の見出し用） */
+@Composable
+internal fun SpkButton(text: String, audio: LessonAudio, player: Player) {
+    val s = rememberPlay(text, audio, player)
+    Box(
+        Modifier.size(32.dp).clip(CircleShape).clickable(onClickLabel = "Play $text", onClick = s.toggle),
+        contentAlignment = Alignment.Center,
+    ) { SpkIcon(s, 20.dp) }
 }
 
 @Composable
@@ -632,7 +666,7 @@ private fun VisRow(text: String, audio: LessonAudio, player: Player, content: @C
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        PlayDot(s)
+        SpkIcon(s, 18.dp)
         content()
     }
 }
@@ -928,7 +962,7 @@ private fun SayDock(text: String, app: AppState, audio: LessonAudio, player: Pla
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(AppIcons.Mic, contentDescription = "Hold to record", tint = if (recorder.recording) Color.White else Mw.colors.ink, modifier = Modifier.size(34.dp))
+                    Icon(AppIcons.Mic, contentDescription = "Hold to record", tint = Color.White, modifier = Modifier.size(34.dp))
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(if (recorder.recording) "Recording…" else "Hold to say it", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = Mw.colors.ink)
@@ -1235,9 +1269,7 @@ private fun WrapView(step: LessonStep.Wrap, app: AppState, voice: ChibiVoice, au
                 val inBox = app.box.any { it.phrase == line.jp }
                 val busy = line.jp in adding
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SayButton(line.jp, audio, player)
-                    Spacer(Modifier.width(12.dp))
-                    JpText(line, modifier = Modifier.weight(1f))
+                    JpText(line, modifier = Modifier.weight(1f), audio = audio, player = player)
                     Spacer(Modifier.width(8.dp))
                     Text(
                         when {

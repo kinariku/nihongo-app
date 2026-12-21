@@ -1,5 +1,6 @@
 package works.mawaru.nihongo.ui
 
+import androidx.compose.ui.graphics.Color
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.background
@@ -511,7 +512,7 @@ private fun RecordRow(
             Icon(
                 if (recorder.recording) AppIcons.Stop else AppIcons.Mic,
                 contentDescription = if (recorder.recording) "止める" else "録音する",
-                tint = if (recorder.recording) Mw.colors.card else Mw.colors.ink,
+                tint = Color.White,
                 modifier = Modifier.size(size * 0.42f),
             )
         }

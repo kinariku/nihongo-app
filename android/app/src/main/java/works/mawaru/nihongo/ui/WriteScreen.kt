@@ -173,7 +173,7 @@ internal fun WriteView(step: LessonStep.Write, audio: LessonAudio, player: Playe
                         )
                     }
                 }
-                SayButton(step.kana, audio, player, size = 36.dp)
+                SpkButton(step.kana, audio, player)
             }
 
             val drawing = phase == Phase.Trace || phase == Phase.Write
@@ -288,7 +288,7 @@ private fun SmallPill(text: String, primary: Boolean, onClick: () -> Unit) {
     Text(
         text,
         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-        color = Ink,
+        color = if (primary) Color.White else Ink,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
             .background(if (primary) AppColors.Coral else AppColors.Inside)

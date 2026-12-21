@@ -59,7 +59,7 @@ fun WhiteCard(
     )
 }
 
-/** いちばん大事な操作のボタン（コーラルの塗りに黒い文字） */
+/** いちばん大事な操作のボタン（コーラルの塗りに白い文字） */
 @Composable
 fun CoralButton(
     label: String,
@@ -74,7 +74,7 @@ fun CoralButton(
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = AppColors.Coral,
-            contentColor = Mw.colors.ink,
+            contentColor = Color.White,
             disabledContainerColor = Mw.colors.fill,
             disabledContentColor = Mw.colors.inkFaint,
         ),
@@ -153,7 +153,7 @@ fun PlayButton(
             contentDescription = label,
             tint = when {
                 !enabled -> Mw.colors.inkFaint
-                filled -> Mw.colors.ink
+                filled -> Color.White
                 else -> AppColors.CoralDark
             },
             modifier = Modifier.size(size * 0.42f),
